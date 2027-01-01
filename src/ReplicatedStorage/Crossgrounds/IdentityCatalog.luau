@@ -1,5 +1,7 @@
 local C={}
 C.rankStyles={classic={name="Clássico",glyph="✧",color={249,201,83}},astral={name="Astral",glyph="✦",color={190,151,255}},solar={name="Solar",glyph="★",color={255,151,86}}}
+C.rankStyles.nebula={name="Nebulosa",glyph="◈",color={119,208,245}}
+C.rankStyles.ember={name="Brasa",glyph="◇",color={242,135,91}}
 C.cards={
  default={name="Primeiros passos",a={12,37,49},b={32,113,126}},
  hunter={name="Na linha de frente",a={43,20,18},b={155,66,38}},
@@ -14,8 +16,37 @@ C.titles={default={name="Recruta"},hunter={name="Linha de frente"},objective={na
 C.cards.clan={name="Companheiros",a={18,44,40},b={51,138,110}}
 C.frames.clan={name="Companheiros",color={105,224,178}}
 C.titles.clan={name="Pilar do clã"}
-for id,frame in C.frames do frame.roundness=({default=.12,prestige=0,mastery=.04,legend=.15,clan=0})[id]end
+-- Starter cosmetics are granted to both existing and new profiles.
+C.cards.midnight={name="Meia-noite",a={12,16,35},b={63,62,128}}
+C.cards.copper={name="Horizonte",a={35,22,20},b={148,88,54}}
+C.frames.midnight={name="Orbital",color={151,163,255}}
+C.frames.copper={name="Cobre",color={236,165,108}}
+C.emblems.midnight={name="Órbita",glyph="◈"}
+C.emblems.copper={name="Vanguarda",glyph="◇"}
+C.titles.midnight={name="Entre estrelas"}
+C.titles.copper={name="Sempre em frente"}
+-- Coordinated sets can also be mixed slot by slot.
+local collections={
+ glacier={name="Geleira",title="Sangue frio",glyph="❄",base={8,26,48},ink={28,112,154},accent={125,229,255},roundness=.02},
+ signal={name="Sinal",title="Na frequência",glyph="⌁",base={17,36,29},ink={51,94,57},accent={177,239,115},roundness=.22},
+ viper={name="Víbora",title="Ataque relâmpago",glyph="▼",base={45,13,18},ink={153,37,45},accent={255,126,91},roundness=0},
+}
+for id,set in collections do
+ C.cards[id]={name=set.name,a=set.base,b=set.ink,accent=set.accent,pattern=id}
+ C.frames[id]={name=set.name,color=set.accent,roundness=set.roundness}
+ C.titles[id]={name=set.title}
+ C.emblems[id]={name=set.name,glyph=set.glyph,color=set.accent}
+ C.rankStyles[id]={name=set.name,glyph=set.glyph,color=set.accent}
+end
+for id,radius in {default=.12,prestige=0,mastery=.04,legend=.15,clan=0,midnight=.22,copper=.04} do
+ C.frames[id].roundness=radius
+end
 function C.Grant(p)
+ for _,category in {"cards","frames","emblems","titles"} do
+  for id in collections do p.cosmetics[category][id]=true end
+  p.cosmetics[category].midnight=true
+  p.cosmetics[category].copper=true
+ end
  local function grant(id,all)
   p.cosmetics.cards[id]=true p.cosmetics.titles[id]=true
   if all then p.cosmetics.frames[id]=true p.cosmetics.emblems[id]=true end

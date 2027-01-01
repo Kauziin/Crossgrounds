@@ -10,7 +10,6 @@ local GuiService=game:GetService("GuiService")
 local StarterGui=game:GetService("StarterGui")
 local RunService=game:GetService("RunService")
 local Tween=game:GetService("TweenService")
-local SoundService=game:GetService("SoundService")
 local player=Players.LocalPlayer local events=game.ReplicatedStorage:WaitForChild("Events")
 local Style=require(game.ReplicatedStorage.Crossgrounds.HUDStyle)
 local Kits=require(game.ReplicatedStorage:WaitForChild("KitDefinitions"))
@@ -34,7 +33,7 @@ local function button(parent,name,text,pos,size)
  local b=Instance.new("TextButton") b.Name=name b.Position=pos b.Size=size b.BackgroundColor3=Color3.fromRGB(32,48,67) b.BorderSizePixel=0 b.TextColor3=white b.Text=text b.TextSize=13 b.Font=Enum.Font.GothamMedium b.Selectable=true b.Parent=parent round(b) return b
 end
 task.spawn(function() for _=1,8 do local ok=pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack,false) StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health,false) end) if ok then break end task.wait(.5) end end)
-local panel=frame(gui,"StatusPanel",UDim2.new(0,24,1,-24),UDim2.fromOffset(278,112),dark,1) panel.AnchorPoint=Vector2.new(0,1) round(panel,9)
+local panel=frame(gui,"StatusPanel",UDim2.new(0,24,1,-24),UDim2.fromOffset(278,112),dark,.15) panel.AnchorPoint=Vector2.new(0,1) round(panel,9)
 local weapon=label(panel,"Weapon","",UDim2.fromOffset(12,46),UDim2.fromOffset(145,24),15) weapon.Font=Enum.Font.GothamBold
 local ammo=label(panel,"Ammo","",UDim2.fromOffset(153,44),UDim2.fromOffset(113,27),20) ammo.TextXAlignment=Enum.TextXAlignment.Right ammo.Font=Enum.Font.GothamBold
 local hp=label(panel,"Health","200",UDim2.fromOffset(12,7),UDim2.fromOffset(252,22),15) hp.TextXAlignment=Enum.TextXAlignment.Left
@@ -69,6 +68,7 @@ bindHealth(player.Character)
 local staminaTitle=label(panel,"StaminaTitle","ESTAMINA",UDim2.fromOffset(12,72),UDim2.fromOffset(252,18),11)
 local staminaBack=frame(panel,"StaminaBar",UDim2.fromOffset(12,95),UDim2.fromOffset(252,6),Color3.fromRGB(51,64,76)) round(staminaBack,2) Style.Outline(staminaBack,Color3.fromRGB(129,202,255))
 local staminaFill=frame(staminaBack,"Fill",UDim2.new(),UDim2.fromScale(1,1),Color3.fromRGB(99,182,236)) round(staminaFill,2)
+local neoStatus=require(script.Parent:WaitForChild("NeoCombatStatus")).new(gui,panel)
 local activeWeapons
 local function refreshActiveWeapons()
  activeWeapons=nil
@@ -76,13 +76,13 @@ local function refreshActiveWeapons()
  if ok and state.active then
   local catalog=require(game.ReplicatedStorage.Crossgrounds.WeaponCatalog)
   local a,b=catalog.Get(state.active.primaryWeaponId),catalog.Get(state.active.secondaryWeaponId)
-  if a and b then activeWeapons={state.active.meleeWeaponId,a.combatId,b.combatId} end
+  if a and b then activeWeapons={a.combatId,b.combatId,state.active.meleeWeaponId} end
  end
 end
 player:GetAttributeChangedSignal("CTFArsenalState"):Connect(refreshActiveWeapons) refreshActiveWeapons()
 local slots={}
 for i=1,3 do slots[i]=button(panel,"Slot"..i,"",UDim2.fromOffset(12+(i-1)*86,112),UDim2.fromOffset(80,30)) Style.Outline(slots[i]) Style.Text(slots[i]) end
-local menu=button(gui,"MenuButton","",UDim2.fromOffset(24,56),UDim2.fromOffset(155,30)) menu.BackgroundTransparency=1 Style.Outline(menu) Style.Text(menu)
+local menu=button(gui,"MenuButton","",UDim2.fromOffset(24,56),UDim2.fromOffset(155,30)) menu.BackgroundTransparency=.18 Style.Outline(menu) Style.Text(menu)
 local menuGlyph=Icons:Glyph(menu,"Command",function() return Router:Key(player:GetAttribute("InMatch") and "Leave" or "KitMenu",InputMode:Get()==Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard") end,24) menuGlyph.Position=UDim2.new(0,5,.5,-12)
 menu.TextXAlignment=Enum.TextXAlignment.Right
 local menuPadding=Instance.new("UIPadding") menuPadding.PaddingRight=UDim.new(0,14) menuPadding.Parent=menu
@@ -94,8 +94,11 @@ local blue=label(score,"Blue","AZUL  0",UDim2.fromOffset(12,0),UDim2.fromOffset(
 local timer=label(score,"Timer","",UDim2.fromOffset(105,0),UDim2.fromOffset(90,38),18) timer.TextXAlignment=Enum.TextXAlignment.Center
 local red=label(score,"Red","0  VERMELHO",UDim2.fromOffset(195,0),UDim2.fromOffset(93,38),14,Color3.fromRGB(255,137,128)) red.TextXAlignment=Enum.TextXAlignment.Right
 local objective=label(gui,"Objective","",UDim2.new(.5,-260,0,93),UDim2.fromOffset(520,25),13) objective.TextXAlignment=Enum.TextXAlignment.Center objective.TextStrokeTransparency=.55
+local blueName=label(score,"BlueName","AZUL",UDim2.fromOffset(12,2),UDim2.fromOffset(90,16),10,Color3.fromRGB(114,186,255))
+local redName=label(score,"RedName","VERMELHO",UDim2.fromOffset(198,2),UDim2.fromOffset(90,16),10,Color3.fromRGB(255,137,128))
+redName.TextXAlignment=Enum.TextXAlignment.Right
 local victory=label(gui,"Victory","",UDim2.new(.5,-240,.3,0),UDim2.fromOffset(480,60),28) victory.TextXAlignment=Enum.TextXAlignment.Center victory.Font=Enum.Font.GothamBold victory.TextStrokeTransparency=.45
-local roundResult=require(script.Parent.NeoRoundResult).new(gui,"CONFLITO",victory)
+local roundResult=require(script.Parent:WaitForChild("NeoRoundResult")).new(gui,"CONFLITO",victory)
 local function showRoundResult()
  if not Scope:IsCTF() or workspace:GetAttribute("RoundState")~="Results" then roundResult:Set(nil) return end
  local blueScore=game.Teams.Blue:GetAttribute("Captures") or 0
@@ -127,9 +130,9 @@ Router:Register("Leave",function(state)
 end)
 local function equip(index)
  if shade.Visible or Router:IsBlocked() then return end
- local p=Kits.Profiles[player:GetAttribute("SelectedKit")] local c=player.Character local h=c and c:FindFirstChildOfClass("Humanoid")
+ local c=player.Character local h=c and c:FindFirstChildOfClass("Humanoid")
  if not h or h.Health<=0 then return end
- local weapons=activeWeapons or p and p.Weapons if not weapons then return end
+ local weapons=activeWeapons if not weapons then return end
  for _,container in {player.Backpack,c} do for _,t in container:GetChildren() do if t:IsA("Tool") and t:GetAttribute("WeaponId")==weapons[index] then h:EquipTool(t) return end end end
 end
 for i,b in slots do Nav:Connect(b,function() equip(i) end) end
@@ -141,18 +144,9 @@ events:WaitForChild("KillFeed").OnClientEvent:Connect(function(data)
 end)
 local toast=label(gui,"KillToast","",UDim2.new(.5,-220,1,-165),UDim2.fromOffset(440,28),16) toast.TextXAlignment=Enum.TextXAlignment.Center toast.Font=Enum.Font.GothamBold toast.TextStrokeTransparency=.45
 local toastToken=0
-local marker=label(gui,"HitMarker","×",UDim2.new(),UDim2.fromOffset(35,35),30) marker.AnchorPoint=Vector2.new(.5,.5) marker.TextXAlignment=Enum.TextXAlignment.Center marker.Visible=false marker.TextStrokeTransparency=.6
-local hitSound=game.ReplicatedStorage:WaitForChild("HitMarker"):Clone() hitSound.Name="LocalHitMarker" hitSound.Volume=.32 hitSound.Parent=SoundService
-local hitToken=0 local lastHitSound=-100 local headUntil=0
 events:WaitForChild("CombatFeedback").OnClientEvent:Connect(function(data)
  if not Scope:IsCTF() then return end
- if data.kind=="Hit" then
-  hitToken+=1 local mine=hitToken local p=player:GetAttribute("AimScreenPosition") or workspace.CurrentCamera.ViewportSize*.5
-  if data.headshot then headUntil=os.clock()+.12 end
-  marker.Position=UDim2.fromOffset(p.X,p.Y) marker.TextColor3=os.clock()<headUntil and Color3.fromRGB(255,197,100) or white marker.Visible=true
-  if os.clock()-lastHitSound>=.06 then lastHitSound=os.clock() hitSound.PlaybackSpeed=data.headshot and 1.15 or 1 hitSound.TimePosition=0 hitSound:Play() end
-  task.delay(.12,function() if mine==hitToken then marker.Visible=false end end)
- elseif data.kind=="Kill" then
+ if data.kind=="Kill" and not require(script.Parent.InterfaceStyle).IsNova() then
   toastToken+=1 local mine=toastToken
   toast.Text=(data.headshot and "HEADSHOT" or "ELIMINAÇÃO").." · "..tostring(data.victim)..(data.xp and " · +"..data.xp.." XP" or "") toast.TextTransparency=0
   task.delay(2.2,function() if mine==toastToken then Tween:Create(toast,TweenInfo.new(.35),{TextTransparency=1}):Play() end end)
@@ -185,20 +179,44 @@ local function resize()
  local ds=dialog:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",dialog) ds.Scale=math.min(gamepad and 1.35 or 1,(v.X-30)/360)
  menu.Position=UDim2.fromOffset(safeX,gamepad and safeY or 56)
  menu.Size=UDim2.fromOffset(gamepad and 210 or 155,(gamepad or touch) and 44 or 30)
- menu.TextSize=gamepad and 17 or 13
+ menu.TextSize=gamepad and 17 or 14
  lobby.Position=UDim2.fromOffset(safeX,(gamepad and safeY or 56)+50)
  lobby.TextSize=gamepad and 18 or 14
  score.Position=UDim2.new(.5,0,0,gamepad and safeY or 50)
+ local neo=require(script.Parent.InterfaceStyle).IsNova()
+ score.Size=UDim2.fromOffset(300,neo and 54 or 38)
+  score.BackgroundTransparency=player:GetAttribute("SettingHighContrast") and 0 or .12
+ blueName.Visible=neo redName.Visible=neo
+ blue.Position=UDim2.fromOffset(12,neo and 18 or 0)
+ blue.Size=UDim2.fromOffset(95,neo and 32 or 38)
+ blue.TextSize=neo and 24 or 15
+ red.Position=UDim2.fromOffset(195,neo and 18 or 0)
+ red.Size=UDim2.fromOffset(93,neo and 32 or 38)
+ red.TextSize=neo and 24 or 14
+ timer.Position=UDim2.fromOffset(105,neo and 12 or 0)
+ timer.Size=UDim2.fromOffset(90,neo and 32 or 38)
+  timer.TextSize=neo and 24 or 20
+  blueName.TextSize=13 redName.TextSize=13
+
  local ss=score:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",score) ss.Scale=gamepad and factor or 1
- objective.Position=UDim2.new(.5,-260,0,(gamepad and safeY+38*factor+8 or 93))
- objective.TextSize=gamepad and 18 or 13
+  objective.AnchorPoint=Vector2.new(.5,0)
+  objective.TextSize=gamepad and 19 or 18
  toast.TextSize=gamepad and 22 or 16
  feed.Position=UDim2.new(1,-safeX,0,gamepad and safeY+100 or 126)
- feed.Size=UDim2.fromOffset(math.min(345,v.X*.42),155)
+ feed.Size=UDim2.fromOffset(math.min(require(script.Parent.InterfaceStyle).IsNova() and 285 or 345,v.X*.42),155)
  local fs=feed:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",feed) fs.Scale=gamepad and factor or 1
  -- Feed rows size themselves; no legacy text-entry list.
 end
+require(script.Parent.InterfaceStyle).Observe(gui,resize)
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize) InputMode.Changed:Connect(resize) resize()
+local function alignObjective()
+ local bottom=math.round(score.AbsolutePosition.Y+score.AbsoluteSize.Y-gui.AbsolutePosition.Y)
+ player:SetAttribute("CombatScoreBottom",bottom)
+ objective.Position=UDim2.new(.5,0,0,bottom+8)
+end
+score:GetPropertyChangedSignal("AbsolutePosition"):Connect(alignObjective)
+score:GetPropertyChangedSignal("AbsoluteSize"):Connect(alignObjective)
+alignObjective()
 local elapsed=0
 RunService.RenderStepped:Connect(function(dt)
  elapsed+=dt if elapsed<.1 then return end elapsed=0
@@ -208,38 +226,43 @@ RunService.RenderStepped:Connect(function(dt)
  local t=c and c:FindFirstChildOfClass("Tool") local data=t and Kits.Weapons[t:GetAttribute("WeaponId")]
  local health=h and h.Health or 0
  panel.Visible=h and health>0 or false feed.Visible=inArena
- menu.Text=joined and "PREPARAÇÃO" or "KITS CONFLITO"
+ menu.Text=joined and "SAIR DA RODADA" or "KITS CONFLITO"
  lobby.Visible=not inArena
  local state=workspace:GetAttribute("RoundState")
- lobby.Text=joined and "Você está pronto. Explore o lobby até a próxima rodada." or (state=="Playing" and "Rodada em andamento · Entre quando quiser." or "Treine, escolha seu kit e entre na partida.")
+ lobby.Text=joined and "" or (state=="Playing" and "Rodada em andamento" or "Treine ou escolha seu kit")
  if not joined and shade.Visible then close() end
  -- Health is updated by Humanoid signals above.
  local stamina=player:GetAttribute("Stamina") or 100 staminaFill.Size=UDim2.fromScale(stamina/100,1)
  weapon.Text=data and data.Name or "—"
  ammo.Text=data and (data.Kind=="Gun" and (t:GetAttribute("Reloading") and "···" or tostring(t:GetAttribute("PredictedAmmo") or t:GetAttribute("Ammo") or 0).." / "..(data.InfiniteReserve and "∞" or tostring(t:GetAttribute("ReserveAmmo") or 0))) or "MELEE") or ""
- local profile=Kits.Profiles[player:GetAttribute("SelectedKit")]
- local weaponIds=activeWeapons or profile and profile.Weapons
+ local weaponIds=activeWeapons
  for i,b in slots do local id=weaponIds and weaponIds[i] b.Visible=id~=nil local d=id and Kits.Weapons[id] b.Text=tostring(i).."  "..(d and d.Name or "—") b.Outline.Color=t and t:GetAttribute("WeaponId")==id and Color3.fromRGB(99,196,255) or Color3.fromRGB(229,239,248) end
  blue.Text="AZUL  "..tostring(game.Teams.Blue:GetAttribute("Captures") or 0) red.Text=tostring(game.Teams.Red:GetAttribute("Captures") or 0).."  VERMELHO"
  local time=workspace:FindFirstChild("MapPurgeProof") time=time and time:FindFirstChild("Time")
  feed.Visible=player:GetAttribute("SettingKillFeedVisible")~=false
+ local neo=require(script.Parent.InterfaceStyle).IsNova()
+ if neo then blue.Text=tostring(game.Teams.Blue:GetAttribute("Captures") or 0)red.Text=tostring(game.Teams.Red:GetAttribute("Captures") or 0)end
  local seconds=time and time.Value or 0 timer.Text=state=="Lobby" and "LOBBY" or string.format("%02d:%02d",math.floor(seconds/60),seconds%60)
+ local urgent = state=="Playing" and seconds<=45
+ timer.TextColor3=urgent and Color3.fromRGB(255,190,103) or white
+ local notices=gui.Parent:FindFirstChild("CTFFlagAlerts")
+ objective.Visible=not (notices and notices.Enabled and notices:GetAttribute("HasDirective"))
  if notificationToken==0 then
   local own=player.Team and workspace:FindFirstChild("CTFInfrastructure") and workspace.CTFInfrastructure:FindFirstChild(player.Team.Name.."Base")
   local flag=own and own:GetAttribute("FlagState")
-  if inArena then
-   objective.Text=flag=="carried" and "SUA BANDEIRA FOI ROUBADA — INTERCEPTE O PORTADOR" or flag=="dropped" and "RECUPERE SUA BANDEIRA · "..math.max(0,math.ceil((own:GetAttribute("FlagReturnAt") or 0)-workspace:GetServerTimeNow())).."s" or "Capture a bandeira inimiga e retorne à sua base"
-  else objective.Text=state=="Countdown" and "A RODADA COMEÇA EM INSTANTES" or "" end
+  if inArena and state=="Playing" then
+   objective.Text=flag=="carried" and "INTERCEPTE O PORTADOR" or flag=="dropped" and "RECUPERE SUA BANDEIRA · "..math.max(0,math.ceil((own:GetAttribute("FlagReturnAt") or 0)-workspace:GetServerTimeNow())).."s" or "Capture a bandeira inimiga"
+  else objective.Text=state=="Countdown" and "PREPARE-SE" or "" end
  end
+ neoStatus:Update(t,weaponIds,health>0)
  local at=player:GetAttribute("RespawnAt") or 0
  respawn.Text=health<=0 and at>workspace:GetServerTimeNow() and "REAPARECENDO EM "..math.ceil(at-workspace:GetServerTimeNow()) or ""
 end)
 Scope.Changed:Connect(function()
  syncVisibility()
- close() toastToken+=1 hitToken+=1 notificationToken=0
- toast.Text="" victory.Text="" objective.Text="" marker.Visible=false hitSound:Stop()
+ close() toastToken+=1 notificationToken=0
+ toast.Text="" victory.Text="" objective.Text=""
  showRoundResult()
  for _,entry in feedView.Rows do entry:Destroy() end table.clear(feedView.Rows)
 end)
 showRoundResult()
-

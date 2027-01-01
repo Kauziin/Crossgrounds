@@ -1,7 +1,6 @@
 -- Keeps one displayed weapon for a weapon ID; only changed slots are cloned.
 local Preview={}
 Preview.__index=Preview
-local Iron=require(game.ReplicatedStorage.Crossgrounds.IronSightVisibility)
 local function safe(model)
 	for _,v in model:GetDescendants() do
 		if v:IsA('LuaSourceContainer') or v:IsA('Sound') or v:IsA('ParticleEmitter')
@@ -44,6 +43,7 @@ function Preview:Show(asset,id,configuration)
 		local changed={}
 		for slot,value in previous do if clean[slot]~=value then changed[slot]=true end end
 		for slot,value in clean do if previous[slot]~=value then changed[slot]=true end end
+		if changed.optic and clean.barrel then changed.barrel=true end
 		if changed.barrel then changed.muzzle=true end
 		for _,v in self.model:GetChildren() do if changed[v:GetAttribute('VisualAttachmentSlot')] then v:Destroy() end end
 		for _,v in asset:GetChildren() do
@@ -65,7 +65,6 @@ function Preview:Show(asset,id,configuration)
 				if transparency~=nil then v.Transparency=transparency end
 			end
 		end
-		Iron.Apply(self.model,clean.optic~=nil)
 	end
 	self.configuration=clean self.id=id
 	return self.model

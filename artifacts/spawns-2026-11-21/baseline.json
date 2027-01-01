@@ -1,0 +1,583 @@
+[
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022",
+      "Spawn023",
+      "Spawn024"
+    ],
+    "id": "shipment",
+    "rejected": [
+      {
+        "name": "Spawn007",
+        "reason": "invisible support"
+      }
+    ],
+    "reference": "Spawn005",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn016",
+      "Spawn017"
+    ],
+    "id": "courtyard",
+    "rejected": [],
+    "reference": "Spawn017",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019"
+    ],
+    "id": "house",
+    "rejected": [
+      {
+        "name": "Spawn001",
+        "reason": "invisible support"
+      }
+    ],
+    "reference": "Spawn012",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015"
+    ],
+    "id": "factory",
+    "rejected": [],
+    "reference": "Spawn013",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn027",
+      "Spawn026",
+      "Spawn025",
+      "Spawn024",
+      "Spawn023",
+      "Spawn022",
+      "Spawn021",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020"
+    ],
+    "id": "assault",
+    "rejected": [],
+    "reference": "Spawn021",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022",
+      "Spawn023",
+      "Spawn024",
+      "Spawn025",
+      "Spawn026"
+    ],
+    "id": "beach",
+    "rejected": [],
+    "reference": "Spawn012",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn024",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn023",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022"
+    ],
+    "id": "crossroads",
+    "rejected": [],
+    "reference": "Spawn022",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017"
+    ],
+    "id": "dust",
+    "rejected": [],
+    "reference": "Spawn003",
+    "disconnected": []
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014"
+    ],
+    "id": "sandtown",
+    "rejected": [],
+    "reference": "Spawn005",
+    "disconnected": [
+      [
+        "Spawn009",
+        "NoPath"
+      ]
+    ]
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022",
+      "Spawn023",
+      "Spawn024"
+    ],
+    "id": "trey_arching",
+    "rejected": [],
+    "reference": "Spawn013",
+    "disconnected": [
+      [
+        "Spawn016",
+        "NoPath"
+      ]
+    ]
+  },
+  {
+    "connected": [
+      "Spawn003",
+      "Spawn024",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn023",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn022",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021"
+    ],
+    "id": "neighborhood",
+    "rejected": [],
+    "reference": "Spawn007",
+    "disconnected": [
+      [
+        "Spawn001",
+        "NoPath"
+      ],
+      [
+        "Spawn002",
+        "NoPath"
+      ]
+    ]
+  },
+  {
+    "connected": [
+      "Spawn018",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022",
+      "Spawn023",
+      "Spawn024"
+    ],
+    "id": "glacier",
+    "rejected": [],
+    "reference": "Spawn019",
+    "disconnected": [
+      [
+        "Spawn001",
+        "NoPath"
+      ],
+      [
+        "Spawn002",
+        "NoPath"
+      ],
+      [
+        "Spawn003",
+        "NoPath"
+      ],
+      [
+        "Spawn004",
+        "NoPath"
+      ],
+      [
+        "Spawn005",
+        "NoPath"
+      ],
+      [
+        "Spawn006",
+        "NoPath"
+      ],
+      [
+        "Spawn007",
+        "NoPath"
+      ],
+      [
+        "Spawn008",
+        "NoPath"
+      ],
+      [
+        "Spawn009",
+        "NoPath"
+      ],
+      [
+        "Spawn010",
+        "NoPath"
+      ],
+      [
+        "Spawn011",
+        "NoPath"
+      ],
+      [
+        "Spawn012",
+        "NoPath"
+      ],
+      [
+        "Spawn013",
+        "NoPath"
+      ],
+      [
+        "Spawn014",
+        "NoPath"
+      ],
+      [
+        "Spawn015",
+        "NoPath"
+      ],
+      [
+        "Spawn016",
+        "NoPath"
+      ],
+      [
+        "Spawn017",
+        "NoPath"
+      ]
+    ]
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020"
+    ],
+    "id": "nuketown",
+    "rejected": [],
+    "reference": "Spawn004",
+    "disconnected": [
+      [
+        "Spawn002",
+        "NoPath"
+      ],
+      [
+        "Spawn007",
+        "NoPath"
+      ],
+      [
+        "Spawn014",
+        "NoPath"
+      ]
+    ]
+  },
+  {
+    "connected": [
+      "Spawn001",
+      "Spawn002",
+      "Spawn003",
+      "Spawn004",
+      "Spawn005",
+      "Spawn006",
+      "Spawn007",
+      "Spawn008",
+      "Spawn009",
+      "Spawn010",
+      "Spawn011",
+      "Spawn012",
+      "Spawn013",
+      "Spawn014",
+      "Spawn015",
+      "Spawn016",
+      "Spawn017",
+      "Spawn018",
+      "Spawn019",
+      "Spawn020",
+      "Spawn021",
+      "Spawn022",
+      "Spawn023",
+      "Spawn024"
+    ],
+    "id": "arena",
+    "rejected": [],
+    "reference": "Spawn023",
+    "disconnected": []
+  },
+  {
+    "connected": [],
+    "id": "matrix",
+    "rejected": [
+      {
+        "name": "Spawn01",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn02",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn03",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn04",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn05",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn06",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn07",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn08",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn09",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn10",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn11",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn12",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn13",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn14",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn15",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn16",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn17",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn18",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn19",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn20",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn21",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn22",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn23",
+        "reason": "invisible support"
+      },
+      {
+        "name": "Spawn24",
+        "reason": "invisible support"
+      }
+    ],
+    "disconnected": []
+  }
+]

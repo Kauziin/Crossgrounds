@@ -1,0 +1,255 @@
+{
+  "counts": [
+    {
+      "id": "shipment",
+      "before": 24,
+      "after": 40,
+      "minY": 83.5999984741211,
+      "maxY": 83.80170440673828
+    },
+    {
+      "id": "courtyard",
+      "before": 13,
+      "after": 56,
+      "minY": 84.5999984741211,
+      "maxY": 85.0999984741211
+    },
+    {
+      "id": "house",
+      "before": 18,
+      "after": 10,
+      "minY": 89.0199966430664,
+      "maxY": 89.1199951171875
+    },
+    {
+      "id": "factory",
+      "before": 15,
+      "after": 32,
+      "minY": 83.59999084472656,
+      "maxY": 83.70062255859375
+    },
+    {
+      "id": "assault",
+      "before": 19,
+      "after": 64,
+      "minY": 83.5999984741211,
+      "maxY": 86.5999984741211
+    },
+    {
+      "id": "beach",
+      "before": 26,
+      "after": 48,
+      "minY": -145.67391967773438,
+      "maxY": -145.6243896484375
+    },
+    {
+      "id": "crossroads",
+      "before": 22,
+      "after": 64,
+      "minY": 83.99872589111328,
+      "maxY": 90.0000991821289
+    },
+    {
+      "id": "dust",
+      "before": 17,
+      "after": 64,
+      "minY": 83.5999984741211,
+      "maxY": 86.5999984741211
+    },
+    {
+      "id": "sandtown",
+      "before": 14,
+      "after": 56,
+      "minY": 83.5000228881836,
+      "maxY": 87.60009765625
+    },
+    {
+      "id": "trey_arching",
+      "before": 24,
+      "after": 56,
+      "minY": 83.5999984741211,
+      "maxY": 94.5999984741211
+    },
+    {
+      "id": "neighborhood",
+      "before": 21,
+      "after": 64,
+      "minY": 73.99999237060547,
+      "maxY": 90.60002899169922
+    },
+    {
+      "id": "glacier",
+      "before": 24,
+      "after": 48,
+      "minY": -163.90194702148438,
+      "maxY": -136.70037841796875
+    },
+    {
+      "id": "nuketown",
+      "before": 20,
+      "after": 64,
+      "minY": 78.08285522460938,
+      "maxY": 100.7166519165039
+    },
+    {
+      "id": "arena",
+      "before": 24,
+      "after": 40,
+      "minY": 83.5999984741211,
+      "maxY": 83.5999984741211
+    },
+    {
+      "id": "matrix",
+      "before": 24,
+      "after": 48,
+      "minY": -17.199804306030273,
+      "maxY": -2.1997437477111816
+    }
+  ],
+  "loadChecks": [
+    {
+      "ok": true,
+      "seconds": 0.07144939998397604,
+      "count": 40,
+      "id": "shipment"
+    },
+    {
+      "ok": true,
+      "seconds": 1.0222636999969836,
+      "count": 32,
+      "id": "factory"
+    },
+    {
+      "ok": true,
+      "seconds": 0.22809260000940412,
+      "count": 56,
+      "id": "courtyard"
+    },
+    {
+      "ok": true,
+      "seconds": 0.06439469999168068,
+      "count": 40,
+      "id": "arena"
+    },
+    {
+      "ok": true,
+      "seconds": 1.2885177999851294,
+      "count": 64,
+      "id": "assault"
+    },
+    {
+      "ok": true,
+      "seconds": 1.440840900002513,
+      "count": 48,
+      "id": "beach"
+    },
+    {
+      "ok": true,
+      "seconds": 0.634909799991874,
+      "count": 64,
+      "id": "crossroads"
+    },
+    {
+      "ok": true,
+      "seconds": 0.12887669997871853,
+      "count": 64,
+      "id": "dust"
+    },
+    {
+      "ok": true,
+      "seconds": 0.734805599990068,
+      "count": 48,
+      "id": "glacier"
+    },
+    {
+      "ok": true,
+      "seconds": 0.4705229999963194,
+      "count": 10,
+      "id": "house"
+    },
+    {
+      "ok": true,
+      "seconds": 0.12678239998058416,
+      "count": 48,
+      "id": "matrix"
+    },
+    {
+      "ok": true,
+      "seconds": 1.0690315999963786,
+      "count": 64,
+      "id": "neighborhood"
+    },
+    {
+      "ok": true,
+      "seconds": 1.5404363000125159,
+      "count": 64,
+      "id": "nuketown"
+    },
+    {
+      "ok": true,
+      "seconds": 1.7501489999995101,
+      "count": 56,
+      "id": "sandtown"
+    },
+    {
+      "ok": true,
+      "seconds": 0.23668949998682365,
+      "count": 56,
+      "id": "trey_arching"
+    }
+  ],
+  "sources": {
+    "matched": 7,
+    "compiled": 7
+  },
+  "unitCases": {
+    "run": 8,
+    "passed": 8
+  },
+  "nativePlay": {
+    "entryAndRespawn": {
+      "map": "crossroads",
+      "health": 20,
+      "ready": true,
+      "playing": true
+    },
+    "selection": {
+      "draws": 400,
+      "distinct": 34,
+      "sectors": {
+        "ES": 119,
+        "EN": 40,
+        "WS": 61,
+        "WN": 180
+      },
+      "occupiedSelections": 0,
+      "invalidPoolReturnedNil": true
+    },
+    "glacier": {
+      "collision": "2 game UnionOperation GlacierTopIce: Box -> PreciseConvexDecomposition; 6 changes including original/editor copies",
+      "firstLadder": {
+        "y": -139.308,
+        "state": "Running"
+      },
+      "secondLadder": {
+        "y": -139.308,
+        "state": "Running"
+      },
+      "postFixPaths": "all 48 selected spawns -> lower anchor and back"
+    }
+  },
+  "editor": {
+    "mapsIncludingDisabledOutpost": 16,
+    "totalIncludingDisabledOutpost": 778,
+    "templatesMatch": true,
+    "originalMapSourcesUpdated": 14,
+    "matrix48Passed": true,
+    "movedOutsideRejected": true
+  },
+  "finalLoaderChecks": {
+    "glacier48": true,
+    "movedMatrixMarkerRejected": true,
+    "matrixRestored48": true
+  },
+  "published": false
+}

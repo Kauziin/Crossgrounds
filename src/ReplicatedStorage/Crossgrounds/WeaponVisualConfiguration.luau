@@ -1,7 +1,7 @@
 local Catalog=require(script.Parent.WeaponCatalog)
 local Attachments=require(script.Parent.AttachmentCatalog)
 local Compatibility=require(script.Parent.AttachmentCompatibility)
-local Config={MaxLoadouts=12}
+local Config={MaxLoadouts=12,MeleeOptions=table.freeze({"Knife","Sword","Axe","Baton","Hammer"})}
 function Config.Validate(id,value,playable)
  local weapon=Catalog.Get(id)
  if not weapon or playable and not weapon.combatId or typeof(value)~="table" then return nil,"Arma indisponível." end
@@ -20,8 +20,8 @@ function Config.Loadout(value)
  if not primary or primary.category=="PISTOLS" or not secondary or secondary.category~="PISTOLS" then return nil,"Escolha uma primária e uma pistola." end
  local p,err=Config.Validate(primary.id,value.primaryAttachments or {},true) if not p then return nil,err end
  local s,why=Config.Validate(secondary.id,value.secondaryAttachments or {},true) if not s then return nil,why end
- local melee=value.meleeWeaponId or "Sword" local data=require(game.ReplicatedStorage.KitDefinitions).Weapons[melee]
- if not data or data.Kind=="Gun" then return nil,"Corpo a corpo inválido." end
+ local melee=value.meleeWeaponId or "Sword"
+ if not table.find(Config.MeleeOptions,melee) then return nil,"Corpo a corpo inválido." end
  return {name=value.name,primaryWeaponId=primary.id,secondaryWeaponId=secondary.id,meleeWeaponId=melee,primaryAttachments=p,secondaryAttachments=s}
 end
 function Config.Default(index) return {name="Loadout "..index,primaryWeaponId="m4a1",secondaryWeaponId="m1911",meleeWeaponId="Sword",primaryAttachments={},secondaryAttachments={}} end

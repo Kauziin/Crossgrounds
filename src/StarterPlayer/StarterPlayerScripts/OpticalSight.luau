@@ -1,6 +1,10 @@
--- AX-50 uses a physical ocular; other weapons retain the existing UI mask.
+-- Physical sights share the renderer's eye travel. Closed telescopes use the UI mask.
 local Sight={} Sight.__index=Sight
-local ADS=require(game.ReplicatedStorage.Crossgrounds.ADSTransition)
+local function fade(part,opacity)
+ part.BackgroundTransparency=1-opacity
+ local outline=part:FindFirstChildOfClass("UIStroke")
+ if outline then outline.Transparency=1-.65*opacity end
+end
 function Sight.new(player)
  local self=setmetatable({rows={}},Sight)
  local gui=Instance.new("ScreenGui") gui.Name="OpticalSightHUD" gui.IgnoreGuiInset=true gui.ResetOnSpawn=false gui.DisplayOrder=-20 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui") self.gui=gui
@@ -21,6 +25,20 @@ function Sight.new(player)
  end
  self.dots={}
  local red=rectangle(reticle,"ReflexDot") red.Size=UDim2.fromOffset(4,4) red.AnchorPoint=Vector2.new(.5,.5) red.BackgroundColor3=Color3.fromRGB(255,45,35) red.Visible=false Instance.new("UICorner",red).CornerRadius=UDim.new(1,0) self.red=red
+ Instance.new("UIStroke",red).Thickness=1
+ local circle=ring:Clone()
+ circle.Name="CircleDot" circle.Visible=false circle.Parent=reticle
+ circle.UIStroke.Color=Color3.fromRGB(255,74,45) circle.UIStroke.Thickness=1.5
+ self.circle=circle
+ self.marks={}
+ local function mark(x,y,w,angle,color)
+  local part=rectangle(reticle,"ChevronMark")
+  part.AnchorPoint=Vector2.new(.5,.5) part.Rotation=angle part.BackgroundColor3=color
+  Instance.new("UIStroke",part).Thickness=1
+  table.insert(self.marks,{part=part,x=x,y=y,w=w})
+ end
+ for _,side in {-1,1} do mark(side*4,4,12,side*45,Color3.fromRGB(255,82,44)) end
+ for i=1,3 do mark(0,9+i*6,14-i*3,0,Color3.fromRGB(255,221,170)) end
  for i=-4,4 do if i~=0 then for _,axis in {0,1} do
   local dot=rectangle(reticle,"MilDot") dot.AnchorPoint=Vector2.new(.5,.5) dot.Size=UDim2.fromOffset(3,3)
   Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
@@ -28,28 +46,52 @@ function Sight.new(player)
  end end end
  return self
 end
-function Sight:Update(profile,viewport,point,progress,aperture,active)
- if profile and profile.reticle=="Iron" then profile=nil end
- self.gui.Enabled=profile~=nil self.reticle.Enabled=profile~=nil
- if not profile then return end
- local reflex=profile.reticle=="RedDot"
- self.red.Visible=reflex and active~=false
- for _,p in {self.horizontal,self.vertical} do p.Visible=not reflex end
- for _,dot in self.dots do dot.part.Visible=not reflex end
- if reflex then
-  self.gui.Enabled=false self.ring.Visible=false
+function Sight:Update(profile,viewport,point,transition,aperture)
+ local visible=profile~=nil and profile.reticle~="Iron"
+ self.reticle.Enabled=visible
+ if not visible then self.gui.Enabled=false return end
+ local mil=profile.reticle=="MilDot"
+ local circle=profile.reticle=="CircleDot"
+ local chevron=profile.reticle=="Chevron"
+ local opacity=aperture and aperture.visible or transition.reticle
+ self.gui.Enabled=mil and not aperture
+ self.ring.Visible=self.gui.Enabled
+ self.red.Visible=circle or profile.reticle=="RedDot"
+ self.circle.Visible=circle
+ local scale=math.clamp(viewport.Y/720,.8,1.7)
+ if self.red.Visible then
   self.red.Position=UDim2.fromOffset(point.X,point.Y)
-  return
+  local diameter=(circle and 3 or 4)*scale
+  self.red.Size=UDim2.fromOffset(diameter,diameter)
+  fade(self.red,opacity)
+  if circle then
+   self.circle.Position=self.red.Position
+   self.circle.Size=UDim2.fromOffset(21*scale,21*scale)
+   self.circle.UIStroke.Transparency=1-.9*opacity
+  end
  end
- local transition=ADS.Sample(progress==nil and 1 or progress,profile)
- transition.reticle=active==false and 0 or 1 transition.peripheral=transition.reticle
- self.ring.Visible=not aperture
- self.gui.Enabled=profile~=nil and not aperture
- self.edge.Transparency=1-transition.reticle
- if not aperture then for _,row in self.rows do for _,part in row do part.BackgroundTransparency=1-transition.peripheral end end end
- local opacity=active==false and 0 or (aperture and aperture.visible or transition.reticle)
- for _,part in {self.horizontal,self.vertical} do part.BackgroundTransparency=1-opacity part.BackgroundColor3=aperture and Color3.fromRGB(20,24,23) or Color3.fromRGB(205,215,208) end
- for _,dot in self.dots do dot.part.BackgroundTransparency=1-opacity end
+ for _,m in self.marks do
+  m.part.Visible=chevron
+  if chevron then
+   m.part.Size=UDim2.fromOffset(m.w*scale,(m.y==4 and 2.5 or 1.5)*scale)
+   m.part.Position=UDim2.fromOffset(point.X+m.x*scale,point.Y+m.y*scale)
+   fade(m.part,opacity)
+  end
+ end
+ for _,part in {self.horizontal,self.vertical} do
+  part.Visible=mil
+  if mil then
+   fade(part,opacity)
+   part.BackgroundColor3=Color3.fromRGB(205,215,208)
+  end
+ end
+ for _,dot in self.dots do dot.part.Visible=mil if mil then fade(dot.part,opacity) end end
+ if not mil then return end
+ self.edge.Transparency=1-opacity
+ if not aperture and self.maskOpacity~=transition.peripheral then
+  self.maskOpacity=transition.peripheral
+  for _,row in self.rows do for _,part in row do part.BackgroundTransparency=1-transition.peripheral end end
+ end
  local radius=aperture and aperture.radius or math.min(viewport.X,viewport.Y)*.36
  if aperture then point=aperture.point end
  self.ring.Position=UDim2.fromOffset(point.X,point.Y) self.ring.Size=UDim2.fromOffset(radius*2,radius*2)

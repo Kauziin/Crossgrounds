@@ -44,7 +44,7 @@ local function openProfile(row)
  browser:Push({"RootPane","Profile"})
 end
 local function send(action,payload) local ok=Party:Send(action,payload) if refresh then refresh() end return ok end
-local function close()gui.Enabled=false browser:SetOpen(false) player:SetAttribute("SocialMenuOpen",false) Nav:OpenMenu(Scope:IsHub()and"Hub"or"Main")end
+local function close()gui.Enabled=false browser:SetOpen(false) player:SetAttribute("SocialMenuOpen",false) Nav:OpenMenu(Scope:IsHub()and"SocialBack"or"Main")end
 browser.OnClose=close
 local create=browser:Button("RootPane","Create","Criar grupo",function()send("create")end)
 browser:Button("RootPane","Members","Ver integrantes  ›",function()browser:Push({"RootPane","Members"})end)
@@ -53,7 +53,9 @@ local accept=browser:Button("RootPane","Accept","Aceitar convite",function()loca
 local decline=browser:Button("RootPane","Decline","Recusar convite",function()local invite=Party:Get().invite if invite then send("decline",invite.id)end end)
 local teams=browser:Button("RootPane","Teams","",function()local group=Party:Get().group if group then send("teams",not group.sameTeam)end end)
 local leave=browser:Button("RootPane","Leave","Sair do grupo",function()send("leave")end)
-browser:Button("RootPane","Clan","Clãs  ›",function()Nav:OpenMenu("Clan")end).LayoutOrder=4
+local clans=browser:Button("RootPane","Clan","Clãs  ›",function()Nav:OpenMenu("Clan")end)
+status.LayoutOrder=-10
+clans.LayoutOrder=-5
 browser:Button("RootPane","Close","Voltar",close).LayoutOrder=1000
 browser:Button("Member","Profile","Abrir perfil",function()if selected then openProfile(selected)end end)
 local transfer=browser:Button("Member","Leader","Transferir liderança",function()if selected then send("leader",selected.userId)end end)
@@ -122,7 +124,7 @@ refresh=function()
  for _,row in memberRows do row:Destroy()end table.clear(memberRows)
  for _,row in group and group.members or{}do
   local member=row
-  local b=browser:Button("Members","Member_"..row.userId,row.name..(row.userId==group.leader and" · Líder"or"").."\n"..(row.mode=="hub"and"No lobby"or row.mode=="ctf"and"Conflito"or row.mode=="arena"and"Arena"or"Em outra atividade"),function()
+  local b=browser:Button("Members","Member_"..row.userId,row.name..(row.userId==group.leader and" · Líder"or"").."\n"..(row.mode=="hub"and"No lobby"or row.mode=="ctf"and"Conflito"or row.mode=="arena"and require(game.ReplicatedStorage.Crossgrounds.GameCatalog).Gunfight or"Em outra atividade"),function()
    selected=member memberInfo.Text=member.name
    transfer.Visible=leader and member.userId~=player.UserId kick.Visible=transfer.Visible
    browser:Push({"RootPane","Members","Member"})
@@ -150,9 +152,12 @@ end
 Party.Changed:Connect(update)
 Players.PlayerAdded:Connect(update)Players.PlayerRemoving:Connect(update)
 Nav.MenuRequested:Connect(function(id)
- if id=="Social"then
+ if id=="Social" or id=="ClanBack" then
   player:SetAttribute("SocialMenuOpen",true)player:SetAttribute("CareerMenuOpen",false)player:SetAttribute("ProgressionMenuOpen",false)player:SetAttribute("LobbyMusicMenuOpen",false)
+  browser.Panes.RootPane.InitialFocus=clans
+  browser.Panes.RootPane.List.CanvasPosition=Vector2.zero
   gui.Enabled=true browser:Push({"RootPane"})browser:SetOpen(true)refresh()
+  if id=="ClanBack" then task.defer(function()if gui.Enabled then Nav:Focus(clans)end end)end
  elseif table.find({"Clan","Main","Hub","Settings","Resume","Playlist","Progress","Pause","Career"},id)then gui.Enabled=false browser:SetOpen(false)player:SetAttribute("SocialMenuOpen",false)end
 end)
 Scope.Changed:Connect(function()gui.Enabled=false browser:SetOpen(false)player:SetAttribute("SocialMenuOpen",false)end)

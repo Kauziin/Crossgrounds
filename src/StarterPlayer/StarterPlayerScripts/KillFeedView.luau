@@ -1,4 +1,5 @@
 local View={}
+local Style=require(script.Parent:WaitForChild("InterfaceStyle"))
 local cyan=Color3.fromRGB(63,226,232) local death=Color3.fromRGB(255,151,102)
 local function esc(s) return tostring(s or ""):gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;") end
 local function short(s) s=tostring(s or "") local at=utf8.offset(s,17) return at and s:sub(1,at-1).."…" or s end
@@ -28,7 +29,24 @@ function View.new(parent,player,limit,lifetime)
   local text=Instance.new("TextLabel") text.Name="Description" text.BackgroundTransparency=1 text.Position=UDim2.fromOffset(7,3) text.Size=UDim2.new(1,data.headshot and -39 or -14,0,personal and 46 or 34) text.AutomaticSize=Enum.AutomaticSize.Y text.Font=personal and Enum.Font.GothamBold or Enum.Font.GothamMedium text.TextSize=personal and 17 or 13 text.TextColor3=personal and tint or Color3.fromRGB(234,243,252) text.TextWrapped=true text.TextXAlignment=Enum.TextXAlignment.Right text.RichText=true text.Parent=row
   local function who(name,color) return personal and esc(short(name)) or '<font color="'..team(color)..'">'..esc(short(name))..'</font>' end
   text.Text=(data.killer and who(data.killer,data.killerTeam).."  ›  " or "")..who(data.victim,data.victimTeam).."\n"..esc(data.weapon or "Eliminado")
-  if data.headshot then skull(row) end
+  local function layoutRow()
+   local neo=Style.IsNova()
+   text.TextSize=neo and (personal and 15 or 12) or (personal and 17 or 13)
+   text.AutomaticSize=neo and Enum.AutomaticSize.None or Enum.AutomaticSize.Y
+   text.TextWrapped=not neo
+   text.TextTruncate=neo and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None
+   text.Size=UDim2.new(1,data.headshot and -36 or -14,0,neo and (personal and 30 or 24) or (personal and 46 or 34))
+   local names=(data.killer and who(data.killer,data.killerTeam).."  ›  " or "")..who(data.victim,data.victimTeam)
+   text.Text=names..(neo and "" or "\n"..esc(data.weapon or "Eliminado"))
+   row:SetAttribute("AccessibleLabel",tostring(data.killer or "").." · "..tostring(data.victim or "").." · "..tostring(data.weapon or ""))
+  end
+  Style.Observe(row,layoutRow)
+  layoutRow()
+  if data.headshot then
+   skull(row)
+   row.Headshot.AnchorPoint=Vector2.new(0,.5)
+   row.Headshot.Position=UDim2.new(1,-27,.5,0)
+  end
   table.insert(self.Rows,row)
   if #self.Rows>limit then table.remove(self.Rows,1):Destroy() end
   task.delay(lifetime,function() local i=table.find(self.Rows,row) if i then table.remove(self.Rows,i) end row:Destroy() end)

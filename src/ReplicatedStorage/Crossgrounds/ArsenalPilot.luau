@@ -1,4 +1,5 @@
-local Bounds = require(script.Parent.SMGGunsmith).Bounds
+local SMG = require(script.Parent.SMGGunsmith)
+local Bounds = SMG.Bounds
 local Pilot = {}
 
 -- Surface names refer to the normalized copies of the actual imported meshes.
@@ -96,7 +97,17 @@ function Pilot.InstallAttachments(catalog)
  longAK.statMultipliers = {MovementSpeedMultiplier=.94, AdsSpeedMultiplier=.90, ReloadTime=1.10}
  longAK.visualOnly = false
  longAK.description = "45 munições. Movimento -6%, velocidade de ADS -10% e recarga +10%."
- for _,attachmentId in {"magazines_ar15_pmag_40","magazines_ar15_surefire_60"} do
+ local compact=catalog.rialag_magazines_ar15_magazines_pmag_20
+ compact.name="PMAG · 20 munições"
+ compact.alignmentMode="Top"
+ compact.insertionHeight=.15
+ compact.visualScale=1.8
+ compact.mountAdjustment=CFrame.identity
+ compact.visualOnly=false
+ compact.statOverrides={Magazine=20}
+ compact.statMultipliers={MovementSpeedMultiplier=1.04,AdsSpeedMultiplier=1.03,ReloadTime=.93}
+ compact.description="20 munições · movimento +4% · mira +3% · recarga 7% mais rápida."
+ for _,attachmentId in {compact.id,"magazines_ar15_pmag_40","magazines_ar15_surefire_60"} do
   for id in stanagWells do approve(catalog[attachmentId],id,"magazine") end
  end
  local light = catalog.rialag_buffer_tube_stocks_gl_core_stock
@@ -128,6 +139,57 @@ function Pilot.InstallAttachments(catalog)
  verticalGrip.visualOnly = false
  verticalGrip.statMultipliers = {AdsMotionMultiplier=.80, AdsSpeedMultiplier=.97}
  verticalGrip.description = "Balanço em ADS -20% e velocidade de ADS -3%."
+ local compensator={
+  id="muzzles_bf4_compensator",name="Compensador",slot="muzzle",compatible={},
+  physicalAssetPath={"ServerStorage","ImportedArsenalOriginals","Battlefield 4 Guns, Attachment and More","Compensator"},
+  geometryYawDegrees=0,replacesMuzzle=true,visualOnly=false,
+  statMultipliers={VisualRecoil={Pitch=.78},AdsSpeedMultiplier=.97},
+  description="Recuo vertical −22%. Velocidade de ADS −3%.",
+ }
+ local brake={
+  id="muzzles_krig_brake",name="Freio de boca",slot="muzzle",compatible={},
+  physicalAssetPath={"ServerStorage","ImportedArsenalOriginals","Black Ops Cold War Reloaded","Assault Rifles","Krig 6","Muzzle Brake"},
+  replacesMuzzle=true,visualOnly=false,
+  statMultipliers={VisualRecoil={Push=.72,Roll=.87},AdsSpeedMultiplier=.96},
+  description="Coice −28%, recuo lateral −13% e velocidade de ADS −4%.",
+ }
+ for _,part in {compensator,brake} do
+  part.assetId=part.id part.compatibilityMode="SpecificWeapon" part.requiresMount=true
+  part.mountName="muzzle" part.rigDependencies={"Handle.muzzle"}
+  part.publicationBlocked=true catalog[part.id]=part
+  for id in rifles do if id~="as_val" then approve(part,id,"muzzle") end end
+  for _,id in SMG.Ids do approve(part,id,"muzzle") end
+ end
+ local reflex=catalog.optics_xrk_operator_reflex_sight
+ reflex.name="XRK Operator · 1,35×"
+ reflex.description="Reflex aberta com círculo e ponto central."
+ local scout=catalog.optics_scout_combat_optic
+ scout.name="Scout · 2,75×"
+ scout.description="Mira prismática com ponta central e marcas de referência. Velocidade de ADS −8%."
+ scout.statMultipliers={AdsSpeedMultiplier=.92}
+ for _,optic in {reflex,scout} do
+  optic.visualOnly=false
+  for id in rifles do approve(optic,id,"optic") end
+  for _,id in SMG.Ids do approve(optic,id,"optic") end
+ end
+ local dot=catalog.optics_solozero_mini_dot_sight
+ dot.mountReferencePart="Rail Mount"
+ dot.description="Ponto vermelho compacto com aproximação de 1,25×."
+ local lightSuppressor=catalog.suppressors_lightweight_suppressor
+ lightSuppressor.physicalAssetPath={"ServerStorage","ImportedArsenalOriginals","CoD:MW Weapon/Attachment Props","ATTACHMENTS","Suppressors","Lightweight Suppressor"}
+ lightSuppressor.suppressed=true
+ lightSuppressor.visualOnly=false
+ lightSuppressor.description="Abafa o som do tiro. Modelo compacto."
+ for id,surfaces in rifles do
+  approve(dot,id,"optic")
+  if id~="as_val" then approve(lightSuppressor,id,"muzzle") end
+  if surfaces[2] then approve(verticalGrip,id,"underbarrel") end
+ end
+ for _,id in SMG.Ids do
+  approve(dot,id,"optic")
+  approve(lightSuppressor,id,"muzzle")
+  if id~="p90" and id~="pp_19_bizon" then approve(verticalGrip,id,"underbarrel") end
+ end
  for id, spec in {
   barrels_fss_20_8_nexus = {weapon="grau_5_56", range=1.18, ads=.90, spread=.9},
   barrels_fss_11_8_squall_cr_56 = {weapon="cr_56_amax", range=.88, ads=1.12, spread=1.08},
@@ -204,7 +266,7 @@ function Pilot.Mount(model, handle, id, configuration)
  end
  -- Local positions sampled on the matching weapon meshes in Studio.
  if id == "m4a1" then
-  mount("optic", Vector3.new(0,1.039,-.9))
+  mount("optic", Vector3.new(0,1.022,-.9))
   mount("underbarrel", Vector3.new(0,.599,-2.4))
   return
  elseif id == "mp7" then
@@ -231,7 +293,7 @@ function Pilot.Mount(model, handle, id, configuration)
    end
   end
  end
- local opticPosition = Vector3.new(0, Pilot.IsLegacy(id) and 1.078 or top.Y, rail.Position.Z)
+ local opticPosition = Vector3.new(0, Pilot.IsLegacy(id) and 1.078 or top.Y-(id=="oden" and .032 or 0), rail.Position.Z)
  if not surfaces[1]:find("Rail") then
   opticPosition = addOpticPlate(model,opticPosition,configuration and configuration.optic)
  end

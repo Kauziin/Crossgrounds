@@ -73,7 +73,7 @@ function P.Migrate(old)
   if old.clanInvites~=nil and type(old.clanInvites)~="table"then return nil,"Caixa de convites inválida."end
   if old.weaponFinishes~=nil and type(old.weaponFinishes)~="table"then return nil,"Acabamentos inválidos."end
   if old.frameLayers~=nil and not require(script.Parent.ProfileFramePolicy).Validate(old.frameLayers,old.cosmetics.frames)then return nil,"Camadas de moldura inválidas."end
-  if old.rankStyle~=nil and not table.find({"classic","astral","solar"},old.rankStyle)then return nil,"Insígnia inválida."end
+  if old.rankStyle~=nil and not require(script.Parent.IdentityCatalog).rankStyles[old.rankStyle]then return nil,"Insígnia inválida."end
   local result=copy(old) result.rankStyle=result.rankStyle or"classic" result.weaponFinishes=result.weaponFinishes or{} result.social=result.social or {favorites={},invites="friends",publicStats=true}
   result.clanInvites=result.clanInvites or{}
   return result
@@ -87,6 +87,31 @@ function P.Migrate(old)
   local cost=P.Cap(p.phase) remaining-=cost p.cycleXP=cost P.Transition(p)
  end
  p.cycleXP=remaining p.migratedFrom=1
+ -- Import only clan membership when the legacy profile eventually migrates.
+ local social=old.ClanState
+ if social~=nil then
+  if type(social)~="table" or type(social.revision)~="number" or type(social.invites)~="table" then
+   return nil,"Dados de clã inválidos."
+  end
+  p.clan=copy(social.clan)
+  p.clanInvites=copy(social.invites)
+  if social.reward then
+   p.cosmetics.cards.clan=true p.cosmetics.frames.clan=true p.cosmetics.titles.clan=true
+  end
+  local valid,reason=P.Migrate(p)
+  if not valid then return nil,reason end
+ end
+ local appearance=old.ProfileAppearance
+ if type(appearance)=="table" then
+  require(script.Parent.IdentityCatalog).Grant(p)
+  if type(appearance.identity)=="table" then
+   for _,slot in {"card","frame","title","emblem"} do
+    P.EquipIdentity(p,slot,appearance.identity[slot])
+   end
+  end
+  if appearance.frameLayers then require(script.Parent.ProfileFramePolicy).Set(p,appearance.frameLayers) end
+  if appearance.rankStyle then P.SetRankStyle(p,appearance.rankStyle) end
+ end
  return p
 end
 function P.Award(p,amounts,mode,weaponId,weaponXP)
@@ -101,6 +126,13 @@ function P.Award(p,amounts,mode,weaponId,weaponXP)
  if type(weaponId)=="string" and #weaponId<=80 then p.weapons[weaponId]=math.min(P.MaxNumber,P.Number(p.weapons[weaponId])+P.Number(weaponXP)) end
 end
 function P.WeaponLevel(xp) return math.min(55,math.floor(math.sqrt(P.Number(xp)/200))+1) end
+function P.WeaponProgress(xp)
+ xp=P.Number(xp)
+ local level=P.WeaponLevel(xp)
+ local current=xp-200*(level-1)^2
+ local required=200*(2*level-1)
+ return level,level>=55 and 1 or math.clamp(current/required,0,1),current,required
+end
 function P.Unlock(p,mode,item)
  if not table.find(P.Modes,mode) or type(item)~="string" then return false,"Item inválido." end
  if p.permanent[mode][item] then return false,"Item já permanente." end
@@ -115,7 +147,7 @@ function P.EquipIdentity(p,slot,id)
 end
 function P.SetRankStyle(p,id)
  if p.phase~="mastery"and p.phase~="legend"then return false,"Personalização da insígnia requer Maestria."end
- if not table.find({"classic","astral","solar"},id)then return false,"Estilo de insígnia inválido."end
+ if type(id)~="string" or not require(script.Parent.IdentityCatalog).rankStyles[id]then return false,"Estilo de insígnia inválido."end
  p.rankStyle=id return true
 end
 function P.Public(p,userId,name)

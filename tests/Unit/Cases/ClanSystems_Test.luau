@@ -87,6 +87,26 @@ return function(t)
   s.loseReply=true t.expect.falsy(r:Contribute(data().id,updates))t.expect.truthy(r:Contribute(data().id,updates))
   t.expect.equal(r:Get(data().id).totals.XP,100)
  end)
+ t.test("legacy clan membership migrates without sharing mutable data",function()
+  local old={XP=250,ClanState={revision=2,reward=true,invites={abc={token="a"}},
+   clan={id=data().id,epoch="E1",state="active",contribution={XP=50}}}}
+  local p=assert(P.Migrate(old))
+  t.expect.equal(p.stats.XP,250)
+  t.expect.equal(p.clan.epoch,"E1")
+  t.expect.truthy(p.cosmetics.cards.clan and p.cosmetics.frames.clan and p.cosmetics.titles.clan)
+  p.clan.contribution.XP=0
+  p.clanInvites.abc.token="b"
+  t.expect.equal(old.ClanState.clan.contribution.XP,50)
+  t.expect.equal(old.ClanState.invites.abc.token,"a")
+ end)
+ t.test("legacy joining intent survives migration, invalid membership fails closed",function()
+  local old={ClanState={revision=1,invites={},clan={id=data().id,epoch="E",state="joining",
+   operation={kind="create",data=data()},contribution={}}}}
+  local p=assert(P.Migrate(old))
+  t.expect.equal(p.clan.operation.data.id,data().id)
+  old.ClanState.clan.epoch=nil
+  t.expect.falsy(P.Migrate(old))
+ end)
  t.test("clan and social identity survive personal prestige",function()
   local p=P.New()p.clan={id=data().id,epoch="E1",state="active",contribution={XP=50}}p.social.invites="none"p.cycleXP=P.CycleCost
   P.Transition(p)local nextProfile=P.Migrate(p)t.expect.equal(nextProfile.clan.contribution.XP,50)t.expect.equal(nextProfile.social.invites,"none")

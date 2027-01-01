@@ -1,6 +1,6 @@
 -- Bounded, versioned composition; colors are free RGB, shapes still require ownership.
 local F={MaxLayers=4}
-local known={default=true,prestige=true,mastery=true,legend=true,clan=true}
+local known=require(script.Parent.IdentityCatalog).frames
 function F.Validate(layers,owned)
  if type(layers)~="table"or #layers<1 or #layers>F.MaxLayers then return nil,"Escolha entre 1 e 4 camadas."end
  local count=0 for key in layers do if type(key)~="number"or key%1~=0 or key<1 or key>#layers then return nil,"Ordem de camadas inválida."end count+=1 end

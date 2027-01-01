@@ -11,6 +11,10 @@ local coverGroup=Instance.new("CanvasGroup") coverGroup.Name="Transition" coverG
 local background=Instance.new("TextButton")background.Name="Cover"background.Size=UDim2.fromScale(1,1)
 background.BackgroundColor3=Color3.fromRGB(9,15,24)background.BorderSizePixel=0 background.Text=""
 background.AutoButtonColor=false background.Modal=true background.Active=true background.Parent=coverGroup
+background.Selectable=false
+background.BackgroundTransparency=0
+background:SetAttribute("SettingsStyled",true)
+background:SetAttribute("ThemePreserve",true)
 local gradient=Instance.new("UIGradient")gradient.Color=ColorSequence.new(Color3.fromRGB(20,37,55),Color3.fromRGB(7,12,20))gradient.Rotation=35 gradient.Parent=background
 local panel=Instance.new("Frame")panel.AnchorPoint=Vector2.new(.5,.5)panel.Position=UDim2.fromScale(.5,.5)
 panel.Size=UDim2.new(.86,0,0,270)panel.BackgroundTransparency=1 panel.Parent=background
@@ -97,7 +101,7 @@ local function beginScene(data)
  if retired[data.token] then return end
  if prepared[data.token]then readyRemote:FireServer(data.token)return end
  if request and request.token==data.token then return end
- request=data request.mode=player:GetAttribute("CrossgroundsMode")request.assets=false request.preloading=false
+ request=data request.mode=data.mode or player:GetAttribute("CrossgroundsMode")request.assets=false request.preloading=false
  arrivalReady=false show(true)
 end
 task.spawn(function()
@@ -115,17 +119,26 @@ task.spawn(function()
   end)
  end)end
 end)
-retry.Activated:Connect(function()
+local function retryLoading()
  if not remotes then return end
  if player:GetAttribute("CrossgroundsMode")=="hub" or (player:GetAttribute("CrossgroundsMode")=="ctf" and workspace:GetAttribute("RoundState")=="LoadFailed")then
   local event=remotes:FindFirstChild("RetryLoading")if event then event:FireServer()end
  else local command=remotes:FindFirstChild("Command")if command then command:FireServer({action="returnHub"})end end
  opened=os.clock()retry.Visible=false arrivalReady=false
-end)
+end
+retry.Activated:Connect(retryLoading)
 local exit=retry:Clone() exit.Name="ReturnHub" exit.Text="Voltar ao lobby" exit.Position=UDim2.new(.5,0,0,284) exit.Visible=false exit.Parent=panel
-exit.Activated:Connect(function()
+local function returnHub()
  local command=remotes and remotes:FindFirstChild("Command")
  if command then command:FireServer({action="returnHub"}) end
+end
+exit.Activated:Connect(returnHub)
+require(script.Parent:WaitForChild("LoadingFailureNavigation")).new(gui,{
+ {Button=retry,Activate=retryLoading},
+ {Button=exit,Activate=returnHub},
+},function()
+ if exit.Visible then returnHub()
+ elseif retry.Text=="Voltar ao lobby" then retryLoading() end
 end)
 local classicBackground=background.BackgroundColor3
 local classicGradient=gradient.Color
@@ -162,7 +175,7 @@ local elapsed=0
 Run.RenderStepped:Connect(function(dt)
  elapsed+=dt if elapsed<.15 then return end elapsed=0
  local currentMode=player:GetAttribute("CrossgroundsMode")or"loading"
- if mode~=currentMode then mode=currentMode phase=""request=nil arrivalReady=false cosmeticStarted=false cosmeticDone=false prepared={} retired={}end
+ if mode~=currentMode then mode=currentMode phase=""if request and request.mode~=currentMode then request=nil end arrivalReady=false cosmeticStarted=false cosmeticDone=false prepared={} retired={}end
  local boot=workspace:GetAttribute("CrossgroundsBootReady")==true
  local mapBusy=phase=="loading"or phase=="deploying"or phase=="preparing"or(mode=="ctf"and player:GetAttribute("InMatch")==true and workspace:GetAttribute("RoundState")=="Loading")
  local demand=not game:IsLoaded()or not boot or mode=="loading"or player:GetAttribute("CrossgroundsTransition")==true or player:GetAttribute("SceneLoading")==true or mapBusy or request~=nil or player:GetAttribute("SceneLoadingError")~=nil
@@ -189,9 +202,15 @@ Run.RenderStepped:Connect(function(dt)
  end
  if request then
   local data=request
-  if mode~=data.mode then request=nil
+  if mode~=data.mode then caption="Sincronizando modalidade..."
   else
    local roots,loaded,expected,complete=rootsFor(data)
+   local state=not complete and "receiving" or not data.assets and "assets" or "floors"
+   if os.clock()-(data.progressAt or -10)>=1 then
+    data.progressAt=os.clock()
+    local progress=remotes and remotes:FindFirstChild("SceneProgress")
+    if progress then progress:FireServer(data.token,state,loaded,expected) end
+   end
    progress=.4+.35*(expected>0 and loaded/expected or 1)
    heading="Carregando o mapa"caption=string.format("Recebendo cenário · %d / %d peças",loaded,expected)
    if complete then

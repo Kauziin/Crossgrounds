@@ -25,7 +25,7 @@ end
 local title=label("Title",8,30,20)
 local objective=label("Objective",42,36,14)
 local note=label("Note",82,34,13,Color3.fromRGB(190,205,217))
-local roundResult=require(script.Parent.NeoRoundResult).new(gui,"GET OUT",panel)
+local roundResult=require(script.Parent:WaitForChild("NeoRoundResult")).new(gui,"GET OUT",panel)
 roundResult.Root.Position=panel.Position
 local abilityButton=Instance.new("TextButton") abilityButton.Name="BeastAbility" abilityButton.AnchorPoint=Vector2.new(1,1)
 abilityButton.Position=UDim2.new(1,-28,1,-88) abilityButton.Size=UDim2.fromOffset(190,56)

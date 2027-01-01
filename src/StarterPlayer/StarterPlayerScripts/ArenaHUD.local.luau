@@ -1,9 +1,10 @@
+local modeTitle=string.upper(require(game.ReplicatedStorage.Crossgrounds.GameCatalog).Gunfight)
 local Scope=require(script.Parent:WaitForChild("ModeScope"))
 local role=workspace:GetAttribute("CrossgroundsPlaceRole")
 if role~="combinedPrototype" and role~="arena" then return end
 local player=game.Players.LocalPlayer local Run=game:GetService("RunService")
 local Nav=require(script.Parent:WaitForChild("MenuNavigation")) local Bridge=require(script.Parent:WaitForChild("HubBridge"))
-local Tween=game:GetService("TweenService") local Debris=game:GetService("Debris")
+local Tween=game:GetService("TweenService")
 local Style=require(game.ReplicatedStorage.Crossgrounds.HUDStyle)
 local Definitions=require(game.ReplicatedStorage.Crossgrounds.ArenaDefinitions)
 local Mode=require(script.Parent:WaitForChild("InputMode"))
@@ -20,11 +21,12 @@ end
 local function button(parent,name,value,x,y,w,h,callback)
  local b=Instance.new("TextButton") b.Name=name b.Text=value b.Position=UDim2.fromOffset(x,y) b.Size=UDim2.fromOffset(w,h) b.BackgroundColor3=Color3.fromRGB(38,75,111) b.BorderSizePixel=0 b.TextColor3=white b.TextSize=14 b.Font=Enum.Font.GothamBold b.Parent=parent local c=Instance.new("UICorner") c.CornerRadius=UDim.new(0,7) c.Parent=b Nav:Connect(b,callback) return b
 end
-local status=label(gui,"Round","ARENA · TESTES",24,45,500,34,19)
+local status=label(gui,"Round",modeTitle,24,45,500,34,19)
 status.BackgroundTransparency=1 status.BackgroundColor3=dark
 local info=label(gui,"Rules","20 HP · pistola + Executor",24,78,500,22,12)
 info.BackgroundTransparency=1 info.BackgroundColor3=dark
 local panel=frame(gui,"StatusPanel",24,0,276,108) panel.BackgroundTransparency=1 panel.AnchorPoint=Vector2.new(0,1) panel.Position=UDim2.new(0,24,1,-24)
+local neoStatus=require(script.Parent:WaitForChild("NeoCombatStatus")).new(gui,panel)
 local statusScale=Instance.new("UIScale") statusScale.Parent=panel
 local health=label(panel,"Health","VIDA 20",12,5,260,24,16)
 local bar=frame(panel,"HealthBack",12,31,252,9) Style.Outline(bar)
@@ -41,10 +43,6 @@ local killFeed=Instance.new("Frame") killFeed.Name="KillFeed" killFeed.Backgroun
 local feedView=require(script.Parent:WaitForChild("KillFeedView")).new(killFeed,player,3,5)
 local function clearNotifications()
  for _,row in killRows do if row.Parent then row:Destroy() end end killRows={} for _,row in feedView.Rows do row:Destroy() end table.clear(feedView.Rows)
-end
-local function voice(id,volume,speed)
- local audio=Instance.new("Sound") audio.Name="ArenaFeedbackVoice" audio.SoundId=id audio.Volume=volume audio.PlaybackSpeed=speed or 1 audio.Parent=gui
- audio.Ended:Once(function() if audio.Parent then audio:Destroy() end end) Debris:AddItem(audio,6) audio:Play()
 end
 local function elimination(data)
  notificationId+=1
@@ -65,20 +63,18 @@ local function elimination(data)
   task.delay(.23,function() if row.Parent then row:Destroy() end local i=table.find(killRows,row) if i then table.remove(killRows,i) end end)
  end end)
 end
-local marker=label(gui,"Hit","×",0,0,35,35,24) marker.AnchorPoint=Vector2.new(.5,.5) marker.Position=UDim2.fromScale(.5,.5) marker.TextXAlignment=Enum.TextXAlignment.Center marker.Visible=false
-local sound=game.ReplicatedStorage:FindFirstChild("HitMarker") if sound and sound:IsA("Sound") then sound=sound:Clone() sound.Parent=gui else sound=nil end
 task.spawn(function()
  local samples={}
- for _,id in {Definitions.KillSound,Kits.Weapons.ArenaPistol.FireSound} do local sample=Instance.new("Sound") sample.SoundId=id sample.Parent=gui table.insert(samples,sample) end
+ for _,id in {Kits.Weapons.ArenaPistol.FireSound} do local sample=Instance.new("Sound") sample.SoundId=id sample.Parent=gui table.insert(samples,sample) end
  pcall(function() game:GetService("ContentProvider"):PreloadAsync(samples) end)
  for _,sample in samples do sample:Destroy() end
 end)
 local Cascade=require(script.Parent:WaitForChild("CascadeMenu"))
-local voteBrowser=Cascade.new(gui,"VoteShade","ARENA")
+local voteBrowser=Cascade.new(gui,"VoteShade",modeTitle)
 voteBrowser:AddPane("Maps","VOTAÇÃO DE MAPA")
 local shade=voteBrowser.Backdrop local votePanel=voteBrowser.Panel
-local state={state="idle",options={},counts={},endsAt=0} local voteOpen=false local cards={} local lastBallot=0 local markerToken=0
-local roundResult=require(script.Parent.NeoRoundResult).new(gui,"ARENA")
+local state={state="idle",options={},counts={},endsAt=0} local voteOpen=false local cards={} local lastBallot=0
+local roundResult=require(script.Parent:WaitForChild("NeoRoundResult")).new(gui,modeTitle)
 local hint=voteBrowser:Info("Maps","Hint","",60)
 hint.LayoutOrder=-1 hint.Size=UDim2.new(1,-8,0,44)
 local summary=voteBrowser:Info("Maps","Summary","",64) summary.LayoutOrder=1000
@@ -120,23 +116,16 @@ remotes.State.OnClientEvent:Connect(snapshot)
 Bridge.Changed:Connect(function(data) if data and data.mode=="arena" and data.session then snapshot(data.session) end end)
 Nav.MenuRequested:Connect(function(id) if id=="ArenaVote" and Scope:IsArena() then Nav:OpenMenu("MapVote") end end)
 local function scope()
- gui.Enabled=Scope:IsArena() if not Scope:IsArena() then showVote(false) markerToken+=1 marker.Visible=false clearNotifications() panel.Rotation=0 if sound then sound:Stop() end
+ gui.Enabled=Scope:IsArena() if not Scope:IsArena() then showVote(false) clearNotifications() panel.Rotation=0
  roundResult:Set(nil)
- for _,audio in gui:GetChildren() do if audio:IsA("Sound") and audio.Name=="ArenaFeedbackVoice" then audio:Destroy() end end
  else pcall(function() game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack,false) game.StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health,false) end)
  local data=Bridge:Get() if data and data.session then snapshot(data.session) end end
 end
 Scope.Changed:Connect(scope)
 game.ReplicatedStorage.Events:WaitForChild("CombatFeedback").OnClientEvent:Connect(function(data)
  if not Scope:IsArena() or typeof(data)~="table" then return end
- if data.kind=="Hit" or data.kind=="Kill" then
-  markerToken+=1 local token=markerToken marker.Visible=true marker.TextColor3=data.headshot and Color3.fromRGB(255,211,117) or white
-  local point=player:GetAttribute("AimScreenPosition") or workspace.CurrentCamera.ViewportSize*.5 marker.Position=UDim2.fromOffset(point.X,point.Y)
-  marker.Rotation=data.kind=="Kill" and 15 or 0
-  Tween:Create(marker,TweenInfo.new(.12),{Rotation=0}):Play()
-  if data.kind=="Kill" then elimination(data) voice(Definitions.KillSound,.7,data.headshot and 1.05 or 1)
-  elseif sound then voice(sound.SoundId,sound.Volume) end
-  task.delay(data.kind=="Kill" and .22 or .12,function() if markerToken==token then marker.Visible=false end end)
+ if data.kind=="Kill" then
+  if not require(script.Parent.InterfaceStyle).IsNova() then elimination(data) end
  elseif data.kind=="ArenaKillFeed" then
   feedView:Add({killer=data.attacker,victim=data.victim,weapon=data.weapon,headshot=data.headshot,killerUserId=data.killerUserId,victimUserId=data.victimUserId})
  end
@@ -145,7 +134,8 @@ open.Visible=false
 local elapsed=0
 Run.RenderStepped:Connect(function(dt)
  local modal=voteOpen or player:GetAttribute("ExperienceMenuOpen") or player:GetAttribute("ProgressionMenuOpen") or player:GetAttribute("LobbyMusicMenuOpen")
- for _,element in {status,info,panel,notifications,killFeed,returnButton} do element.Visible=not modal end
+ for _,element in {status,info,notifications,killFeed,returnButton} do element.Visible=not modal end
+ panel.Visible=not modal and not require(script.Parent.InterfaceStyle).IsNova()
  local v=workspace.CurrentCamera.ViewportSize
  local touch=Mode:Get()==Enum.PreferredInput.Touch
  statusScale.Scale=touch and math.clamp(v.Y/600,.75,1) or 1
@@ -160,7 +150,7 @@ Run.RenderStepped:Connect(function(dt)
   killFeed.Position=portrait and UDim2.new(1,-12,0,106) or UDim2.new(.5,0,0,106)
   killFeed.Size=UDim2.fromOffset(portrait and v.X*.37 or math.min(280,v.X*.34),84)
  else
-  killFeed.AnchorPoint=Vector2.new(1,0) killFeed.Position=UDim2.new(1,-24,0,200) killFeed.Size=UDim2.fromOffset(360,115)
+  killFeed.AnchorPoint=Vector2.new(1,0) killFeed.Position=UDim2.new(1,-24,0,200) killFeed.Size=UDim2.fromOffset(require(script.Parent.InterfaceStyle).IsNova() and 285 or 360,115)
  end
  notificationScale.Scale=math.min(1,math.max(.45,(v.X-30)/420))
  local lean=Scope:IsArena() and not voteOpen and (player:GetAttribute("CameraMotionRoll") or 0) or 0
@@ -172,7 +162,7 @@ Run.RenderStepped:Connect(function(dt)
  local seconds=math.max(0,math.ceil(state.paused and (state.remaining or 0) or (state.endsAt or 0)-workspace:GetServerTimeNow()))
  local name="Sala de preparação" for _,option in state.options do if option.id==state.map then name=option.name break end end
  local phase=({voting="VOTAÇÃO",loading="CARREGANDO",playing="PARTIDA",results="RESULTADOS",failed="INDISPONÍVEL"})[state.state] or "AGUARDANDO"
- status.Text="ARENA · "..phase.." · "..string.format("%d:%02d",math.floor(seconds/60),seconds%60)..(state.paused and " · PAUSADO" or "")
+ status.Text=modeTitle.." · "..phase.." · "..string.format("%d:%02d",math.floor(seconds/60),seconds%60)..(state.paused and " · PAUSADO" or "")
  info.Text=name.." · "..tostring(player:GetAttribute("ArenaKills") or 0).." eliminações · "..tostring(player:GetAttribute("ArenaDeaths") or 0).." mortes · "..tostring(player:GetAttribute("ArenaSessionXP") or 0).." XP da sessão"
  hint.Text=state.state=="voting" and ("Escolha um cenário · "..seconds.."s · um voto por jogador") or "A votação abre na próxima rodada."
  summary.Text="Visual selecionado: "..(Kits.ArenaPistolNames[player:GetAttribute("ArenaPistolVisual")] or "—").." · vale no próximo respawn.\nExecutor como segunda arma."
@@ -186,7 +176,7 @@ Run.RenderStepped:Connect(function(dt)
  stamina.Text=respawn>0 and ("REAPARECENDO EM "..respawn.."s") or "ESTAMINA"
  local energy=math.clamp((player:GetAttribute("Stamina") or 100)/100,0,1)
  staminaFill.Size=UDim2.fromScale(staminaFill.Size.X.Scale+(energy-staminaFill.Size.X.Scale)*.8,1)
+ neoStatus:Update(t,{Kits.ArenaGunId(player:GetAttribute("ArenaPistolVisual")), "Knife"},not modal and hp>0)
  open.Visible=false returnButton.Visible=false
 end)
 scope()
-

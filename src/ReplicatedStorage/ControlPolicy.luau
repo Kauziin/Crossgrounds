@@ -4,7 +4,7 @@ local combat={"ctf","arena"}
 local world={"ctf","arena","survivor","hacking","beast","waiting","hub","admin"}
 Policy.Contexts={
  ScopeZoomIn=combat,ScopeZoomOut=combat,SniperZoom=combat,Fire=combat,Aim=combat,Sprint=combat,Perspective=combat,SwitchWeapon=combat,ShiftLock=combat,Shoulder=combat,
- Jump=combat,ReloadInteract={"ctf","arena","survivor","beast"},
+ Crouch=combat,Interact=combat,Jump=combat,ReloadInteract={"ctf","arena","survivor","beast"},
  Menu={"ctf","arena","survivor","hacking","beast","waiting","hub","admin","menu"},
  KitMenu={"ctf"},VoteMenu={"ctf","arena"},Leave={"ctf","arena","survivor","hacking","beast","waiting"},
  AdminMode=world,AdminSpeedUp={"admin"},AdminSpeedDown={"admin"},AdminPreviousMap={"admin"},AdminNextMap={"admin"},AdminClean={"admin"},
@@ -23,6 +23,8 @@ function Policy.Context(s)
  return s.mode
 end
 function Policy.Conflicts(a,b)
+ if a=="Slide" and b=="Perspective" or b=="Slide" and a=="Perspective" then return false end
+ if a=="Interact" and b=="ReloadInteract" or b=="Interact" and a=="ReloadInteract" then return false end
  local zoom={ScopeZoomIn=true,ScopeZoomOut=true}
  local contextual={KitMenu=true,VoteMenu=true,AdminSpeedUp=true,AdminSpeedDown=true}
  if zoom[a] and contextual[b] or zoom[b] and contextual[a] then return false end
@@ -61,6 +63,8 @@ function Policy.Resolve(actions,s)
  return winner
 end
 function Policy.Priority(action)
+ if action=="Slide" or action=="Interact" then return 300 end
+ if action=="Crouch" then return 200 end
  if action=="MenuPrevious" or action=="MenuNext" then return 800 end
  if action=="Menu" then return 700 end
  if action=="AdminMode" then return 600 end
@@ -83,5 +87,14 @@ function Policy.Normalize(definitions,bindings,device)
   result[action]=key
  end
  return result
+end
+-- A sequence only advances on a fresh press after release.
+function Policy.Press(sequence,key,gesture,now)
+ local window=gesture=="twice250" and .25 or gesture=="twice450" and .45 or .35
+ local previous=sequence[key]
+ local count=previous and previous.gesture==gesture and now<=previous.deadline and previous.count+1 or 1
+ if count>=(gesture=="triple" and 3 or 2) then sequence[key]=nil return true end
+ sequence[key]={count=count,gesture=gesture,deadline=now+window}
+ return false
 end
 return Policy

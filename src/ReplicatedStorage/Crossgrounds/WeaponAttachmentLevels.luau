@@ -43,9 +43,11 @@ track("iso", 4, 8, 17, 6, {smg_iso_30=18, smg_iso_50=32})
 levels.m1911 = {m1911_classic_mag_7=2, m1911_extended_mag_10=16}
 
 for id, requirements in {m13={19,31},kilo_141={18,29},grau_5_56={20,33},ram_7={18,30}} do
+ levels[id].rialag_magazines_ar15_magazines_pmag_20=6
  levels[id].magazines_ar15_pmag_40=requirements[1]
  levels[id].magazines_ar15_surefire_60=requirements[2]
 end
+levels.ak_47.foregrips_merc_foregrip=17
 levels.ak_47.rialag_magazines_ak_magazines_45rd_7_62x39_ak_magazine=28
 levels.m4a1.rialag_buffer_tube_stocks_gl_core_stock=10
 levels.m4a1.rialag_buffer_tube_stocks_b5_systems_sopmod_stock=26
@@ -58,6 +60,23 @@ for weapon, requirement in {
 } do
  levels[weapon].rialag_foregrips_magpul_afg2 = requirement[1]
  levels[weapon].rialag_foregrips_magpul_rvg = requirement[2]
+end
+for _,row in levels do
+ local first=row.optics_g_i_mini_reflex
+ if first then
+  row.optics_solozero_mini_dot_sight=first+5
+  row.optics_xrk_operator_reflex_sight=first+8
+  row.optics_scout_combat_optic=first+15
+ end
+ if row.suppressors_monolithic_suppressor then
+  local level=row.suppressors_monolithic_suppressor
+  row.suppressors_lightweight_suppressor=level+5
+  row.muzzles_bf4_compensator=level+8
+  row.muzzles_krig_brake=level+12
+ end
+ if row.foregrips_commando_foregrip and not row.rialag_foregrips_magpul_rvg then
+  row.rialag_foregrips_magpul_rvg=row.foregrips_commando_foregrip+3
+ end
 end
 
 return levels

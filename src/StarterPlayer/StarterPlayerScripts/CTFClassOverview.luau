@@ -6,6 +6,10 @@ local Theme=require(script.Parent.MenuTheme)
 local cyan=Accent.Color()
 local muted=Color3.fromRGB(164,188,198)
 local Compatibility=require(game.ReplicatedStorage.Crossgrounds.AttachmentCompatibility)
+local Career=require(script.Parent.CareerClient)
+local Policy=require(game.ReplicatedStorage.Crossgrounds.CareerPolicy)
+local Unlocks=require(game.ReplicatedStorage.Crossgrounds.UnlockCatalog)
+local Kits=require(game.ReplicatedStorage.KitDefinitions)
 local function box(parent,name,class)
 	local f=Instance.new(class or 'Frame') f.Name=name f.BackgroundColor3=Color3.fromRGB(10,22,28) f.BackgroundTransparency=.12 f.BorderSizePixel=0 f:SetAttribute('CascadeDecoration',true) f.Parent=parent
 	local c=Instance.new('UICorner',f) c.CornerRadius=UDim.new(0,12)
@@ -86,15 +90,39 @@ function View.new(root,options)
 	local secondary=box(home,'SecondarySlot','TextButton') header(secondary,'ARMA SECUNDÁRIA')
 	local secondaryName=text(secondary,'WeaponName','',17,14,35,.55,44)
 	local secondaryInfo=text(secondary,'SlotInfo','Sem acessórios',11,14,76,.55,32) secondaryInfo.TextColor3=muted
-	local melee=box(home,'MeleeSlot') header(melee,'CORPO A CORPO') local meleeName=text(melee,'WeaponName','Executor',15,12,36,.62,35)
+	local melee=box(home,'MeleeSlot','TextButton') header(melee,'CORPO A CORPO') local meleeName=text(melee,'WeaponName','Executor',15,12,36,.62,35)
+	melee.Text='' melee.AutoButtonColor=false melee:SetAttribute('ArsenalFocus',true)
+	nav:Connect(melee,function() options.Select('melee') end)
+	local function xpBar(card,y)
+		local track=Instance.new('Frame',card) track.Name='WeaponXPBar' track.BorderSizePixel=0 track.BackgroundColor3=Color3.fromRGB(32,53,64)
+		track.Position=UDim2.fromOffset(14,y) track.Size=UDim2.new(.46,0,0,4)
+		local fill=Instance.new('Frame',track) fill.Name='Fill' fill.BorderSizePixel=0 fill.BackgroundColor3=cyan
+		return fill
+	end
+	local primaryXP,secondaryXP=xpBar(primary,66),xpBar(secondary,77)
+	local progression
+	local function refreshXP()
+		local profile=Career.Get()
+		for i,fill in {primaryXP,secondaryXP} do
+			local id=displayedPreset and (i==1 and displayedPreset.primaryWeaponId or displayedPreset.secondaryWeaponId)
+			local canonical=id and Unlocks.Canonical(id)
+			local level,fraction,current,needed=Policy.WeaponProgress(profile and canonical and profile.weapons and profile.weapons[canonical])
+   if i==1 and progression then
+    progression.Text=profile and canonical and ("NÍVEL DA ARMA   "..level.."\n"..(level>=Policy.MaxLevel and "Nível máximo" or current.." / "..needed.." XP")) or "Progressão indisponível"
+   end
+			fill.Parent.Visible=profile~=nil and canonical~=nil
+			fill.Size=UDim2.fromScale(fraction,1)
+		end
+	end
+	hook(Career.Changed,refreshXP)
 	local ability1=box(home,'Ability1') header(ability1,'HABILIDADE 1') text(ability1,'Future','+\nEm breve',14,12,34,1,48).TextColor3=muted
 	local ability2=box(home,'Ability2') header(ability2,'HABILIDADE 2') text(ability2,'Future','+\nEm breve',14,12,34,1,48).TextColor3=muted
 	local appearance=box(home,'Appearance') header(appearance,'APARÊNCIA')
-	text(appearance,'Future','◈   ◇   ◇   ◇     Personalização · Em breve',12,132,2,1,44).TextColor3=muted
+	text(appearance,'Guide','Camuflagens em Carreira e perfil › Armas',13,132,2,1,44).TextColor3=muted
 	local right=box(home,'WeaponDetails')
 	local rightName=text(right,'WeaponName','',22,16,12,1,40) rightName.Font=Enum.Font.GothamBold
 	local category=text(right,'Category','',11,16,52,1,28) category.TextColor3=cyan
-	local progression=text(right,'Progression','PROGRESSÃO DE ARMA\nEm breve',11,16,86,1,42) progression.TextColor3=muted
+	progression=text(right,'Progression','',14,16,86,1,42) progression.TextColor3=muted
 	local description=text(right,'Description','',12,16,140,1,62) description.TextColor3=muted
 	local statLabels={}
 	for i,name in {'Dano','Cadência','Precisão','Controle','Mobilidade','Alcance'} do
@@ -114,7 +142,7 @@ function View.new(root,options)
 		hint.Position=UDim2.new(0,12,1,-28) hint.TextColor3=cyan hint.ZIndex=5
 	end
 	hook(nav.FocusChanged,function(focus)
-		for _,b in {primary,secondary} do local edge=b:FindFirstChildOfClass('UIStroke') if edge then edge.Color=focus==b and cyan or Color3.fromRGB(90,123,139) edge.Thickness=focus==b and 2 or 1 end end
+		for _,b in {primary,secondary,melee} do local edge=b:FindFirstChildOfClass('UIStroke') if edge then edge.Color=focus==b and cyan or Color3.fromRGB(90,123,139) edge.Thickness=focus==b and 2 or 1 end end
 	end)
 	function self:DefaultFocus() return primary end
 	local footer=text(home,'Controls','A  Escolher    X  Armamento    LS  Opções da classe    B  Voltar',11,0,0,1,28) footer.TextColor3=muted
@@ -141,13 +169,14 @@ function View.new(root,options)
 		primaryName.Text=w and w.name or preset.primaryWeaponId rightName.Text=primaryName.Text
 		local categories={['ASSAULT RIFLES']='FUZIL DE ASSALTO',PISTOLS='PISTOLA',SMGS='SUBMETRALHADORA',SHOTGUNS='ESCOPETA',SNIPERS='FUZIL DE PRECISÃO'}
 		category.Text=w and (categories[w.category] or w.category) or 'ARMAMENTO'
-		secondaryName.Text=s and s.name or preset.secondaryWeaponId meleeName.Text='Executor'
+		secondaryName.Text=s and s.name or preset.secondaryWeaponId
+		local meleeData=Kits.Weapons[preset.meleeWeaponId] meleeName.Text=meleeData and meleeData.Name or 'Executor'
 		description.Text='Equipamento da classe '..n..'. Acessórios equipados aparecem na própria classe.'
 		status.Text=options.PracticeRange and options.PracticeRange() and 'A · Escolher   X · Editar\nLoadout aplicado imediatamente no Practice Range.' or 'A · Escolher   X · Editar\nAplicado no próximo nascimento.'
-		local stats=options.Stats.Get(preset.primaryWeaponId).baseStats
+		local stats=options.Stats.Get(preset.primaryWeaponId,preset.primaryAttachments).effectiveGameplayStats
 		local values={stats.damage,stats.rpm and math.floor(stats.rpm+.5),stats.spreadDegrees and stats.spreadDegrees..'°',nil,nil,stats.range}
 		for i,t in statLabels do t.Text=tostring(values[i] or '—') end
-		displayedPreset=preset displayedWeapon=w renderAttachments(preset,w)
+		displayedPreset=preset displayedWeapon=w refreshXP() renderAttachments(preset,w)
 		local secondaryAttachments={}
 		for _,slot in slotOrder do local id=(preset.secondaryAttachments or {})[slot] local attachment=id and options.Attachments[id] if attachment then table.insert(secondaryAttachments,attachment.name) end end
 		secondaryInfo.Text=#secondaryAttachments>0 and table.concat(secondaryAttachments,' · ') or 'Sem acessórios'

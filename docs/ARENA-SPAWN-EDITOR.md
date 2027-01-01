@@ -1,5 +1,7 @@
 # Mapas visíveis para editar spawns
 
+**Atualização de 21/11/2026:** a edição guardada agora contém 16 mapas e 778 marcadores, incluindo Outpost desabilitado; os 15 mapas elegíveis têm 754 pontos revisados. Matrix foi acrescentado. As contagens e pendências de outubro abaixo são históricas. `Validate`/`Apply` agora verificam limites de circulação, suporte visível, corredores de saída e caminhos de ida e volta para os mapas revisados. Depois de importar ou alterar a geometria, use `require(game.ServerStorage.Development.Tools.ArenaSpawnReview).Prepare("id")` com Play parado. Isso reconstrói os pontos do mapa e sincroniza template/editor/original identificado. Consulte [a revisão dos layouts e os limites da validação](ARENA-SPAWNS-LAYOUT-2026-11-21.md).
+
 **Revisão de 26/10:** Assault, Praia, Factory e Glacier receberam [spawns manuais e perfis de iluminação](ARENA-MANUAL-SPAWNS-LIGHTING.md). Nesses quatro mapas, Apply também atualiza AuthoredSpawns no original, e a reimportação preserva esses marcadores explícitos. Praia e Glacier aparecem 400 studs mais altos somente no editor; a conversão é feita automaticamente ao salvar.
 
 A edição atual está guardada em **ServerStorage.Development.Editors.ArenaSpawnEditor**, com os 15 mapas e os 323 marcadores preservados. Os spawns também foram salvos nos templates de jogo em ServerStorage.CrossgroundsMaps.Arena; os originais completos ficam em Development.MapSources.Arena. Para voltar a editar, com Play parado:

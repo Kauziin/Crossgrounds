@@ -1,12 +1,5 @@
 local Kits = {}
-Kits.Order={"Leve","Regular","Pesado","Invasor","Demolidor"}
-Kits.Profiles={
- Leve={Title="LEVE",Description="Mobilidade",WalkSpeed=22,SprintSpeed=29,JumpHeight=9,Weapons={"Knife","SMG"}},
- Regular={Title="REGULAR",Description="Versatilidade",WalkSpeed=18,SprintSpeed=25,JumpHeight=7.2,Weapons={"Sword","Rifle"}},
- Pesado={Title="PESADO",Description="Impacto",WalkSpeed=14,SprintSpeed=20,JumpHeight=5.5,Weapons={"Axe","Sniper"}},
- Invasor={Title="INVASOR",Description="Combate próximo",WalkSpeed=19,SprintSpeed=26,JumpHeight=7.5,Weapons={"Baton","Shotgun725"}},
- Demolidor={Title="DEMOLIDOR",Description="Pressão de curta distância",WalkSpeed=16,SprintSpeed=23,JumpHeight=6.5,Weapons={"Hammer","SPAS12"}},
-}
+Kits.DefaultMovement=table.freeze({WalkSpeed=18,SprintSpeed=25,JumpHeight=7.2})
 Kits.Weapons={
  Pistol={Name="Glock 17",Kind="Gun",Damage=20,MinDamage=10,FalloffStart=20,FalloffEnd=60,Cooldown=.35,Automatic=false,Range=300,Magazine=12,Reserve=60,ReloadTime=1.4,Spread=.2,FireSound=""},
  Knife={Name="Faca",Kind="Melee",Damage=26,Cooldown=.32,Range=5.5,Windup=.04,ActiveTime=.13,FireSound="rbxassetid://74419593834838"},
@@ -1371,11 +1364,6 @@ Kits.Weapons.Sniper.VisualRecoil={Push=1.4,Pitch=7.5,Roll=1.6,Spring=115,Damping
 -- Original Projectile Test firearms; damage remains server authoritative.
 Kits.Weapons.Blaster={Name="Blaster",Kind="Gun",SourcePack="ProjectileTest",Damage=35,Range=1000,Magazine=10,Reserve=100,ReloadTime=1,Cooldown=.1,Automatic=false,Spread=2,ProjectileRadius=.4,ShotVisual={Speed=200,Length=18,Width=.08,SourcePack="ProjectileTest"},FireSound="rbxassetid://17682716783",CameraRecoilMin=Vector2.new(0,15),CameraRecoilMax=Vector2.new(5,20),VisualRecoil={Push=0,Pitch=0,Roll=0}}
 Kits.Weapons.AutoBlaster={Name="AutoBlaster",Kind="Gun",SourcePack="ProjectileTest",Damage=12,Range=1000,Magazine=60,Reserve=300,ReloadTime=1.5,Cooldown=.04,Automatic=true,Spread=2,ProjectileRadius=.4,ShotVisual={Speed=200,Length=18,Width=.08,SourcePack="ProjectileTest"},FireSound="rbxassetid://17682714653",CameraRecoilMin=Vector2.new(-1,3),CameraRecoilMax=Vector2.new(1,4),VisualRecoil={Push=0,Pitch=0,Roll=0}}
-for _,id in {"Blaster","AutoBlaster"} do
- table.insert(Kits.Order,id)
- Kits.Profiles[id]={Title=id=="Blaster" and "BLASTER" or "AUTO BLASTER",Description="Projectile Test",WalkSpeed=18,SprintSpeed=25,JumpHeight=7.2,Weapons={"Sword",id}}
- -- Projectile Test firearms are Conflict choices, never Arena pistol visuals.
-end
 Kits.ArenaImportedPistols={"m1911","magnum_357","x16","m19","desert_eagle","renetti","sykov"}
 for _,id in Kits.ArenaImportedPistols do table.insert(Kits.ArenaPistolVisuals,id) Kits.ArenaPistolNames[id]=Kits.Weapons[id].Name end
 function Kits.ArenaGunId(visual) return "ArenaPistol" end
@@ -1424,4 +1412,14 @@ Kits.Weapons.an_94.BurstPause=.22
 require(script.Parent.Crossgrounds.WeaponRecoilProfiles).Apply(Kits.Weapons)
 Kits.Weapons.ax_50.PresentationTimeline=require(script.Parent.Crossgrounds.AX50Motion).Config
 require(script.Parent.Crossgrounds.AmmoReservePolicy).Apply(Kits.Weapons)
+
+-- Full hipfire spread in degrees. Attachment modifiers apply after this tuning.
+local hipfireSpread={assault=10,smg=6,sniper=22,marksman=13,shotgun=15,pistol=5,lmg=11,projectile=7,explosive=8,special=7}
+for id,data in Kits.Weapons do
+ if data.Kind=="Gun" then
+  local floor=(id=="Sniper" or id=="kar98k") and hipfireSpread.sniper or hipfireSpread[data.AmmoClass] or 7
+  local original=data.Spread or 0
+  data.Spread=math.max(original,floor+math.min(original,3)*.65)
+ end
+end
 return Kits

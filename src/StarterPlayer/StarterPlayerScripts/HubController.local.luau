@@ -7,8 +7,8 @@ local Theme=require(script.Parent:WaitForChild("MenuTheme"))
 local Catalog=require(game.ReplicatedStorage.Crossgrounds.GameCatalog)
 local gui=Instance.new("ScreenGui") gui.Name="CrossgroundsHub" gui.ResetOnSpawn=false gui.IgnoreGuiInset=true gui.DisplayOrder=60 gui.Parent=player.PlayerGui
 local browser=Cascade.new(gui,"BrowserBackdrop","CROSSGROUNDS")
-browser:AddPane("Modes","MODALIDADES") browser:AddPane("ModeDetails","SOBRE O MODO")
-local selected="ctf" local catalogOpen=true local quickEntry local lastMode=Scope:Get() local cards={}
+browser:AddPane("Modes","JOGAR")
+local catalogOpen=true local quickEntry local lastMode=Scope:Get()
 local refresh local modeGrid local nova
 local function stay()
  local data=Bridge:Get() local q=data and data.queue
@@ -28,7 +28,7 @@ local function openSocial() Nav:OpenMenu("Social") end
 browser:Button("RootPane","Modes","Jogar  ›",playModes)
 browser:Button("RootPane","Progress","Progressão",openProgress)
 browser:Button("RootPane","Career","Carreira e perfil",openCareer)
-browser:Button("RootPane","Social","Social e grupo",openSocial)
+browser:Button("RootPane","Social","Grupo e clãs",openSocial)
 browser:Button("RootPane","Settings","Configurações",openSettings)
 browser:Button("RootPane","Music","Música / Playlist",openMusic)
 
@@ -114,7 +114,7 @@ local function selectHome(button)
  end
  paintHomeFocus()
 end
-for index,entry in {{"Play","Jogar",playModes},{"StayLobby","Permanecer no lobby",stay},{"Progress","Progressão",openProgress},{"Career","Carreira e perfil",openCareer},{"Social","Social e grupo",openSocial},{"Settings","Configurações",openSettings},{"Music","Música / Playlist",openMusic}} do
+for index,entry in {{"Play","Jogar",playModes},{"Social","Grupo e clãs",openSocial},{"StayLobby","Permanecer no lobby",stay},{"Progress","Progressão",openProgress},{"Career","Carreira e perfil",openCareer},{"Settings","Configurações",openSettings},{"Music","Música / Playlist",openMusic}} do
  local button=homeObject("TextButton",entry[1],homeList) button.Text="" button.AutoButtonColor=false button.LayoutOrder=index
  button.BackgroundColor3=Color3.fromRGB(2,16,23) button.Size=UDim2.new(1,-2,0,60) button:SetAttribute("AccessibleLabel",entry[2]) homeCorner(button,11)
  local edge=homeStroke(button,1.6,1) local glow=homeStroke(button,7,1)
@@ -176,7 +176,9 @@ function browser:Resize(animate)
    local w=self.Panel.Size.X.Offset local h=self.Panel.Size.Y.Offset
    self.Panes.RootPane.Frame.Visible=false
    self.Panes.Modes.Frame.Position=UDim2.fromOffset(0,38)
-   self.Panes.Modes.Frame.Size=UDim2.fromOffset(w,h-76)
+   self.Panes.Modes.Frame.Size=UDim2.fromOffset(w,h-44)
+   local notice=self.Panes.Modes.Frame:FindFirstChild("EntryStatus")
+   if notice and notice.Visible then self.Panes.Modes.List.Position=UDim2.fromOffset(10,100) self.Panes.Modes.List.Size=UDim2.new(1,-20,1,-110) end
    if modeGrid then modeGrid:Resize() end
   end
  end
@@ -184,9 +186,9 @@ end
 local cascadePush=browser.Push
 function browser:Push(ids)
  cascadePush(self,ids)
- if #ids==2 and ids[2]=="Modes" then task.delay(.05,function() if self.Backdrop.Visible and modeGrid then Nav:Focus(modeGrid:DefaultFocus()) end end) end
+ if #ids==2 and ids[2]=="Modes" then task.delay(.05,function() if self.Backdrop.Visible and gui.Enabled and self.Stack==ids and modeGrid then Nav:Focus(modeGrid:DefaultFocus()) end end) end
  if #ids==1 and ids[1]=="RootPane" then
-  selectedHome=homeButtons[1] selectHome(selectedHome)
+  selectedHome=homeButtons[1] self.Panes.RootPane.InitialFocus=selectedHome selectHome(selectedHome)
   task.defer(function() if self.Backdrop.Visible and home.Visible then Nav:Focus(selectedHome) end end)
  end
 end
@@ -210,68 +212,91 @@ end)
 player:GetAttributeChangedSignal("SettingHighContrast"):Connect(function() selectHome(selectedHome) end)
 player:GetAttributeChangedSignal("SettingFontScale"):Connect(layoutHome)
 player:GetAttributeChangedSignal("CrossgroundsAdmin"):Connect(layoutHome)
-local function definition()
- local data=Bridge:Get() for _,v in data and data.catalog or {} do if v.id==selected then return v end end
-end
-local description=browser:Info("ModeDetails","Description","Carregando...",150)
-local primary=browser:Button("ModeDetails","Primary","Jogar",function()
- local data=Bridge:Get() local item=definition() if not data or not item or Bridge.Pending then return end
- local q=data.queue
- if q.state=="ready" then Bridge:Send("enter",nil,q.ticket)
- elseif (q.state=="idle" or q.state=="failed") and item.canEnter then quickEntry=selected Bridge:Send("join",selected) end
-end)
-local practiceRange=browser:Button("ModeDetails","PracticeRange","Practice Range",function()
- local data=Bridge:Get() local item=definition() if not data or not item or not item.canEnter or Bridge.Pending then return end
+-- Match the requested mode, variant and ticket before confirming on either layout.
+local function enterMode(id,practice)
+ local data=Bridge:Get()
+ if not data or Bridge.Pending or not Scope:IsHub() then return end
+ local item
+ for _,entry in data.catalog or {} do if entry.id==id then item=entry break end end
+ if not item or not item.canEnter or practice and id~="ctf" then return end
  local q=data.queue or {state="idle"}
- if q.state=="ready" and q.gameId=="ctf" and q.variant=="practice" then Bridge:Send("enter",nil,q.ticket)
- elseif q.state=="idle" or q.state=="failed" then quickEntry="ctf" Bridge:Send("join","ctf",nil,"practice") end
-end)
-local cancel=browser:Button("ModeDetails","CancelEntry","Cancelar entrada",function()
- local data=Bridge:Get() if data and (data.queue.state=="ready" or data.queue.state=="joining") then quickEntry=nil Bridge:Send("cancel",nil,data.queue.ticket) end
-end)
-local status=browser:Info("ModeDetails","Status","",62)
-browser:Button("ModeDetails","StayLobby","Permanecer no lobby",stay)
-local modesList=browser.Panes.Modes.List
+ local variant=practice and "practice" or nil
+ if q.state=="ready" then
+  if q.gameId==id and q.variant==variant then Bridge:Send("enter",nil,q.ticket) end
+ elseif q.state=="idle" or q.state=="failed" then
+  quickEntry={id=id,variant=variant}
+  Bridge:Send("join",id,nil,variant)
+ end
+end
+local function cancelEntry()
+ local data=Bridge:Get() local q=data and data.queue
+ if q and (q.state=="ready" or q.state=="joining") then quickEntry=nil Bridge:Send("cancel",nil,q.ticket) end
+end
+local function kit()
+ if Bridge.Pending then return end
+ Nav:OpenMenu("Loadout")
+end
+local modes=browser.Panes.Modes
+local modesList=modes.List
 local oldLayout=modesList:FindFirstChildOfClass("UIListLayout") if oldLayout then oldLayout:Destroy() end
 modesList.AutomaticCanvasSize=Enum.AutomaticSize.None
+local progress=Theme.Text(modes.Frame,"EntryStatus","",38,15)
+progress.Position=UDim2.fromOffset(18,56) progress.Size=UDim2.new(1,-198,0,42)
+progress.TextYAlignment=Enum.TextYAlignment.Center
+local cancel=Instance.new("TextButton")
+cancel.Name="CancelEntry" cancel.Text="Cancelar entrada" cancel.TextSize=15
+cancel.Size=UDim2.fromOffset(164,40)cancel.Position=UDim2.new(1,-174,0,54)
+cancel.Parent=modes.Frame Theme.Button(cancel) Nav:Connect(cancel,cancelEntry)
 modeGrid=require(script.Parent:WaitForChild("ModeSelectGrid")).new(modesList,Nav,{
- Practice=function(id)
-  local data=Bridge:Get()if not data or Bridge.Pending then return end
-  local q=data.queue or {} selected=id
-  if q.state=='ready'and q.gameId==id and q.variant=='practice'then Bridge:Send('enter',nil,q.ticket)
-  elseif q.state=='idle'or q.state=='failed'then quickEntry=id Bridge:Send('join',id,nil,'practice')end
- end,
+ Practice=function(id)enterMode(id,true)end,
+ Kit=kit,
  Details=function(id)
-  selected=id local item=definition()
-  require(script.Parent.MenuDialog).new({Navigation=Nav,Title=item and item.name or id,Message=item and(item.description..'\n\n'..(item.reason or ''))or 'Carregando catálogo.',Actions={{Text='Voltar'}}})
+  local state=Bridge:Get()
+  for _,entry in state and state.catalog or {} do
+   if entry.id==id then
+    require(script.Parent.MenuDialog).new({Navigation=Nav,Title=id=="arena" and Catalog.Gunfight or entry.name,Message=entry.description.."\n\n"..(entry.reason or ""),Actions={{Text="Voltar"}}})
+    break
+   end
+  end
  end,
- Play=function(id)
-  local data=Bridge:Get() if not data or Bridge.Pending then return end
-  local item for _,entry in data.catalog or {} do if entry.id==id then item=entry end end
-  if not item or item.canEnter~=true then return end
-  local q=data.queue or {state="idle"} selected=id
-  if q.state=="ready" and q.gameId==id then Bridge:Send("enter",nil,q.ticket)
-  elseif q.state=="idle" or q.state=="failed" then quickEntry=id Bridge:Send("join",id) end
- end,
+ Play=function(id)enterMode(id,false)end,
 })
 local overlay=Instance.new("Frame") overlay.Name="StatusPanel" overlay.AnchorPoint=Vector2.new(.5,.5) overlay.Position=UDim2.fromScale(.5,.5) overlay.Size=UDim2.fromOffset(360,220) overlay.Visible=false overlay.Parent=gui Theme.Surface(overlay)
 local message=Theme.Text(overlay,"Message","",120,16) message.Position=UDim2.fromOffset(16,16) message.Size=UDim2.new(1,-32,0,128)
 local acknowledge=Instance.new("TextButton") acknowledge.Name="Continue" acknowledge.Text="Voltar ao lobby" acknowledge.Position=UDim2.new(0,16,1,-64) acknowledge.Size=UDim2.new(1,-32,0,48) acknowledge.Parent=overlay Theme.Button(acknowledge)
 Nav:Connect(acknowledge,function() Bridge:Send("dismiss") end) Nav:SetBack(overlay,function() Bridge:Send("dismiss") end,acknowledge)
-local reopen=Instance.new("TextButton") reopen.Name="OpenModes" reopen.Text="Jogar / Modalidades" reopen.AnchorPoint=Vector2.new(0,1) reopen.Position=UDim2.new(0,20,1,-22) reopen.Size=UDim2.fromOffset(214,42) reopen.TextSize=15 reopen.Parent=gui Theme.Button(reopen)
-Nav:Connect(reopen,function() catalogOpen=true browser:Push({"RootPane","Modes"}) refresh() end)
+local reopen=Instance.new("TextButton") reopen.Name="OpenModes" reopen.Text="Menu principal" reopen.AnchorPoint=Vector2.new(0,1) reopen.Position=UDim2.new(0,20,1,-22) reopen.Size=UDim2.fromOffset(214,42) reopen.TextSize=15 reopen.Parent=gui Theme.Button(reopen)
+local function homeMenu(focus)
+ quickEntry=nil
+ catalogOpen=true
+ player:SetAttribute("LobbyMenuDismissed",false)
+ browser:Push({"RootPane"})
+ if focus then
+  for _,button in homeButtons do
+   if button.Name==focus then selectedHome=button browser.Panes.RootPane.InitialFocus=button selectHome(button) break end
+  end
+ end
+ refresh()
+end
+-- A standalone control can be over bright snow, outside the Neo menu scrim.
+local reopenBase=Instance.new("Frame")
+reopenBase.Name="OpenModesBackdrop"
+reopenBase:SetAttribute("ThemePreserve",true)
+reopenBase:SetAttribute("CascadeDecoration",true)
+reopenBase.AnchorPoint=reopen.AnchorPoint
+reopenBase.Position=reopen.Position
+reopenBase.Size=reopen.Size
+reopenBase.BackgroundColor3=Color3.fromRGB(10,24,34)
+reopenBase.BackgroundTransparency=.12
+reopenBase.BorderSizePixel=0
+homeCorner(reopenBase,10)
+reopenBase.Parent=gui
+reopen.ZIndex=reopenBase.ZIndex+1
+Nav:Connect(reopen,function()homeMenu()end)
 nova=require(script.Parent:WaitForChild('NovaHubView')).new({
  Home=function()browser:Push({'RootPane'})end,
  Stay=stay,Pending=function()return Bridge.Pending end,Error=function()return Bridge.LocalError end,
- Cancel=function()local state=Bridge:Get()local q=state and state.queue if q and(q.state=='ready'or q.state=='joining')then quickEntry=nil Bridge:Send('cancel',nil,q.ticket)end end,
- Play=function(id,practice)
-  local state=Bridge:Get()if not state or Bridge.Pending then return end
-  local entry for _,v in state.catalog or {}do if v.id==id then entry=v end end
-  if not entry or not entry.canEnter then return end local q=state.queue or {state='idle'}
-  selected=id local variant=practice and 'practice' or nil
-  if q.state=='ready'and q.gameId==id and q.variant==variant then Bridge:Send('enter',nil,q.ticket)
-  elseif q.state=='idle'or q.state=='failed'then quickEntry=id Bridge:Send('join',id,nil,variant)end
- end,
+ Cancel=cancelEntry,Kit=kit,Play=enterMode,
 })
 refresh=function()
  local data=Bridge:Get() local mode=Scope:Get() local q=data and data.queue or {state="idle"}
@@ -283,28 +308,41 @@ refresh=function()
  gui.Enabled=not (open and useNova)
  if open and useNova then scrimGui.Enabled=false end
  reopen.Visible=mode=="hub" and not open and not player:GetAttribute("ClanMenuOpen") and not player:GetAttribute("SocialMenuOpen") and not player:GetAttribute("CareerMenuOpen") and not player:GetAttribute("ExperienceMenuOpen") and not player:GetAttribute("ProgressionMenuOpen") and not player:GetAttribute("LobbyMusicMenuOpen") and not player:GetAttribute("HUDLayoutEditing")
+ reopenBase.Visible=reopen.Visible
  local attention=mode~="hub" and (q.state=="failed" or q.state=="entering" or q.state=="travelling" or data and data.error or Bridge.LocalError)
  overlay.Visible=attention and true or false message.Text=Bridge.LocalError or data and data.error or q.message or ""
  acknowledge.Visible=q.state~="entering" and q.state~="travelling"
  if not data then return end
- if q.state=="ready" and q.route=="local" and quickEntry==q.gameId and not Bridge.Pending then quickEntry=nil task.defer(function() Bridge:Send("enter",nil,q.ticket) end) end
- local item=definition()
- modeGrid:Update(data.catalog)
- practiceRange.Visible=selected=="ctf"
- description.Text=item and (item.name.."\n\n"..item.description.."\n\n"..(selected=="ctf" and "Practice Range abre o Boot Camp sem entrar na rodada de Conflito." or "Escolha Jogar para entrar. Você pode permanecer no lobby pelo menu.")) or "Carregando o catálogo..."
- primary.Text=Bridge.Pending and "Aguarde..." or q.state=="ready" and (q.variant=="practice" and "Confirmar Practice Range" or "Confirmar entrada") or item and item.canEnter and "Jogar "..item.name or "Em desenvolvimento"
- practiceRange.Text=Bridge.Pending and "Aguarde..." or "Practice Range · Boot Camp"
- practiceRange.Active=selected=="ctf" and item~=nil and item.canEnter==true and not Bridge.Pending
- cancel.Visible=q.state=="joining" or q.state=="ready"
- status.Text=Bridge.LocalError or data.error or (q.state~="idle" and q.message) or ""
+ if q.state=="ready" and q.route=="local" and quickEntry and quickEntry.id==q.gameId and quickEntry.variant==q.variant and not Bridge.Pending then
+  local intent=quickEntry
+  task.defer(function()
+   if quickEntry~=intent then return end
+   quickEntry=nil
+   local current=Bridge:Get().queue
+   if current and current.state=="ready" and current.ticket==q.ticket and current.gameId==intent.id and current.variant==intent.variant then
+    enterMode(intent.id,intent.variant=="practice")
+   end
+  end)
+ elseif q.state=="failed" or Bridge.LocalError then quickEntry=nil end
+ modeGrid:Update(data.catalog,q,Bridge.Pending)
+ cancel.Visible=q.state=="ready" or q.state=="joining"
+ progress.Text=Bridge.LocalError or data.error or (Bridge.Pending and "Preparando entrada…" or q.state~="idle" and q.message or "")
+ progress.Visible=cancel.Visible or progress.Text~=""
+ local y=progress.Visible and 100 or 52
+ modesList.Position=UDim2.fromOffset(10,y)
+ modesList.Size=UDim2.new(1,-20,1,-y-10)
 end
 Nav:SetBack(browser.Panel,function() if #browser.Stack>1 then browser:Push({"RootPane"}) else stay() end end,homeButtons[1])
 Nav.MenuRequested:Connect(function(id)
- if id=="Hub" and Scope:IsHub() then nova:Modes()catalogOpen=true browser:Push({"RootPane","Modes"}) refresh()
+ if id=="SocialBack" and Scope:IsHub() then homeMenu("Social")
+ elseif id=="Hub" and Scope:IsHub() then nova:Modes()catalogOpen=true browser:Push({"RootPane","Modes"}) refresh()
  elseif id=="Resume" and Scope:IsHub() then stay() end
 end)
 Scope.Changed:Connect(function()
- local mode=Scope:Get() if mode=="hub" and lastMode~="hub" then catalogOpen=false end lastMode=mode refresh()
+ local mode=Scope:Get()
+ local returned=mode=="hub" and lastMode~="hub"
+ lastMode=mode
+ if returned then homeMenu() else refresh() end
 end)
 Bridge.Changed:Connect(refresh)
 player:GetAttributeChangedSignal("ExperienceMenuOpen"):Connect(refresh)
@@ -316,6 +354,6 @@ player:GetAttributeChangedSignal("LobbyMusicMenuOpen"):Connect(refresh)
 player:GetAttributeChangedSignal("HUDLayoutEditing"):Connect(refresh)
 player:GetAttributeChangedSignal('SettingInterfaceStyle'):Connect(function()
  refresh()
- if not Theme.Style.IsNova() and browser.Backdrop.Visible then browser:Resize(false)task.defer(function()Nav:Focus(homeButtons[1])end)end
+ if not Theme.Style.IsNova() and browser.Backdrop.Visible then browser:Resize(false)task.defer(function()Nav:Focus(homeActive and homeButtons[1] or modeGrid:DefaultFocus())end)end
 end)
 browser:Push({"RootPane"}) refresh()

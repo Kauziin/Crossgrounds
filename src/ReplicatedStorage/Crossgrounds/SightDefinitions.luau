@@ -3,12 +3,15 @@ local NativeIrons=require(script.Parent.NativeIronReferences)
 local Sights={Weapons={},Optics={}}
 local Iron={levels={1.15},reticle="Iron",physical=true,hideWeapon=false}
 Sights.Optics.optics_g_i_mini_reflex={levels={1.35},reticle="RedDot",physical=true,hideWeapon=false}
+Sights.Optics.optics_solozero_mini_dot_sight={levels={1.25},reticle="RedDot",physical=true,hideWeapon=false}
+Sights.Optics.optics_xrk_operator_reflex_sight={levels={1.35},reticle="CircleDot",physical=true,hideWeapon=false}
+Sights.Optics.optics_scout_combat_optic={levels={2.75},reticle="Chevron",physical=true,hideWeapon=false,openOcular=true}
 Sights.Telescopic={levels={4,8},reticle="MilDot",hideWeapon=true}
 Sights.Weapons.ax_50={levels={4,8},reticle="MilDot",hideWeapon=false,physical=true}
 Sights.Weapons.kar98k=Sights.Telescopic
 function Sights.Get(id,optic,hasNativeIron)
  if optic and Sights.Optics[optic] then return Sights.Optics[optic] end
- if NativeIrons[id] and not optic and hasNativeIron~=false then return Iron end
+ if not optic and (hasNativeIron==true or (hasNativeIron==nil and NativeIrons[id])) then return Iron end
  if id=="ax_50" and optic then return Sights.Telescopic end
  if Sights.Weapons[id] then return Sights.Weapons[id] end
  local entry=Catalog.Weapons[id]

@@ -221,7 +221,7 @@ local Catalog = {
     },
     ["optics_monocle_reflex_sight_that_s_weird_it_looked_like_an_okp_7"] = {
         ["id"] = "optics_monocle_reflex_sight_that_s_weird_it_looked_like_an_okp_7",
-        ["name"] = "Monocle Reflex Sight (That's Weird, It looked Like an OKP-7)",
+        ["name"] = "Monocle Reflex Sight",
         ["slot"] = "optic",
         ["status"] = "PreviewOnly",
         ["compatible"] = {},
@@ -241,7 +241,7 @@ local Catalog = {
     },
     ["optics_cronen_c480_4x30_idk_doomguy_censored_it"] = {
         ["id"] = "optics_cronen_c480_4x30_idk_doomguy_censored_it",
-        ["name"] = "Cronen C480 4x30 (idk Doomguy Censored it)",
+        ["name"] = "Cronen C480 4x30",
         ["slot"] = "optic",
         ["status"] = "PreviewOnly",
         ["compatible"] = {},
@@ -251,7 +251,7 @@ local Catalog = {
     },
     ["optics_g_i_mini_reflex"] = {
         ["id"] = "optics_g_i_mini_reflex",
-        ["name"] = "G.I Mini Reflex (Yikes, I Used The Same Rail Mount)",
+        ["name"] = "G.I. Mini Reflex",
         ["slot"] = "optic",
         ["status"] = "Available",
         ["compatible"] = {"m4a1", "ax_50"},
@@ -521,7 +521,7 @@ local Catalog = {
     },
     ["foregrips_commando_foregrip_desert_unofficial"] = {
         ["id"] = "foregrips_commando_foregrip_desert_unofficial",
-        ["name"] = "Commando Foregrip (Desert, Unofficial)",
+        ["name"] = "Commando Foregrip Desert",
         ["slot"] = "underbarrel",
         ["status"] = "PreviewOnly",
         ["compatible"] = {},
@@ -741,7 +741,7 @@ local Catalog = {
     },
     ["suppressors_oil_filter_suppressor_anyone_heard_of_apoc_rising_2"] = {
         ["id"] = "suppressors_oil_filter_suppressor_anyone_heard_of_apoc_rising_2",
-        ["name"] = "Oil Filter Suppressor (Anyone Heard of Apoc Rising 2?)",
+        ["name"] = "Oil Filter Suppressor",
         ["slot"] = "muzzle",
         ["status"] = "PreviewOnly",
         ["compatible"] = {},
@@ -1219,6 +1219,12 @@ for _, v in ar15Magazines do
     }
 end
 Catalog.magazines_ar15_pmag_10.mountAdjustment = CFrame.identity
+local shortMag=Catalog.magazines_ar15_pmag_10
+shortMag.statMultipliers={MovementSpeedMultiplier=1.06,AdsSpeedMultiplier=1.05,ReloadTime=.90}
+shortMag.description="10 munições · movimento +6% · mira +5% · recarga 10% mais rápida."
+local lightMag=Catalog.magazines_20rnd_5_56x45mm_normal_magazine
+lightMag.statMultipliers={MovementSpeedMultiplier=1.04,AdsSpeedMultiplier=1.03,ReloadTime=.93}
+lightMag.description="20 munições · movimento +4% · mira +3% · recarga 7% mais rápida."
 Catalog.magazines_ar15_pmag_40.mountAdjustment = CFrame.new(0, 0, -0.155)
 Catalog.magazines_ar15_surefire_60.mountAdjustment = CFrame.new(0, 0, -0.175) * CFrame.Angles(0, math.rad(0), 0)
 -- AX-50: dedicated magazine well and adapted stability stock.
@@ -1321,7 +1327,7 @@ merc.auditStatus = "Verified"
 merc.pendingAudit = false
 
 merc.compatible = {"m4a1"}
-merc.compatibleWeapons = {"m4a1", "ak47", "m13"}
+merc.compatibleWeapons = {"m4a1", "ak_47", "m13"}
 merc.compatibilityMode = "SpecificWeapon"
 
 -- Encaixe físico

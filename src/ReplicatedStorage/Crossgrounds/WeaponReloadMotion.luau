@@ -13,16 +13,27 @@ function Motion.Sample(t,visual,empty)
  local insert=tube and smooth(.12,.22,t)*(1-smooth(.68,.80,t)) or 0
  local feed=tube and math.sin(math.clamp((t-.2)/.48,0,1)*math.pi*4)^2*insert or 0
  local shell=double and smooth(.22,.42,t)*(1-smooth(.55,.72,t)) or 0
+ local dropping=smooth(.09,.38,t)
+ local raising=1-smooth(.46,.73,t)
+ local magazine
+ if t<.42 then
+  magazine=CFrame.new(-.35*dropping,-2.5*dropping,.24*dropping)*CFrame.Angles(0,0,-.65*dropping)
+ else
+  magazine=CFrame.new(-.35*raising,-2.15*raising,.42*raising)*CFrame.Angles(.24*raising,0,.24*raising)
+ end
  return {
   weapon=CFrame.new(-.12*tilt,-.12*tilt,.18*tilt)*CFrame.Angles(math.rad(18*tilt),math.rad(-10*tilt),math.rad(-25*tilt)),
-  magazine=CFrame.new(0,-.85*out,.12*out),
+  magazine=magazine,
+  visibility={Magazine=t>=.34 and t<.46 and 1 or 0},
   cylinder=CFrame.new(-.42*out,0,0)*CFrame.Angles(0,0,t*math.pi*4*out),
   slide=CFrame.new(0,0,.22*rack),
   toggle=CFrame.new(0,.15*rack,.08*rack)*CFrame.Angles(math.rad(-35*rack),0,0),
   breakAction=CFrame.new(0,.32,-.65)*CFrame.Angles(math.rad(-34*opened),0,0)*CFrame.new(0,-.32,.65),
   shell=CFrame.new(0,.15*shell,.65*shell),
   tubeShell=CFrame.new(.28*insert,-.25*insert,.22*feed),
-  hand=(double or tube) and Vector3.new(-.20*tilt,-.35*tilt,.65*tilt+.15*feed) or Vector3.new(revolver and -.42*out or -.10*out,-.6*out,.18*out),
+  hand=(double or tube) and Vector3.new(-.20*tilt,-.35*tilt,.65*tilt+.15*feed)
+   or revolver and Vector3.new(-.42*out,-.6*out,.18*out)
+   or Vector3.new(-.18*out,-1.40*(smooth(.21,.44,t)-smooth(.51,.73,t)),.35*out),
   active=tilt,
  }
 end

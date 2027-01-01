@@ -9,17 +9,20 @@ local toggle=Instance.new("TextButton") toggle.Name="Toggle" toggle.Text="Votar 
 local list=Instance.new("ScrollingFrame") list.Name="Choices" list.BackgroundTransparency=1 list.BorderSizePixel=0 list.Position=UDim2.fromOffset(10,44) list.Size=UDim2.new(1,-20,1,-54) list.ScrollBarThickness=3 list.AutomaticCanvasSize=Enum.AutomaticSize.Y list.CanvasSize=UDim2.new() list.Parent=panel
 local events=game.ReplicatedStorage:WaitForChild("Events") local arena=game.ReplicatedStorage.Crossgrounds:WaitForChild("ArenaRemotes")
 local states={} local interactive=false local current
-local hints=require(script.Parent.NeoNavigationHints).new(panel)
+local hints=require(script.Parent:WaitForChild("NeoNavigationHints")).new(panel)
 local function refreshHints()
  local neo=Theme.Style.IsNova()
  local context=Nav:GetHintContext(panel)
  context.Active=context.Active and neo and interactive
  hints:Refresh(Theme.Mobile() and Enum.PreferredInput.Touch or nil,context)
 end
+local expanded=panel.Size
 local function interact(value)
  interactive=value==true and gui.Enabled p:SetAttribute("MapVotingMenuOpen",interactive)
- if Theme.Style.IsNova() or Theme.Mobile() then toggle.Text=interactive and 'Fechar' or 'Votar'
+ if Theme.Mobile() then toggle.Text=interactive and 'Fechar' or 'Votar'
  else toggle.Text=interactive and "Fechar · "..Icons:Name("ButtonB") or "Votar · "..Icons:Name(Router:Key("VoteMenu",InputMode:Get()==Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard")) end
+ list.Visible=interactive
+ panel.Size=interactive and expanded or UDim2.fromOffset(math.min(expanded.X.Offset,430),Theme.Style.IsNova() and 60 or 48)
  refreshHints()
 end
 local grid=require(script.Parent:WaitForChild("MapVoteGrid")).new(list,function(id)
@@ -53,16 +56,20 @@ end)
 local function resize()
  local v=Theme.MenuBounds(workspace.CurrentCamera.ViewportSize) local w=math.min(660,v.X-24)
  local neo=Theme.Style.IsNova()
- panel.Size=UDim2.fromOffset(w,math.max(70,math.min(v.Y-130,w<430 and 330 or 230)))
+ expanded=UDim2.fromOffset(w,math.max(70,math.min(v.Y-130,w<430 and 330 or 230)))
  local scale=panel:FindFirstChildOfClass('UIScale')or Instance.new('UIScale',panel)scale.Scale=neo and 1 or Theme.MobileFactor()
  panel:SetAttribute('NeoIconHints',neo)
  toggle.Size=UDim2.fromOffset(114,neo and 44 or 30)
  list.Position=UDim2.fromOffset(10,neo and 56 or 44)
  list.Size=UDim2.new(1,-20,1,neo and (Theme.Mobile() and -64 or -88) or -54)
  if neo then hints.Root.Position=UDim2.new(0,10,1,-32) end
- panel.Position=UDim2.new(.5,0,1,-70-(workspace.CurrentCamera.ViewportSize.Y-v.Y)*.5)
+ -- Keep the ballot above the weapon panel at low resolution.
+ local footer=neo and math.max(24,v.Y*.04)+136*math.clamp(v.Y/720,.7,1.25)*math.max(.92,p:GetAttribute("SettingHUDScale") or 1) or 170
+ local gap=math.clamp(footer+12,70,math.max(70,v.Y-expanded.Y.Offset-160))
+ panel.Position=UDim2.new(.5,0,1,-gap-(workspace.CurrentCamera.ViewportSize.Y-v.Y)*.5)
  interact(interactive)
 end
+p:GetAttributeChangedSignal("SettingHUDScale"):Connect(resize)
 Theme.ObserveMobile(resize)
 Theme.Style.Observe(panel,resize)
 Nav.FocusChanged:Connect(refreshHints)

@@ -3,6 +3,8 @@ local Editor={}
 local Storage=game:GetService("ServerStorage")
 local Run=game:GetService("RunService")
 local Validator=require(game.ServerScriptService.Crossgrounds.MapSpawns)
+local Layout=require(game.ServerScriptService.Crossgrounds.ArenaSpawnLayout)
+local Review=require(script.Parent.ArenaSpawnReview)
 local ROOT="ArenaSpawnEditor"
 local OWNER="CrossgroundsArenaSpawnEditor"
 local function editOnly() assert(not Run:IsRunning(),"Use com Play parado.") end
@@ -131,11 +133,12 @@ function Editor.Validate(id)
   for _,p in map.Spawns:GetChildren() do if p:IsA("BasePart") then
    report.points+=1
    local inRegion=Validator.InRegions(p.CFrame,map:FindFirstChild("SpawnRegions"))
-   local clear=Validator.Validate(map.Geometry,p.CFrame)
+   local id=map:GetAttribute("MapId")local clear,reason
+   if Layout.Maps[id]then clear,reason=Review.Check(map.Geometry,id,p.CFrame,map:GetAttribute("EditorOffset"))else clear=Validator.Validate(map.Geometry,p.CFrame)reason="Sem piso ou sem espaço livre"end
    if inRegion and clear then report.valid+=1 p.Color=Color3.fromRGB(40,235,170)
    else
     p.Color=Color3.fromRGB(255,80,70)
-    table.insert(report.invalid,{name=p.Name,reason=not inRegion and "Fora de SpawnRegions" or "Sem piso ou sem espaço livre"})
+    table.insert(report.invalid,{name=p.Name,reason=not inRegion and "Fora de SpawnRegions" or reason})
    end
   end end
   report.canApply=report.valid>=4 and #report.invalid==0 table.insert(reports,report)
@@ -158,6 +161,7 @@ function Editor.Apply(id,options)
    for key,value in p:GetAttributes() do copy:SetAttribute(key,value) end
    copy:SetAttribute("SpawnRole",p:GetAttribute("SpawnRole") or "Player")
    copy.Size=Vector3.one copy.CFrame=p.CFrame-offset copy.Anchored=true copy.Transparency=1
+   if Layout.Maps[mapId]then copy:SetAttribute("SpawnLayoutVersion",Layout.Version)copy:SetAttribute("ReviewedPosition",copy.Position)end
    copy.CanCollide=false copy.CanTouch=false copy.CanQuery=false copy.Parent=points
   end end
   local regions=map:FindFirstChild("SpawnRegions") local savedRegions
@@ -182,6 +186,7 @@ function Editor.Apply(id,options)
   local oldRegions=item.source:FindFirstChild("SpawnRegions") if oldRegions then oldRegions.Parent=backup end
   item.points.Parent=item.source if item.regions then item.regions.Parent=item.source end
   item.source:SetAttribute("SpawnCount",#item.points:GetChildren())
+  if Layout.Maps[item.source.Name]then item.source:SetAttribute("SpawnLayoutVersion",Layout.Version)end item.source:SetAttribute("ValidatedSpawnCount",#item.points:GetChildren())item.source:SetAttribute("SpawnsNeedReview",false)
   -- Keep hand-authored source markers current when this map uses explicit authoring.
   for _,original in Storage.Development.MapSources.Arena:GetChildren() do
    if original:GetAttribute("CrossgroundsMapId")==item.source.Name and original:FindFirstChild("AuthoredSpawns") then

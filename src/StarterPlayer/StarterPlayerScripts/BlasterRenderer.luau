@@ -43,9 +43,7 @@ end
 function Renderer:Render(dt,camera,character,params)
  self:SetVisible(true)
  self.camera.FieldOfView=Preferences.WeaponProjection(camera.FieldOfView,Preferences.Get(player,"WeaponFOVScale",1))
- self.elapsed=(self.elapsed or 0)+dt
- if self.elapsed>.15 then self.elapsed=0 local ambient,tint=Probe.Sample(camera,character) self.viewport.Ambient=ambient self.viewport.LightColor=tint end
- self.viewport.LightDirection=camera.CFrame:VectorToObjectSpace(-game.Lighting:GetSunDirection())
+ Probe.Update(self,dt,camera,character)
  local reload=self.tool:GetAttribute("Reloading")==true
  if reload and not self.reloading then
   local track=self.tracks.Reload self.tracks.Shoot:Stop(0)

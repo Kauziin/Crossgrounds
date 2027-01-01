@@ -9,7 +9,7 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
  elapsed+=dt if elapsed<.12 then return end elapsed=0
  local h=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
  local camera=workspace.CurrentCamera
- local enabled=Mode:Get()==Enum.PreferredInput.Touch and player:GetAttribute("SettingAutoSprint")==true and Scope:IsCombat() and not Router:IsBlocked() and h and h.Health>0
+ local enabled=not (player.Character and player.Character:GetAttribute("Crouching")) and Mode:Get()==Enum.PreferredInput.Touch and player:GetAttribute("SettingAutoSprint")==true and Scope:IsCombat() and not Router:IsBlocked() and h and h.Health>0
  local forward=enabled and Vector3.new(camera.CFrame.LookVector.X,0,camera.CFrame.LookVector.Z) or Vector3.zero
  local dot=forward.Magnitude>.01 and h.MoveDirection:Dot(forward.Unit) or 0
  local want=enabled and dot>(requested and .55 or .8) and h.MoveDirection.Magnitude>.7 or false

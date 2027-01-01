@@ -13,6 +13,7 @@ function E.Sound(tool,key,position)
  local s=Instance.new("Sound") s.SoundId=template:IsA("AudioPlayer") and template.Asset or template.SoundId
  local p=game.Players.LocalPlayer local gain=p and p:GetAttribute("SettingGameSFXVolume") or .5
  s.Volume=template.Volume*(gain or .5) s.PlaybackSpeed=template.PlaybackSpeed s.RollOffMaxDistance=180 s.RollOffMinDistance=12
+ if key=="Shoot" then s.SoundGroup=game:GetService("SoundService"):FindFirstChild("CombatGunfire") end
  s.Parent=holder holder.Parent=workspace s.Ended:Once(function()holder:Destroy()end) Debris:AddItem(holder,8) s:Play()
  return holder
 end

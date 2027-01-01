@@ -1,8 +1,9 @@
 local player=game.Players.LocalPlayer
 local Definition=require(game.ReplicatedStorage.ExperienceSettings)
 local Drafts=require(game.ReplicatedStorage.Crossgrounds.PreferenceDrafts)
-local state=player:WaitForChild("PlayerGui"):WaitForChild("PreferenceState")
-local remote=game.ReplicatedStorage.Events:WaitForChild("UpdateExperienceSetting")
+local gui=player:WaitForChild("PlayerGui")
+local state,connection,remote
+local ready=false
 local Gui=game:GetService("GuiService")
 local Client={} local changed=Instance.new("BindableEvent") Client.Changed=changed.Event
 local ledger=Drafts.new() local effective={} local notified={}
@@ -10,7 +11,9 @@ local queued=false local pending={} local flights={} local flushScheduled=false 
 local function sendEdits()
  if flushScheduled then return end flushScheduled=true
  task.delay(.08,function()
-  flushScheduled=false local sent=0
+  flushScheduled=false
+  if not ready or not remote then return end
+  local sent=0
   for path,request in pending do
    pending[path]=nil remote:FireServer("PreferenceEdit",request) sent+=1
    if flights[path] then flights[path].sent=os.clock() end
@@ -22,7 +25,7 @@ end
 local function retryEdits()
  if retryScheduled then return end retryScheduled=true
  task.delay(1,function()
-  retryScheduled=false if not state.Parent then return end
+  retryScheduled=false if not ready or not remote then return end
   for path,flight in flights do
    local draft=ledger.drafts[path]
    if not draft or draft.sequence~=flight.request.sequence then flights[path]=nil
@@ -50,18 +53,26 @@ function Client:Refresh()
 end
 local function schedule(key)
  if key then notified[key]=true end
- if queued then return end queued=true task.defer(function() queued=false if state.Parent then Client:Refresh() end end)
+ if queued then return end queued=true task.defer(function() queued=false Client:Refresh() end)
 end
 local function snapshot()
+ if not state then return end
  local encoded=state:GetAttribute("Snapshot") if typeof(encoded)~="string" then return end
  local ok,data=pcall(function() return game.HttpService:JSONDecode(encoded) end) if not ok then return end
  local accepted,changes=ledger:Apply(data) if accepted then
+  ready=true
   for key in changes do notified[key]=true end
   for path,flight in flights do local draft=ledger.drafts[path] if not draft or draft.sequence~=flight.request.sequence then flights[path]=nil end end
   schedule()
+  if next(pending) then sendEdits() end
+  if next(flights) then retryEdits() end
  end
 end
+function Client:CanSave()
+ return ready and remote~=nil
+end
 function Client:Edit(key,scope,value,op)
+ if not self:CanSave() then return false,"Aguardando preferências do servidor." end
  if not Definition.Rules[key] then return false end
  if (op==nil or op=='set') and not require(game.ReplicatedStorage.Crossgrounds.ThemeCatalog).CanEdit(key,value,player:GetAttribute('ThemeCustomAllowed')) then return false end
  if op~=nil and op~="set" and op~="default" and op~="inherit" then return false end
@@ -74,6 +85,7 @@ function Client:Edit(key,scope,value,op)
  sendEdits() retryEdits() schedule(key) return true
 end
 function Client:Reset(scope,category,inherit)
+ if not self:CanSave() then return false end
  local sequence=ledger:NextSequence()
  for key,rule in Definition.Rules do if (category=="All" or rule.Category==category) and Definition:Allows(key,scope) then
   local path=Drafts.Path(scope,key) pending[path]=nil
@@ -82,7 +94,25 @@ function Client:Reset(scope,category,inherit)
  end end
  remote:FireServer("PreferenceReset",{scope=scope,category=category,inherit=inherit==true,sequence=sequence}) retryEdits() schedule()
 end
-state:GetAttributeChangedSignal("Snapshot"):Connect(snapshot)
+-- Bind the menus immediately. Replication of the private profile can lag behind PlayerGui.
+local function attach(child)
+ if child.Name~="PreferenceState" or state==child then return end
+ if connection then connection:Disconnect() end
+ state=child ready=false
+ connection=state:GetAttributeChangedSignal("Snapshot"):Connect(snapshot)
+ snapshot()
+end
+gui.ChildAdded:Connect(attach)
+gui.ChildRemoved:Connect(function(child)
+ if child~=state then return end
+ connection:Disconnect()
+ state=nil ready=false
+end)
+local initial=gui:FindFirstChild("PreferenceState")
+if initial then attach(initial) end
+task.spawn(function()
+ remote=game.ReplicatedStorage:WaitForChild("Events"):WaitForChild("UpdateExperienceSetting")
+end)
 -- Keep legacy Setting* consumers current even when an older attribute echo arrives.
 player.AttributeChanged:Connect(function(name)
  local key=name:match("^Setting(.+)$")
@@ -95,5 +125,5 @@ player.AttributeChanged:Connect(function(name)
 end)
 player:GetAttributeChangedSignal("CrossgroundsMode"):Connect(function() schedule() end)
 pcall(function() Gui:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function() schedule("ReducedMenuMotion") end) end)
-snapshot() Client:Refresh()
+Client:Refresh()
 return Client

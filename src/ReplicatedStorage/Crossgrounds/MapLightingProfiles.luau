@@ -8,12 +8,59 @@ Profiles.beach={
  Atmosphere={Density=.22,Offset=.05,Color=Color3.fromRGB(211,231,250),Decay=Color3.fromRGB(122,146,174),Haze=.8,Glare=.05},
 }
 Profiles.assault={
- ClockTime=14,Brightness=2,ExposureCompensation=0,
- Ambient=Color3.fromRGB(105,115,135),OutdoorAmbient=Color3.fromRGB(137,147,163),
- ColorShift_Top=Color3.new(),ColorShift_Bottom=Color3.new(),
- EnvironmentDiffuseScale=.65,EnvironmentSpecularScale=.3,ShadowSoftness=.25,
- Atmosphere={Density=.2,Offset=.05,Color=Color3.fromRGB(206,220,238),Decay=Color3.fromRGB(124,138,158),Haze=1,Glare=.04},
+ ClockTime=10,Brightness=2.1,ExposureCompensation=.02,
+ Ambient=Color3.fromRGB(124,113,105),OutdoorAmbient=Color3.fromRGB(176,161,143),
+ ColorShift_Top=Color3.fromRGB(32,19,8),ColorShift_Bottom=Color3.fromRGB(7,4,2),
+ EnvironmentDiffuseScale=.7,EnvironmentSpecularScale=.4,ShadowSoftness=.32,
+ Atmosphere={Density=.21,Offset=.05,Color=Color3.fromRGB(239,222,196),Decay=Color3.fromRGB(155,137,119),Haze=1.1,Glare=.1},
 }
+Profiles.shipment={
+ ClockTime=10,Brightness=1.65,ExposureCompensation=-.06,
+ Ambient=Color3.fromRGB(104,119,132),OutdoorAmbient=Color3.fromRGB(150,164,175),
+ ColorShift_Top=Color3.fromRGB(7,10,14),ColorShift_Bottom=Color3.new(),
+ EnvironmentDiffuseScale=.5,EnvironmentSpecularScale=.25,ShadowSoftness=.6,
+ Atmosphere={Density=.48,Offset=-.08,Color=Color3.fromRGB(176,191,201),Decay=Color3.fromRGB(101,119,133),Haze=3.4,Glare=.04},
+ Clouds={Cover=.92,Density=.9,Color=Color3.fromRGB(137,151,165)},Weather="rain",
+}
+Profiles.riverside={
+ ClockTime=11,Brightness=1.8,ExposureCompensation=.01,
+ Ambient=Color3.fromRGB(111,126,145),OutdoorAmbient=Color3.fromRGB(181,194,211),
+ ColorShift_Top=Color3.fromRGB(7,12,22),ColorShift_Bottom=Color3.new(),
+ EnvironmentDiffuseScale=.65,EnvironmentSpecularScale=.4,ShadowSoftness=.65,
+ Atmosphere={Density=.29,Offset=.03,Color=Color3.fromRGB(215,228,242),Decay=Color3.fromRGB(142,163,187),Haze=1.7,Glare=.04},
+ Clouds={Cover=.72,Density=.75,Color=Color3.fromRGB(208,218,230)},Weather="snow",
+}
+Profiles.nuketown={
+ ClockTime=17,Brightness=1.85,ExposureCompensation=.04,
+ Ambient=Color3.fromRGB(111,86,104),OutdoorAmbient=Color3.fromRGB(202,133,113),
+ ColorShift_Top=Color3.fromRGB(89,49,24),ColorShift_Bottom=Color3.fromRGB(15,7,17),
+ EnvironmentDiffuseScale=.72,EnvironmentSpecularScale=.55,ShadowSoftness=.4,
+ Atmosphere={Density=.29,Offset=.04,Color=Color3.fromRGB(255,173,112),Decay=Color3.fromRGB(118,89,137),Haze=2.3,Glare=.48},
+ Clouds={Cover=.38,Density=.43,Color=Color3.fromRGB(245,157,125)},
+}
+Profiles.trey_arching={
+ ClockTime=7,Brightness=1.85,ExposureCompensation=.02,
+ Ambient=Color3.fromRGB(116,124,145),OutdoorAmbient=Color3.fromRGB(171,184,203),
+ ColorShift_Top=Color3.fromRGB(35,26,18),ColorShift_Bottom=Color3.fromRGB(5,8,15),
+ EnvironmentDiffuseScale=.68,EnvironmentSpecularScale=.4,ShadowSoftness=.48,
+ Atmosphere={Density=.24,Offset=.05,Color=Color3.fromRGB(238,219,202),Decay=Color3.fromRGB(139,163,198),Haze=1.35,Glare=.16},
+}
+Profiles.sandtown={
+ ClockTime=16,Brightness=1.95,ExposureCompensation=.03,
+ Ambient=Color3.fromRGB(139,103,83),OutdoorAmbient=Color3.fromRGB(217,158,109),
+ ColorShift_Top=Color3.fromRGB(82,43,15),ColorShift_Bottom=Color3.fromRGB(21,10,5),
+ EnvironmentDiffuseScale=.72,EnvironmentSpecularScale=.45,ShadowSoftness=.38,
+ Atmosphere={Density=.27,Offset=.04,Color=Color3.fromRGB(255,185,116),Decay=Color3.fromRGB(179,108,83),Haze=2.1,Glare=.32},
+ Clouds={Cover=.28,Density=.38,Color=Color3.fromRGB(243,169,116)},
+}
+Profiles.matrix={
+ ClockTime=15,Brightness=1.9,ExposureCompensation=0,
+ Ambient=Color3.fromRGB(109,122,136),OutdoorAmbient=Color3.fromRGB(165,177,190),
+ ColorShift_Top=Color3.fromRGB(16,20,15),ColorShift_Bottom=Color3.new(),
+ EnvironmentDiffuseScale=.68,EnvironmentSpecularScale=.48,ShadowSoftness=.42,
+ Atmosphere={Density=.19,Offset=.05,Color=Color3.fromRGB(213,222,227),Decay=Color3.fromRGB(131,148,160),Haze=.8,Glare=.08},
+}
+Profiles.riverside_wide=Profiles.riverside
 Profiles.glacier={
  ClockTime=18,Brightness=1.4,ExposureCompensation=-.08,
  Ambient=Color3.fromRGB(82,91,120),OutdoorAmbient=Color3.fromRGB(106,117,145),
@@ -22,4 +69,5 @@ Profiles.glacier={
  Atmosphere={Density=.28,Offset=.08,Color=Color3.fromRGB(205,171,190),Decay=Color3.fromRGB(88,105,145),Haze=1.4,Glare=.03},
 }
 return table.freeze(Profiles)
+
 

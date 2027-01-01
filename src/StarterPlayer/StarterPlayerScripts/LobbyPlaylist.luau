@@ -7,7 +7,16 @@ local changed=Instance.new("BindableEvent") Playlist.Changed=changed.Event
 Playlist.Tracks={} Playlist.Paused=false Playlist.Shuffle=false Playlist.Index=1 Playlist.State="Preparando"
 for _,track in Catalog do if type(track)=="table" and type(track.id)=="string" and type(track.soundId)=="string" then local copy=table.clone(track) copy.enabled=track.enabled~=false table.insert(Playlist.Tracks,copy) end end
 local sound local retired={} local failed={} local loadingSince local lastAllowed
-local function allowed() return Scope:IsHub() and not player:GetAttribute("InArena") and not player:GetAttribute("ArenaPlaying") end
+local function inMatch()
+ local mode=player:GetAttribute("CrossgroundsMode")
+ return mode=="ctf" and player:GetAttribute("InMatch")==true
+  or mode=="arena" and player:GetAttribute("ArenaPlaying")==true
+  or mode=="get_out"
+end
+local function allowed()
+ if Scope:IsHub() and not player:GetAttribute("InArena") and not player:GetAttribute("ArenaPlaying") then return true end
+ return inMatch() and player:GetAttribute("SettingMatchMusicEnabled")~=false
+end
 local function emit()
  script:SetAttribute("CurrentTrack",Playlist.Tracks[Playlist.Index] and Playlist.Tracks[Playlist.Index].id)
  script:SetAttribute("PlaybackState",Playlist.State) changed:Fire()
@@ -25,7 +34,7 @@ function Playlist:Select(id,automatic)
  sound=Instance.new("Sound") sound.Name="CrossgroundsLobbyTrack" sound.SoundId=self.Tracks[index].soundId sound.Volume=0 sound.Looped=false sound.Parent=game.SoundService self.Sound=sound loadingSince=nil
  local voice=sound
  sound.Ended:Connect(function() if self.Sound==voice then self:Next(1,true) end end)
- self.State=allowed() and "Carregando" or "Pausada durante a partida" emit()
+ self.State=allowed() and "Carregando" or "Pausada" emit()
  return true
 end
 function Playlist:Next(step,automatic)
@@ -74,7 +83,7 @@ function Playlist:Start()
   local active=allowed()
   local volume=player:GetAttribute("SettingMenuVolume")
   if volume==nil then volume=Settings.Rules.MenuVolume.Default end
-  local goal=active and not self.Paused and volume or 0
+  local goal=active and not self.Paused and volume*(inMatch() and .72 or 1) or 0
   for i=#retired,1,-1 do
    local old=retired[i] old.sound.Volume*=math.exp(-dt*8)
    if os.clock()-old.started>.8 then old.sound:Destroy() table.remove(retired,i) end
@@ -92,7 +101,7 @@ function Playlist:Start()
     end
    elseif sound.Volume<.002 then
     sound.Volume=0 if sound.IsPlaying then sound:Pause() end
-    local state=not active and "Pausada durante a partida" or self.Paused and "Pausada" or "Volume em zero"
+    local state=not active and inMatch() and "Desativada nas partidas" or not active and "Pausada" or self.Paused and "Pausada" or "Volume em zero"
     if self.State~=state then self.State=state emit() end
    end
   end
@@ -100,3 +109,4 @@ function Playlist:Start()
  end)
 end
 return Playlist
+

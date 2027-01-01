@@ -1,3 +1,4 @@
+local Request=require(script.Parent:WaitForChild("AsyncRequest"))
 local Players=game:GetService("Players")
 local player=Players.LocalPlayer
 local Nav=require(script.Parent:WaitForChild("MenuNavigation"))
@@ -54,7 +55,19 @@ local function renderProfile()
   text(profileBody,player:GetAttribute("ProgressionLoadError") and "Não foi possível carregar seu progresso. Reconecte para tentar novamente; os dados salvos foram preservados." or "Carregando seu progresso...",100,16) return
  end
  local data=readLocal() local width=view.Width-4
- V.Identity(profileBody,data,width,S,false).LayoutOrder=0
+ local encoded=player:GetAttribute("CareerIdentity")
+ if encoded then
+  local ok,appearance=pcall(game.HttpService.JSONDecode,game.HttpService,encoded)
+  if ok then data.appearance=appearance end
+ end
+ V.Identity(profileBody,data,width,S,false).LayoutOrder=-1
+ if player:GetAttribute("CrossgroundsMode")=="hub" then
+  local edit=V.Button(profileBody,"CustomizeProfile","Personalizar perfil",function()
+   Nav:OpenMenu("CustomizeProfile")
+  end)
+  edit.Size=UDim2.new(1,-4,0,42)
+  edit.LayoutOrder=0
+ end
  V.Metrics(profileBody,data,profileMode,width,S).LayoutOrder=1
  local heading=text(profileBody,"      POR MODALIDADE",28,16) heading.LayoutOrder=2 heading.TextColor3=C.Text heading.Font=Enum.Font.GothamBold V.Icon(heading,"general",3,4,20)
  V.ModeCards(profileBody,data,profileMode,width,S,function(mode)
@@ -90,20 +103,32 @@ local function renderRanking()
  rankTitle.Size=UDim2.new(1,-90,0,32) rankSubtitle.Size=UDim2.new(1,-90,0,23)
  rankSubtitle.Text=S.Names[rankMode].."  ·  "..S.Labels[metric] metricHeader.Text=string.upper(S.Labels[metric])
  if not rankData then rankStatus.Visible=true rankStatus.Text=rankError or "Carregando classificação..." ownStatus.Text=rankError and "Posição indisponível" or "Consultando sua posição..." ownRank.Text="—" ownValue.Text="—" return end
- rankStatus.Text=rankData.message or (#rankData.entries==0 and "Nenhum jogador classificado neste filtro." or "") rankStatus.Visible=rankStatus.Text~=""
+ rankStatus.Text=rankError or rankData.message or (#rankData.entries==0 and "Nenhum jogador classificado neste filtro." or "") rankStatus.Visible=rankStatus.Text~=""
  for _,entry in rankData.entries do V.RankRow(rankBody,entry,metric,view.Width-4,S,Prestige,scope,rankMode) end
  local personal=rankData.personal
  ownRank.Text=personal and personal.rank and "#"..personal.rank or "—"
  ownStatus.Text=personal and (personal.label or (scope=="global" and "Sua posição global" or "Sua posição entre amigos")) or "Ainda sem classificação"
  ownValue.Text=personal and V.Format(metric,personal.value,S) or "—"
 end
+local rankingCache={}
 local function loadRanking()
- rankingToken+=1 local token=rankingToken rankData=nil rankError=nil renderRanking()
+ rankingToken+=1 local token=rankingToken
+ local requestedMode,requestedMetric,requestedScope=rankMode,metric,scope
+ local key=requestedMode..":"..requestedMetric..":"..requestedScope
+ rankData=rankingCache[key] rankError=nil renderRanking()
  task.spawn(function()
-  local remote=remotes:WaitForChild("GetProgressRanking",10)
-  local ok,data,message=pcall(function() if remote then return remote:InvokeServer(rankMode,metric,scope) end end)
+  task.wait(.25)
   if token~=rankingToken then return end
-  rankData=ok and data or nil rankError=not rankData and (message or "Ranking indisponível no momento.") or nil renderRanking()
+  local remote=remotes:WaitForChild("GetProgressRanking",10)
+  while token==rankingToken and gui.Enabled and view.Selected=="Leaders" do
+   local ok,data,message=Request.Invoke(remote,8,requestedMode,requestedMetric,requestedScope)
+   if token~=rankingToken then return end
+   if ok and type(data)=="table" then
+    rankData=data rankingCache[key]=data rankError=nil renderRanking()
+    if not data.refreshing then return end
+   else rankError=message or data or "Ranking indisponível; tentando novamente." renderRanking() end
+   task.wait(ok and data and 1.2 or 2)
+  end
  end)
 end
 local metricButton
@@ -149,26 +174,35 @@ local function loadFriends()
  if loading or os.clock()-loadedAt<20 then return end loading=true friendStatus.Text="Carregando amigos com histórico..."
  task.spawn(function()
   local remote=remotes:WaitForChild("GetFriendProgress",10)
-  local ok,data,message=pcall(function() if remote then return remote:InvokeServer() end end) loading=false
-  if not ok or not data then friendStatus.Text=message or "Amigos indisponíveis no momento." friendPlaceholder.Text="Amigos indisponíveis" return end
-  loadedAt=os.clock() friendRecords={} local options={} local previous=selected and selected.userId
-  for _,row in data do if not row.self then friendRecords[row.userId]=row table.insert(options,{id=row.userId,label=row.name}) end end
-  friendStatus.Text=message or (#options==0 and "Nenhum amigo com histórico disponível." or "Você em turquesa · amigo em branco · diferenças em relação ao amigo")
-  if friendButton then friendButton:Destroy() end
-  selected=previous and friendRecords[previous] or options[1] and friendRecords[options[1].id] or nil
-  friendPlaceholder.Visible=#options==0 friendPlaceholder.Text="Nenhum amigo disponível"
-  if #options>0 then friendButton=dropdown(view.Panes.Friends.Filters,"Friend",selected.name,options,function() return selected.name end,function(id) selected=friendRecords[id] renderComparison() end) end
-  renderComparison()
+  repeat
+   local ok,data,message,refreshing=Request.Invoke(remote,8)
+   if not gui.Enabled or view.Selected~="Friends" then loading=false return end
+   if not ok or type(data)~="table" then
+    friendStatus.Text=message or data or "Amigos indisponíveis; tentando novamente."
+    task.wait(2)
+   else
+    friendRecords={} local options={} local previous=selected and selected.userId
+    for _,row in data do if not row.self and row.userId~=player.UserId then friendRecords[row.userId]=row table.insert(options,{id=row.userId,label=row.name}) end end
+    friendStatus.Text=message or "Amigos com histórico"
+    if friendButton then friendButton:Destroy() friendButton=nil end
+    selected=previous and friendRecords[previous] or options[1] and friendRecords[options[1].id] or nil
+    friendPlaceholder.Visible=#options==0 friendPlaceholder.Text=refreshing and "Consultando amigos..." or "Nenhum amigo disponível"
+    if #options>0 then friendButton=dropdown(view.Panes.Friends.Filters,"Friend",selected.name,options,function() return selected.name end,function(id) selected=friendRecords[id] renderComparison() end) end
+    renderComparison()
+    if not refreshing then loadedAt=os.clock() loading=false return end
+    task.wait(1.2)
+   end
+  until false
  end)
 end
-local TrackView=require(script.Parent.ProgressionTrackView)
+local TrackView=require(script.Parent:WaitForChild("ProgressionTrackView"))
 local TrackData=require(game.ReplicatedStorage.Crossgrounds.ProgressionTracks)
-local Career=require(script.Parent.CareerClient)
-local Clan=require(script.Parent.ClanBridge)
+local Career=require(script.Parent:WaitForChild("CareerClient"))
+local Clan=require(script.Parent:WaitForChild("ClanBridge"))
 local accountTrack=TrackView.new(view.Panes.Unlocks.List,{
  Name=function() return player.DisplayName end,
  Categories={{id="all",label="Todas as recompensas"},{id="weapon",label="Armas"},{id="appearance",label="Aparências"}},
- Modes={{id="all",label="Todos os modos"},{id="ctf",label="Conflito"},{id="arena",label="Arena"}},
+ Modes={{id="all",label="Todos os modos"},{id="ctf",label="Conflito"},{id="arena",label=require(game.ReplicatedStorage.Crossgrounds.GameCatalog).Gunfight}},
  Data=function(category,mode) return TrackData.Account(Career.Get(),mode,category) end,
 })
 local guildTrack=TrackView.new(view.Panes.Guild.List,{Data=function() return TrackData.Guild(Clan:Get(),Career.Get()) end})
@@ -194,7 +228,7 @@ Nav:SetCategories(view.Panel,function(step)
 end)
 local refreshPending=false
 player.AttributeChanged:Connect(function(key)
- if not gui.Enabled or key:sub(1,8)~="Progress" or refreshPending then return end
+ if not gui.Enabled or (key:sub(1,8)~="Progress" and key~="CareerIdentity") or refreshPending then return end
  refreshPending=true task.defer(function() refreshPending=false renderProfile() renderComparison() end)
 end)
 local function show()
@@ -202,6 +236,6 @@ local function show()
  if on then view:Resize() selectPage("Profile") profileList.CanvasPosition=Vector2.zero task.delay(.05,function() if gui.Enabled then Nav:Focus(view.PageSelector.Visible and view.PageSelector or view.Buttons.Profile) end end) end
 end
 player:GetAttributeChangedSignal("ProgressionMenuOpen"):Connect(show)
-Nav.MenuRequested:Connect(function(id) if id=="GuildProgress" then player:SetAttribute("ClanMenuOpen",false) player:SetAttribute("ProgressionMenuOpen",true) task.defer(function() selectPage("Guild") end) return end if table.find({"Clan","Social","Career","Main","Hub","Settings","Resume","Playlist","Pause"},id) then player:SetAttribute("ProgressionMenuOpen",false) end end)
+Nav.MenuRequested:Connect(function(id) if id=="GuildProgress" then player:SetAttribute("ClanMenuOpen",false) player:SetAttribute("ProgressionMenuOpen",true) task.defer(function() selectPage("Guild") end) return end if table.find({"Clan","Social","Career","CustomizeProfile","Main","Hub","Settings","Resume","Playlist","Pause"},id) then player:SetAttribute("ProgressionMenuOpen",false) end end)
 gui.Parent=player.PlayerGui
 script:SetAttribute("Initialized",true) show()

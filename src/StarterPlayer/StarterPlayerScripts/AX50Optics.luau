@@ -1,9 +1,13 @@
 -- A hollow 3D ocular in the FP viewport. Imported closed scope meshes are
 -- replaced only in this display; the original world weapon is untouched.
 local Optics={}
-function Optics.Build(model,entries)
+function Optics.Build(model,entries,attachmentId)
  local lens
- for _,entry in entries do if entry.part.Name=='Lens' then lens=entry break end end
+ for _,entry in entries do
+  local p=entry.part
+  if attachmentId and p:GetAttribute("VisualAttachmentId")==attachmentId and p.Name:find("Lens",1,true)
+   or not attachmentId and p.Name=="Lens" then lens=entry break end
+ end
  if not lens then return end
  local min=Vector3.new(math.huge,math.huge,math.huge) local max=-min
  for x=-1,1,2 do for y=-1,1,2 do for z=-1,1,2 do
@@ -14,17 +18,21 @@ function Optics.Build(model,entries)
  local center=Vector3.new((min.X+max.X)*.5,(min.Y+max.Y)*.5,max.Z)
  local result={center=center,radius=radius*.91,parts={}}
  for _,entry in entries do
-  if entry.part.Name=='Lens' or entry.part.Name=='Scope Base' or entry.part.Name=='Scope Base Pt 2' or entry.part.Name=='Stand' then entry.closedOptic=true end
+  if attachmentId then
+   entry.closedOptic=entry.part:GetAttribute("VisualAttachmentId")==attachmentId
+  elseif entry.part.Name=='Lens' or entry.part.Name=='Scope Base' or entry.part.Name=='Scope Base Pt 2' or entry.part.Name=='Stand' then
+   entry.closedOptic=true
+  end
  end
  -- Two shallow stepped rings preserve an open bore without a long opaque tunnel.
  for layer=1,2 do for i=1,48 do
   local angle=(i-.5)*2*math.pi/48
-  local r=radius*(layer==1 and 1.03 or 1.14)
-  local p=Instance.new('Part') p.Name='AX50_Ocular'
+  local r=radius*(layer==1 and 1.03 or 1.19)
+  local p=Instance.new('Part') p.Name=attachmentId and "Scout_Ocular" or "AX50_Ocular"
   p.Size=Vector3.new(radius*.24,2*(r+radius*.13)*math.tan(math.pi/48)*1.01,radius*(layer==1 and .18 or .12))
   p.Color=layer==1 and Color3.fromRGB(25,29,31) or Color3.fromRGB(100,108,113)
   p.Material=Enum.Material.Metal p.Anchored=true p.CanCollide=false p.CanTouch=false p.CanQuery=false p.CastShadow=false
-  local cf=CFrame.new(center+Vector3.new(math.cos(angle)*r,math.sin(angle)*r,layer==1 and 0 or -radius*.22))*CFrame.Angles(0,0,angle)
+  local cf=CFrame.new(center+Vector3.new(math.cos(angle)*r,math.sin(angle)*r,layer==1 and 0 or -radius*.09))*CFrame.Angles(0,0,angle)
   p.CFrame=cf p.Parent=model table.insert(result.parts,{part=p,rest=cf})
  end end
  return result

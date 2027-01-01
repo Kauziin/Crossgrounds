@@ -51,7 +51,7 @@ function Cascade.new(gui,name,title)
   end)
  end
  self:AddPane("RootPane",title)
- local viewport=workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() self:Resize(false) end)
+ local viewport=backdrop:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() self:Resize(false) end)
  local menuScale=player:GetAttributeChangedSignal("SettingMenuScale"):Connect(function() self:Resize(false) end)
  local stopMobile=Theme.ObserveMobile(function() self:Resize(false)end)
  gui.Destroying:Once(function() viewport:Disconnect() menuScale:Disconnect() stopMobile() end)
@@ -59,7 +59,7 @@ function Cascade.new(gui,name,title)
  Nav:SetBack(panel,function()
   if #self.Stack>1 then
    local stack={self.Stack[1]}
-   if self.NeoEnabled and Theme.Style.IsNova() then
+   if self.NeoEnabled and Theme.Style.IsNova() or self.Panes[self.Stack[#self.Stack]].FullPage then
     for index=2,#self.Stack-1 do table.insert(stack,self.Stack[index]) end
    end
    self:Push(stack)
@@ -89,9 +89,66 @@ end
 function Cascade:Info(id,name,text,height)
  local t=Theme.Text(self.Panes[id].List,name,text,height or 68,14) Nav:Register(t,function() end) return t
 end
+-- Group related, read-only information without making the player scroll past
+-- multiple full-width rows before reaching the first action.
+function Cascade:Summary(id,items)
+ local pane=self.Panes[id]
+ local host=Instance.new("Frame")
+ host.Name="SummaryCards" host.BackgroundTransparency=1 host.LayoutOrder=-20
+ host.Size=UDim2.new(1,-8,0,160) host.Parent=pane.List
+ local cards={}
+ for i,item in items do
+  local card=Instance.new("Frame")
+  card.Name=item.Name.."Card"
+  card:SetAttribute("CascadeDecoration",true)
+  card.BackgroundColor3=Color3.fromRGB(19,34,48)
+  card.BorderSizePixel=0 card.Parent=host
+  Instance.new("UICorner",card).CornerRadius=UDim.new(0,10)
+  item.Parent=card item.Position=UDim2.fromOffset(14,12)
+  item.Size=UDim2.new(1,-28,1,-24)
+  cards[i]=card
+ end
+ local function layout()
+  local scale=self.Panel:FindFirstChild("PreferenceScale")
+  local w=host.AbsoluteSize.X/(scale and scale.Scale or 1)
+  local count=0
+  for _,item in items do if item.Visible then count+=1 end end
+  if count==0 then host.Visible=false return end
+  host.Visible=true
+  local font=math.max(1,player:GetAttribute("SettingFontScale") or 1)
+  local columns=w>=count*310*font and count or 1
+  local h=math.ceil(166*font)
+  local pos=0
+  for i,card in cards do
+   card.Visible=items[i].Visible
+   if card.Visible then
+    card.Position=UDim2.new((pos%columns)/columns,0,0,math.floor(pos/columns)*(h+8))
+    card.Size=UDim2.new(1/columns,columns>1 and -8 or 0,0,h)
+    pos+=1
+   end
+  end
+  local total=math.ceil(count/columns)*(h+8)-8
+  if host.Size.Y.Offset~=total then host.Size=UDim2.new(1,-8,0,total) end
+ end
+ for _,item in items do item:GetPropertyChangedSignal("Visible"):Connect(layout)end
+ host:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+ local changed=player:GetAttributeChangedSignal("SettingFontScale"):Connect(layout)
+ host.Destroying:Once(function()changed:Disconnect()end)
+ layout()
+end
 function Cascade:Push(ids)
  self.Stack=ids self:Resize(true)
- task.delay(.04,function() if self.Backdrop.Visible then local p=self.Panes[ids[#ids]] if p then local target=p.Back for _,v in p.List:GetChildren() do if v:IsA("TextButton") then target=v break end end Nav:Focus(target) end end end)
+ task.delay(.04,function()
+  local pane=self.Panes[ids[#ids]]
+  if not self.Backdrop.Visible or self.Stack~=ids or not pane then return end
+  local target=pane.InitialFocus
+  if not target then
+   for _,item in pane.List:GetChildren() do
+    if item:IsA("TextButton") and item.Visible then target=item break end
+   end
+  end
+  Nav:Focus(target or pane.Back)
+ end)
 end
 function Cascade:SetOpen(on)
  self.Backdrop.Visible=on
@@ -103,6 +160,8 @@ function Cascade:Resize(animate)
  local w=math.min(1120,v.X-32) local h=math.min(660,v.Y-40) self.Panel.Size=UDim2.fromOffset(w,h)
  local scale=player:GetAttribute("SettingMenuScale") or 1
  local modifier=self.Panel:FindFirstChild("PreferenceScale") or Instance.new("UIScale") modifier.Name="PreferenceScale" modifier.Scale=scale*Theme.MobileFactor() modifier.Parent=self.Panel
+ local activePane=self.Panes[self.Stack[#self.Stack]]
+ local fullPage=activePane and activePane.FullPage
  local neo=self.NeoEnabled and Theme.Style.IsNova()
  self.Panel:SetAttribute('NeoIconHints',neo)
  if self.RefreshNeo then self.RefreshNeo() end
@@ -119,22 +178,23 @@ function Cascade:Resize(animate)
    end
   end
  end
- if neo then
-  modifier.Scale=math.min(scale,math.max(.65,(v.X-24)/360))
-  w=math.min(1400,(v.X-32)/modifier.Scale)
+ if neo or fullPage then
+  modifier.Scale=math.min(fullPage and math.max(.96,scale) or scale,math.max(.65,(v.X-24)/360))
+  if fullPage and v.Y<480 then modifier.Scale=math.min(modifier.Scale,math.max(.65,v.Y/500)) end
+  w=math.min(activePane and activePane.MaxWidth or (fullPage and 1100 or 1400),(v.X-32)/modifier.Scale)
   h=(v.Y-24)/modifier.Scale
   self.Panel.Size=UDim2.fromOffset(w,h)
   self.Panel:SetAttribute('CascadeDepth',2)
   self.Heading.Position=UDim2.fromOffset(0,0)
   self.Heading.Size=UDim2.new(1,0,0,34)
-  self.Heading.TextSize=17
+  self.Heading.TextSize=fullPage and 21 or 17
   local active=self.Stack[#self.Stack]
   for id,pane in self.Panes do
    pane.Frame.Visible=id==active
    if id==active then
     Theme.CascadeDepth(pane.Frame,0,false)
     pane.Frame.Position=UDim2.fromOffset(0,38)
-    pane.Frame.Size=UDim2.new(1,0,1,-76)
+    pane.Frame.Size=UDim2.new(1,0,1,neo and -76 or -42)
     pane.Back.Visible=id~='RootPane' or self.OnClose~=nil
     if id=='RootPane' then pane.Back.Text='‹  Voltar' end
     pane.Back.Size=UDim2.new(1,-16,0,44)

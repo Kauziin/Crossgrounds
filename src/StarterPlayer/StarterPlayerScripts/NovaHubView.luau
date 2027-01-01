@@ -1,8 +1,8 @@
 -- New presentation; callbacks and authoritative catalog stay in HubController.
 local View={}
-local Theme=require(script.Parent.MenuTheme)
-local Accent=require(script.Parent.AccentTheme)
-local Nav=require(script.Parent.MenuNavigation)
+local Theme=require(script.Parent:WaitForChild("MenuTheme"))
+local Accent=require(script.Parent:WaitForChild("AccentTheme"))
+local Nav=require(script.Parent:WaitForChild("MenuNavigation"))
 local Icons=require(game.ReplicatedStorage.Crossgrounds.InterfaceIcons)
 local player=game.Players.LocalPlayer
 function View.new(options)
@@ -76,7 +76,7 @@ function View.new(options)
   cancel.Visible=page=='modes'and(q.state=='joining'or q.state=='ready')
   local message=options.Error()or data and data.error or (q.state~='idle'and q.message)or ''
   if message=='' then
-   message=({joining='Preparando entrada…',ready='Entrada pronta. Confirme pelo card.',entering='Entrando na modalidade…',travelling='Conectando ao servidor…',failed='Não foi possível entrar. Tente novamente.'})[q.state] or (options.Pending() and 'Preparando entrada…' or '')
+   message=({joining='Preparando entrada…',ready='Entrada pronta. Confirme no modo escolhido.',entering='Entrando na modalidade…',travelling='Conectando ao servidor…',failed='Não foi possível entrar. Tente novamente.'})[q.state] or (options.Pending() and 'Preparando entrada…' or '')
   end
   status.Text=message
   entryStatus.Visible=page=='modes' and (message~='' or cancel.Visible)
@@ -109,10 +109,10 @@ function View.new(options)
   primary.Position=page=='home'and UDim2.fromOffset(4,homeY)or UDim2.new(0,4,1,compact and -76 or -100)primary.Size=page=='home'and UDim2.fromOffset(math.min(width-8,550),compact and 52 or 64)or UDim2.new(.45,-10,0,52)
   practice.Position=UDim2.new(.45,4,1,compact and -76 or -100)practice.Size=UDim2.new(.32,-10,0,52)
   if page=='modes'then
-   brand.Text='CROSSGROUNDS  /  JOGAR'
+   brand.Text='CROSSGROUNDS'
    title.Text='JOGAR'title.Position=UDim2.fromOffset(4,compact and 36 or 44)title.Size=UDim2.new(1,-8,0,44)title.TextSize=compact and 27 or 34
-   description.Position=UDim2.fromOffset(4,90)description.Size=UDim2.new(1,-8,0,28)
-   y=compact and 86 or 126
+   description.Position=UDim2.fromOffset(4,84)description.Size=UDim2.new(1,-8,0,28)
+   y=compact and 82 or 116
    local cancelWidth=width<520 and 126 or 168
    entryStatus.Position=UDim2.fromOffset(4,y)
    entryStatus.Size=UDim2.new(1,-8,0,52)
@@ -174,7 +174,7 @@ function View.new(options)
   elseif id=='career'then
    for _,entry in {{'Career','Perfil e identidade'},{'Progress','Estatísticas e progressão'},{'GuildProgress','Progresso da guilda'}}do add(entry[1],entry[2],function()Nav:OpenMenu(entry[1])end)end
   elseif id=='social'then
-   add('Social','Amigos e grupo',function()Nav:OpenMenu('Social')end)add('Clan','Guilda',function()Nav:OpenMenu('Clan')end)
+   add('Social','Amigos e grupo',function()Nav:OpenMenu('Social')end)add('Clan','Clãs',function()Nav:OpenMenu('Clan')end)
   else add('Modes','Escolher modalidade',function()show('modes',true)end,true)end
   primary.Visible=id=='modes'or id=='home'detail.Visible=id=='modes'
   refreshData()self:Layout()
@@ -186,9 +186,10 @@ function View.new(options)
  modeCards=require(script.Parent.ModeSelectGrid).new(list,Nav,{
   Play=function(id)options.Play(id,false)end,
   Practice=function(id)options.Play(id,true)end,
+  Kit=options.Kit,
   Details=function(id)
    local entry for _,e in data and data.catalog or {}do if e.id==id then entry=e break end end
-   require(script.Parent.MenuDialog).new({Navigation=Nav,Title=entry and entry.name or id,Message=entry and(entry.description..'\n\n'..(entry.reason or ''))or 'Carregando catálogo.',Actions={{Text='Voltar'}}})
+   require(script.Parent.MenuDialog).new({Navigation=Nav,Title=id=='arena' and require(game.ReplicatedStorage.Crossgrounds.GameCatalog).Gunfight or entry and entry.name or id,Message=entry and(entry.description..'\n\n'..(entry.reason or ''))or 'Carregando catálogo.',Actions={{Text='Voltar'}}})
   end,
  })
  Nav:SetBack(panel,function()if page=='home'then options.Stay()else show('home',true)end end,primary)
@@ -207,7 +208,7 @@ function View.new(options)
  function self:Update(value)
   local rebuild=page=='modes'and data==nil and value~=nil
   data=value
-  modeCards:Update(data and data.catalog or {})
+  modeCards:Update(data and data.catalog or {},data and data.queue,options.Pending())
   if rebuild then show(page,false)return end
   local wasVisible,wasCancelable=entryStatus.Visible,cancel.Visible
   refreshData()

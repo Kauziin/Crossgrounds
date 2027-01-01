@@ -1,0 +1,832 @@
+{
+  "ids": [
+    "725",
+    "ak_47",
+    "an_94",
+    "as_val",
+    "aug",
+    "ax_50",
+    "bruen_mk9",
+    "combat_knife",
+    "cr_56_amax",
+    "desert_eagle",
+    "dragunov",
+    "ebr14",
+    "fal",
+    "fennec",
+    "fr_5_56",
+    "grau_5_56",
+    "hdr",
+    "holger_26",
+    "iso",
+    "jak_12",
+    "kar98k",
+    "kilo_141",
+    "legacy_AutoBlaster",
+    "legacy_Beretta",
+    "legacy_Blaster",
+    "legacy_Glock18",
+    "legacy_Luger",
+    "legacy_Pistol",
+    "legacy_Rifle",
+    "legacy_SMG",
+    "legacy_SPAS12",
+    "legacy_Shotgun725",
+    "legacy_Sniper",
+    "m13",
+    "m19",
+    "m1911",
+    "m4a1",
+    "m91",
+    "magnum_357",
+    "melee_01_deckhand_cutlass",
+    "melee_02_captain_gold_guard_sword",
+    "melee_03_rusty_plunger_sword",
+    "melee_04_naval_officer_sword",
+    "melee_05_meat_cleaver_curved_sword",
+    "melee_06_hooktip_cutlass",
+    "melee_07_sawback_boarding_sword",
+    "melee_08_shell_guard_cutlass",
+    "melee_09_rope_wrapped_raider_sword",
+    "melee_10_forked_knuckleguard_sword",
+    "melee_11_short_hilt_pirate_sword",
+    "melee_12_long_hilt_boarding_sword",
+    "melee_13_harpoon_tip_curved_sword",
+    "melee_14_treasure_island_ceremonial_sword",
+    "melee_15_ghost_ship_perforated_sword",
+    "melee_16_admiral_silver_sword",
+    "melee_ash_knight_sword",
+    "melee_charcoal_burner_sword",
+    "melee_crater_greatsword",
+    "melee_erupting_vent_sword",
+    "melee_fire_dragon_fang_sword",
+    "melee_fire_ring_guard_sword",
+    "melee_flame_king_crown_sword",
+    "melee_flame_tongue_curved_sword",
+    "melee_flame_wave_greatsword",
+    "melee_flint_sword",
+    "melee_forge_god_hammer_sword",
+    "melee_furnace_core_longsword",
+    "melee_lava_straight_sword",
+    "melee_meteoric_scorching_sword",
+    "melee_triple_flame_sword",
+    "melee_volcanic_glass_sword",
+    "mk2_carbine",
+    "model_680",
+    "mp5",
+    "mp7",
+    "oden",
+    "origin_12",
+    "p90",
+    "pkm",
+    "pp_19_bizon",
+    "r9_0",
+    "ram_7",
+    "renetti",
+    "rytec_amr",
+    "sa87",
+    "scar_h",
+    "simonov",
+    "sp_r_208",
+    "striker_45",
+    "sykov",
+    "uzi",
+    "x16",
+    "hud_Knife",
+    "hud_Axe",
+    "hud_arena_M1911",
+    "hud_arena_Magnum",
+    "hud_arena_Glock18",
+    "hud_arena_DesertEagle",
+    "hud_arena_Luger",
+    "hud_arena_Beretta"
+  ],
+  "cellWidth": 300,
+  "cellHeight": 180,
+  "cols": 6,
+  "rows": 6,
+  "screen": [
+    1920,
+    1080
+  ],
+  "note": "Modelos reais brancos; melee normalizado na horizontal com giro de 90 graus.",
+  "entries": {
+    "725": {
+      "atlas": 1,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "ak_47": {
+      "atlas": 1,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "an_94": {
+      "atlas": 1,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "as_val": {
+      "atlas": 1,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "aug": {
+      "atlas": 1,
+      "x": 0,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "ax_50": {
+      "atlas": 1,
+      "x": 256,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "bruen_mk9": {
+      "atlas": 1,
+      "x": 512,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "combat_knife": {
+      "atlas": 1,
+      "x": 768,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "cr_56_amax": {
+      "atlas": 1,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "desert_eagle": {
+      "atlas": 1,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "dragunov": {
+      "atlas": 1,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "ebr14": {
+      "atlas": 1,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "fal": {
+      "atlas": 1,
+      "x": 0,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "fennec": {
+      "atlas": 1,
+      "x": 256,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "fr_5_56": {
+      "atlas": 1,
+      "x": 512,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "grau_5_56": {
+      "atlas": 1,
+      "x": 768,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "hdr": {
+      "atlas": 1,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "holger_26": {
+      "atlas": 1,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "iso": {
+      "atlas": 1,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "jak_12": {
+      "atlas": 1,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "kar98k": {
+      "atlas": 1,
+      "x": 0,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "kilo_141": {
+      "atlas": 1,
+      "x": 256,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_AutoBlaster": {
+      "atlas": 1,
+      "x": 512,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Beretta": {
+      "atlas": 1,
+      "x": 768,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Blaster": {
+      "atlas": 1,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Glock18": {
+      "atlas": 1,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Luger": {
+      "atlas": 1,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Rifle": {
+      "atlas": 1,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_SMG": {
+      "atlas": 1,
+      "x": 0,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_SPAS12": {
+      "atlas": 1,
+      "x": 256,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Shotgun725": {
+      "atlas": 1,
+      "x": 512,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "legacy_Sniper": {
+      "atlas": 1,
+      "x": 768,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "m13": {
+      "atlas": 2,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "m19": {
+      "atlas": 2,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "m1911": {
+      "atlas": 2,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "m4a1": {
+      "atlas": 2,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "m91": {
+      "atlas": 2,
+      "x": 0,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "magnum_357": {
+      "atlas": 2,
+      "x": 256,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "melee_01_deckhand_cutlass": {
+      "atlas": 2,
+      "x": 512,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "melee_02_captain_gold_guard_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "melee_03_rusty_plunger_sword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "melee_04_naval_officer_sword": {
+      "atlas": 2,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "melee_05_meat_cleaver_curved_sword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "melee_06_hooktip_cutlass": {
+      "atlas": 2,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "melee_07_sawback_boarding_sword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "melee_08_shell_guard_cutlass": {
+      "atlas": 2,
+      "x": 256,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "melee_09_rope_wrapped_raider_sword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "melee_10_forked_knuckleguard_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "melee_11_short_hilt_pirate_sword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "melee_12_long_hilt_boarding_sword": {
+      "atlas": 2,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "melee_13_harpoon_tip_curved_sword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "melee_14_treasure_island_ceremonial_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "melee_15_ghost_ship_perforated_sword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "melee_16_admiral_silver_sword": {
+      "atlas": 2,
+      "x": 256,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "melee_ash_knight_sword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "melee_charcoal_burner_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "melee_crater_greatsword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "melee_erupting_vent_sword": {
+      "atlas": 2,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "melee_fire_dragon_fang_sword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "melee_fire_ring_guard_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "melee_flame_king_crown_sword": {
+      "atlas": 2,
+      "x": 0,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "melee_flame_tongue_curved_sword": {
+      "atlas": 2,
+      "x": 256,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "melee_flame_wave_greatsword": {
+      "atlas": 2,
+      "x": 512,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "melee_flint_sword": {
+      "atlas": 2,
+      "x": 768,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "melee_forge_god_hammer_sword": {
+      "atlas": 3,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "melee_furnace_core_longsword": {
+      "atlas": 3,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "melee_lava_straight_sword": {
+      "atlas": 3,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "melee_meteoric_scorching_sword": {
+      "atlas": 3,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "melee_triple_flame_sword": {
+      "atlas": 3,
+      "x": 0,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "melee_volcanic_glass_sword": {
+      "atlas": 3,
+      "x": 256,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "mk2_carbine": {
+      "atlas": 3,
+      "x": 512,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "model_680": {
+      "atlas": 3,
+      "x": 768,
+      "y": 128,
+      "width": 256,
+      "height": 128
+    },
+    "mp5": {
+      "atlas": 3,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "mp7": {
+      "atlas": 3,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "oden": {
+      "atlas": 3,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "origin_12": {
+      "atlas": 3,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 128
+    },
+    "p90": {
+      "atlas": 3,
+      "x": 0,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "pkm": {
+      "atlas": 3,
+      "x": 256,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "pp_19_bizon": {
+      "atlas": 3,
+      "x": 512,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "r9_0": {
+      "atlas": 3,
+      "x": 768,
+      "y": 384,
+      "width": 256,
+      "height": 128
+    },
+    "ram_7": {
+      "atlas": 3,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "renetti": {
+      "atlas": 3,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "rytec_amr": {
+      "atlas": 3,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "sa87": {
+      "atlas": 3,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 128
+    },
+    "scar_h": {
+      "atlas": 3,
+      "x": 0,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "simonov": {
+      "atlas": 3,
+      "x": 256,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "sp_r_208": {
+      "atlas": 3,
+      "x": 512,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "striker_45": {
+      "atlas": 3,
+      "x": 768,
+      "y": 640,
+      "width": 256,
+      "height": 128
+    },
+    "sykov": {
+      "atlas": 3,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "uzi": {
+      "atlas": 3,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "x16": {
+      "atlas": 3,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "hud_Knife": {
+      "atlas": 3,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 128
+    },
+    "hud_Axe": {
+      "atlas": 3,
+      "x": 0,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_M1911": {
+      "atlas": 3,
+      "x": 256,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_Magnum": {
+      "atlas": 3,
+      "x": 512,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_Glock18": {
+      "atlas": 3,
+      "x": 768,
+      "y": 896,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_DesertEagle": {
+      "atlas": 4,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_Luger": {
+      "atlas": 4,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    },
+    "hud_arena_Beretta": {
+      "atlas": 4,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 128
+    }
+  },
+  "missing": [
+    "legacy_Pistol"
+  ],
+  "aliases": {
+    "Axe": "hud_Axe",
+    "AutoBlaster": "legacy_AutoBlaster",
+    "SMG": "legacy_SMG",
+    "Sniper": "legacy_Sniper",
+    "Pistol": "legacy_Pistol",
+    "Luger": "legacy_Luger",
+    "SPAS12": "legacy_SPAS12",
+    "Shotgun725": "legacy_Shotgun725",
+    "Blaster": "legacy_Blaster",
+    "Knife": "hud_Knife",
+    "Rifle": "legacy_Rifle",
+    "Glock18": "legacy_Glock18",
+    "Beretta": "legacy_Beretta"
+  },
+  "atlasAssets": {
+    "1": "rbxassetid://104677656171675",
+    "2": "rbxassetid://113693768114656",
+    "3": "rbxassetid://120802696148271",
+    "4": "rbxassetid://77706116229469"
+  }
+}

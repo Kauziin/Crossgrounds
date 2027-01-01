@@ -1,5 +1,5 @@
-local Style = require(script.Parent.InterfaceStyle)
-local Accent = require(script.Parent.AccentTheme)
+local Style = require(script.Parent:WaitForChild("InterfaceStyle"))
+local Accent = require(script.Parent:WaitForChild("AccentTheme"))
 local HUDStyle = require(game.ReplicatedStorage.Crossgrounds.HUDStyle)
 local player = game.Players.LocalPlayer
 local guiService = game:GetService("GuiService")

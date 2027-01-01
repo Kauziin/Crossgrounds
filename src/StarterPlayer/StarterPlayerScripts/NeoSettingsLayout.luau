@@ -1,8 +1,8 @@
 -- One visible page; data, navigation callbacks and setting cards are unchanged.
 local Layout={}
-local Theme=require(script.Parent.MenuTheme)
-local Accent=require(script.Parent.AccentTheme)
-local Visual=require(script.Parent.SettingsVisual)
+local Theme=require(script.Parent:WaitForChild("MenuTheme"))
+local Accent=require(script.Parent:WaitForChild("AccentTheme"))
+local Visual=require(script.Parent:WaitForChild("SettingsVisual"))
 function Layout.Apply(c)
  local compact=c.Height<450 local leaf=not c.Categories[c.Page]
  local id=leaf and 'Detail'or c.Page=='Options'and 'Options'or 'Categories'

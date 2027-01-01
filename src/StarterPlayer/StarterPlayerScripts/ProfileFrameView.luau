@@ -14,7 +14,21 @@ function V.Render(avatar,data)
   local f=Instance.new("Frame")f:SetAttribute("ThemePreserve",true)f.Name="Layer"..i f.BackgroundTransparency=1 f.Position=UDim2.fromOffset(-gap,-gap)f.Size=UDim2.new(1,gap*2,1,gap*2)f.ZIndex=root.ZIndex f.Parent=root
   local corner=Instance.new("UICorner")corner.CornerRadius=UDim.new(spec.roundness or .12,0)corner.Parent=f
   local stroke=Instance.new("UIStroke")stroke:SetAttribute("ThemePreserve",true)stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border stroke.Color=color stroke.Thickness=1.5 stroke.Parent=f
-  if layer.frame~="default"then
+  if layer.frame=="signal" then
+   for _,x in {0,1} do
+    for tick=-1,1 do
+     line(f,UDim2.new(x,-2,.5,tick*5-1),UDim2.fromOffset(5,2),color)
+    end
+   end
+  elseif layer.frame=="glacier" then
+   for _,xy in {{0,0},{1,1}} do
+    line(f,UDim2.new(xy[1],-3,xy[2],-3),UDim2.fromOffset(6,6),color,45)
+   end
+  elseif layer.frame=="viper" then
+   for _,side in {-1,1} do
+    line(f,UDim2.new(.5,side*4-5,1,0),UDim2.fromOffset(10,3),color,-side*28)
+   end
+  elseif layer.frame~="default"then
    local length=layer.frame=="mastery"and 12 or layer.frame=="legend"and 9 or 7
    for _,xy in {{0,0},{1,0},{0,1},{1,1}}do
     local x,y=xy[1],xy[2]

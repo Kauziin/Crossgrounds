@@ -1,6 +1,6 @@
 local Definition=require(game.ReplicatedStorage.ExperienceSettings)
 local Profile={}
-function Profile.New() return {Version=2,ControlBindingVersion=1,Global={},Modes={ctf={},arena={}},Devices={Keyboard={},Gamepad={},Touch={}}} end
+function Profile.New() return {Version=2,ControlBindingVersion=3,Global={},Modes={ctf={},arena={}},Devices={Keyboard={},Gamepad={},Touch={}}} end
 function Profile.Container(profile,scope)
  if scope=="Global" then return profile.Global end
  local kind,id=scope:match("^(%w+):(%w+)$")
@@ -38,7 +38,51 @@ function Profile.Migrate(saved)
  end
  -- One-time recovery from the old collision normalizer. Later custom choices
  -- retain this marker and are preserved, including shared keys.
- if saved.ControlBindingVersion~=1 then Profile.Set(profile,'Device:Gamepad','BindSwitchWeaponGamepad',Definition.Rules.BindSwitchWeaponGamepad.Default) end
+ if not saved.ControlBindingVersion then Profile.Set(profile,'Device:Gamepad','BindSwitchWeaponGamepad',Definition.Rules.BindSwitchWeaponGamepad.Default) end
+ if (tonumber(saved.ControlBindingVersion) or 0)<2 then
+  -- Only replace bindings that still match the previous preset.
+  local oldDefaults={
+   Keyboard={Sprint="LeftControl",ShiftLock="LeftShift",SwitchWeapon="G",Shoulder="Q"},
+   Gamepad={Slide="ButtonB",Leave="ButtonB"},
+  }
+  for device,bindings in oldDefaults do
+   local savedKeys=profile.Devices[device]
+   for action,old in bindings do
+    local key="Bind"..action..device
+    if savedKeys[key]==old then savedKeys[key]=nil end
+   end
+  end
+ end
+ if (tonumber(saved.ControlBindingVersion) or 0)<3 then
+  -- M used to vote. Move the stock keys together, retaining custom assignments.
+  local controls=require(game.ReplicatedStorage.ControlDefinitions)
+  local keys=profile.Devices.Keyboard
+  local previous={Menu="F2",KitMenu="K",VoteMenu="M",MenuPrevious="LeftBracket",MenuNext="RightBracket",GetOutCrawl="C"}
+  local defaults={}
+  for action,old in previous do
+   local key=controls:Attribute(action,"Keyboard")
+   if keys[key]==nil or keys[key]==old then defaults[action]=old keys[key]=nil end
+  end
+  -- Give existing custom bindings priority. Reserve M for pause before
+  -- selecting a fallback for vote, whose previous key was also M.
+  local function available(action,name)
+   for other in controls.Actions do
+    if other~=action and controls:Conflicts(action,other) and keys[controls:Attribute(other,"Keyboard")]==name then return false end
+   end
+   return true
+  end
+  for _,action in {"Menu","VoteMenu","KitMenu","MenuPrevious","MenuNext","GetOutCrawl"} do
+   local old=defaults[action]
+   if not old then continue end
+   local target=controls.Actions[action].Keyboard
+   for _,name in {target,old,"F2","K","LeftBracket","RightBracket","J","P","U","H"} do
+    if available(action,name) then
+     keys[controls:Attribute(action,"Keyboard")]=name
+     break
+    end
+   end
+  end
+ end
  return profile
 end
 return Profile

@@ -1,6 +1,6 @@
 -- Presentation only: existing Resume/Loadout/Exit/Surrender callbacks are retained.
 local Layout={}
-local Accent=require(script.Parent.AccentTheme)
+local Accent=require(script.Parent:WaitForChild("AccentTheme"))
 function Layout.Apply(c)
  local title=c.Panel:FindFirstChild('NeoPauseTitle')
  if not c.Active then

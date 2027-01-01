@@ -2,10 +2,9 @@
 local Presentation = require(script.Parent:WaitForChild("ModePresentation"))
 local Grid = {}
 local Players=game:GetService('Players')
-local Input=require(script.Parent.InputMode)
-local Keys=require(script.Parent.InputIcons)
-local Art=require(game.ReplicatedStorage.Crossgrounds.InterfaceIcons)
-local Theme=require(script.Parent.MenuTheme)
+local Input=require(script.Parent:WaitForChild("InputMode"))
+local Keys=require(script.Parent:WaitForChild("InputIcons"))
+local Theme=require(script.Parent:WaitForChild("MenuTheme"))
 Grid.__index = Grid
 
 local Palette=require(script.Parent:WaitForChild("MenuTheme")).Settings
@@ -73,56 +72,25 @@ function Grid.new(container, nav, callbacks)
 
         local background = make("ImageLabel", card, "ModeImage")
         background.ZIndex=2
-        background.Image = config.Image
+        background.Image = config.Image or ""
         background.ScaleType = Enum.ScaleType.Crop
         background.BackgroundTransparency = 1
         background.Size = UDim2.fromScale(1, 1)
         background.Active = false
         background.Selectable = false
 
-        local scrim = make("Frame", card, "TextScrim")
-        scrim.ZIndex=3
-        scrim.Size = UDim2.fromScale(1, 1)
-        scrim.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        scrim.BorderSizePixel = 0
-        scrim.Active = false
-        scrim.Selectable = false
-        local gradient = make("UIGradient", scrim, "BottomFade")
-        gradient.Rotation = 90
-        gradient.Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.48),
-            NumberSequenceKeypoint.new(0.42, 0.74),
-            NumberSequenceKeypoint.new(1, 0.12),
-        })
-
-        local name = label(card, "Name", modeId, 20, true)
-        name.Position = UDim2.fromOffset(30,8)
-        name.Size = UDim2.fromOffset(0, 32)
-        name.AutomaticSize = Enum.AutomaticSize.X
-        local dot = make("Frame", name, "StatusDot")
-        dot.Position = UDim2.new(0, -15, .5, -4)
-        dot.Size = UDim2.fromOffset(8, 8)
-        dot.BorderSizePixel = 0
-        dot.ZIndex = name.ZIndex
-        rounded(dot, 8)
-        local subtitle = label(card, "Description", config.Subtitle, 14, false)
-        subtitle.TextColor3 = MUTED
-        subtitle.Position = UDim2.new(0, 16, 1, -108)
-        subtitle.Size = UDim2.new(1, -32, 0, 36) subtitle.TextWrapped=true subtitle.TextTruncate=Enum.TextTruncate.None
-        local tag=label(card,'ModeType',({ctf='OBJETIVO · EQUIPES',arena='FPS · PISTOLAS',duels='DUELOS',get_out='SOBREVIVÊNCIA'})[modeId],10,true)
-        tag.Position=UDim2.fromOffset(16,55)tag.Size=UDim2.new(1,-32,0,20)
-        local population=label(card,'PlayerCount','—',12,true)
-        population.AnchorPoint=Vector2.new(1,0)
-        population.Position=UDim2.new(1,-14,0,11)
-        population.Size=UDim2.fromOffset(0,20)
-        population.AutomaticSize=Enum.AutomaticSize.X
-        local person=Art.Image(population,'user-round',14,WHITE)
-        if person then person.ZIndex=4 person.Position=UDim2.fromOffset(-18,3) end
-        local globalPopulation=label(card,'GlobalPlayerCount','— em todos os servidores',10,false)
-        globalPopulation.Position=UDim2.fromOffset(16,33)
-        globalPopulation.Size=UDim2.new(1,-30,0,18)
+        local name=label(card,"Name",modeId,23,true)
+        local dot=make("Frame",card,"StatusDot")
+        dot.BorderSizePixel=0 dot.ZIndex=4 rounded(dot,6)
+        local tag=label(card,"ModeType",({ctf="EQUIPES",arena="PISTOLAS",duels="DUELOS",get_out="SOBREVIVÊNCIA"})[modeId] or config.Stage,13,true)
+        local subtitle=label(card,"Description",config.Subtitle,16,false)
+        subtitle.TextColor3=Color3.fromRGB(211,228,239)
+        subtitle.TextWrapped=true
+        local population=label(card,"PlayerCount","",14,false)
+        population.TextColor3=MUTED
+        local globalPopulation=label(card,"GlobalPlayerCount","",13,false)
+        globalPopulation.TextColor3=MUTED
         globalPopulation.TextXAlignment=Enum.TextXAlignment.Right
-
         local stroke = make("UIStroke", card, "FocusOutline")
         stroke.Color = ACCENT
         stroke.Thickness = 2
@@ -144,7 +112,7 @@ function Grid.new(container, nav, callbacks)
             glyph.Position=UDim2.new(0,7,.5,-9)
             glyph.ZIndex=6
             for _,child in glyph:GetChildren() do child.ZIndex=6 end
-            local caption=label(button,'ShortcutLabel',text,12,false)
+            local caption=label(button,'ShortcutLabel',text,15,true)
             caption.ZIndex=6
             caption.TextXAlignment=Enum.TextXAlignment.Center
             caption.TextWrapped=true
@@ -152,9 +120,46 @@ function Grid.new(container, nav, callbacks)
             button.Activated:Connect(callback)
             return button
         end
-        local play=shortcut('Play','Jogar','ButtonA',function()local e=self.Catalog[modeId]if e and e.canEnter then callbacks.Play(modeId)end end)
-        local details=shortcut('Details','Detalhes','ButtonX',function()callbacks.Details(modeId)end)
-        local practice=modeId=='ctf' and callbacks.Practice and shortcut('PracticeRange','Practice Range','ButtonY',function()local e=self.Catalog[modeId]if e and e.canEnter then callbacks.Practice(modeId)end end) or nil
+        local function preview()
+            if modeId=="radar" then
+                self.Expanded=not self.Expanded
+                self:SetVisible(self.Show~=false)
+                self:Resize()
+                nav:Focus(card)
+                if self.Expanded then nav:Focus(self.Cards.tower_defense.Button) end
+                return true
+            end
+            if config.Note then
+                require(script.Parent.MenuDialog).new({
+                    Navigation=nav,Title=config.Name,
+                    Message=config.Stage.."\n\n"..config.Note,Actions={{Text="Voltar"}},
+                })
+                return true
+            end
+            return false
+        end
+        local function enter()
+            if preview() then return end
+            local entry=self.Catalog[modeId]
+            if entry and entry.canEnter then callbacks.Play(modeId) else callbacks.Details(modeId) end
+        end
+        local function inspect()
+            if preview() then return end
+            local entry=self.Catalog[modeId]
+            if modeId=="ctf" and entry and entry.canEnter and callbacks.Kit then callbacks.Kit()
+            else callbacks.Details(modeId) end
+        end
+        local play=shortcut("Play","Entrar","ButtonA",enter)
+        local details=shortcut("Details","Detalhes","ButtonX",inspect)
+        local practice=modeId=="ctf" and shortcut("PracticeRange","Treinar","ButtonY",function()
+            local e=self.Catalog[modeId]
+            if e and e.canEnter then callbacks.Practice(modeId) end
+        end) or nil
+        card.BackgroundColor3=Color3.fromRGB(17,31,44)
+        for _,btn in {details,practice} do
+            btn.BackgroundColor3=Color3.fromRGB(43,64,80)
+            btn.BackgroundTransparency=0
+        end
         self.Cards[modeId] = {
             Button = card,
             Background = background,
@@ -166,46 +171,25 @@ function Grid.new(container, nav, callbacks)
             Population=population,GlobalPopulation=globalPopulation,Details=details,Play=play,Practice=practice,
         }
 
-        nav:Connect(card, function()
-            local entry = self.Catalog[modeId]
-            if entry and entry.canEnter == true then
-                callbacks.Play(modeId)
-            else
-                -- Indisponíveis recebem foco, mas nunca ingressam na partida.
-                -- Use X para ler os detalhes.
-            end
-        end)
-        nav:SetActions(card, {
-            custom = function()
-                callbacks.Details(modeId)
-            end,
-            reset=practice and function()local e=self.Catalog[modeId]if e and e.canEnter then callbacks.Practice(modeId)end end or nil,
+        nav:Connect(card,enter)
+        nav:SetActions(card,{
+            custom=inspect,
+            reset=practice and function()local e=self.Catalog[modeId] if e and e.canEnter then callbacks.Practice(modeId)end end or nil,
         })
-        if practice then card:SetAttribute('MenuResetLabel','Practice Range')end
-        card:SetAttribute('MenuCustomLabel','Detalhes')
+        if practice then card:SetAttribute("MenuResetLabel","Treinar") end
+        card:SetAttribute("MenuCustomLabel",practice and "Escolher kit" or "Detalhes")
     end
-
-    -- Ligação determinística de D-pad na grade 2×2.
-    local a = self.Cards
-    local order = Presentation.Order
-    for i, id in ipairs(order) do
-        local button = a[id].Button
-        local row = math.floor((i - 1) / 2)
-        local col = (i - 1) % 2
-        button.NextSelectionLeft = a[order[row * 2 + 1]].Button
-        button.NextSelectionRight = a[order[row * 2 + 2]].Button
-        button.NextSelectionUp = a[order[col + 1]].Button
-        button.NextSelectionDown = a[order[2 + col + 1]].Button
-    end
-
     table.insert(self.Connections, nav.FocusChanged:Connect(function(target)
-        for _, card in pairs(self.Cards) do
+        for id, card in pairs(self.Cards) do
+            if card.Button==target then self.Last=id end
+            card.Button.BackgroundColor3=card.Button==target and Color3.fromRGB(25,52,65) or Color3.fromRGB(17,31,44)
             card.Stroke.Transparency = card.Button == target and 0 or 1
         end
     end))
     table.insert(self.Connections, container:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
         self:Resize()
     end))
+    self:SetVisible(true)
     self:Resize()
     local function refresh()self:RefreshPopulation()self:RefreshShortcuts()end
     table.insert(self.Connections,Input.Changed:Connect(refresh))table.insert(self.Connections,Keys.Changed:Connect(refresh))
@@ -227,101 +211,131 @@ function Grid:RefreshPopulation()
   if entry and entry.route=='local'then
    local n=0 for _,p in Players:GetPlayers()do if p:GetAttribute('CrossgroundsMode')==id and not p:GetAttribute('CTFPracticeRange')then n+=1 end end
    c.Population.Text=tostring(n)..(cap and ' / '..cap or '')..' neste servidor'
-  else c.Population.Text=cap and 'Até '..cap..' jogadores'or id=='get_out'and '2–5 jogadores'or 'Capacidade a definir'end
+  else c.Population.Text=cap and 'Até '..cap..' jogadores'or id=='get_out'and '2–5 jogadores'or ''end
   local global=workspace:GetAttribute('CrossgroundsGlobalPlayers_' .. id)
-  c.GlobalPopulation.Text=global ~= nil and tostring(global)..' em todos os servidores' or 'Total global indisponível'
+  c.GlobalPopulation.Text=global ~= nil and tostring(global)..' em todos os servidores' or ''
  end
 end
 function Grid:RefreshShortcuts()
-    local touch=Theme.Mobile()
-    local gamepad=not touch and Input:Get()==Enum.PreferredInput.Gamepad
-    for _,card in self.Cards do
-        card.Play.ShortcutLabel.Text=(touch or gamepad) and 'Jogar' or 'Enter · Jogar'
-        card.Details.ShortcutLabel.Text=(touch or gamepad) and 'Detalhes' or 'X · Detalhes'
-        if card.Practice then
-            card.Practice.ShortcutLabel.Text=(touch or gamepad) and 'Practice Range' or 'Y · Practice Range'
-        end
-        for _,button in {card.Play,card.Details,card.Practice} do
-            button.ShortcutGlyph.Visible=gamepad
-            local inset=gamepad and 28 or 0
-            button.ShortcutLabel.Position=UDim2.fromOffset(inset,0)
-            button.ShortcutLabel.Size=UDim2.new(1,-inset,1,0)
-        end
-    end
+ local pad=not Theme.Mobile() and Input:Get()==Enum.PreferredInput.Gamepad
+ for id,c in self.Cards do
+  local enabled=c.Button:GetAttribute("Playable")==true
+  local q=self.Queue or {}
+  local ready=q.state=="ready" and q.gameId==id
+  local waiting=self.Pending or q.state=="joining" or q.state=="entering" or q.state=="travelling"
+  c.Play.ShortcutLabel.Text=not enabled and "Detalhes" or waiting and "Aguarde…" or ready and not q.variant and "Confirmar" or q.state=="failed" and q.gameId==id and "Tentar de novo" or "Entrar"
+  if id=="radar" then
+   c.Play.ShortcutLabel.Text=self.Expanded and "Recolher" or "Ver ideias"
+   c.Button:SetAttribute("MenuCustomLabel",c.Play.ShortcutLabel.Text)
+  end
+  c.Play.BackgroundTransparency=0
+  c.Play.BackgroundColor3=enabled and Color3.fromRGB(88,226,205) or Color3.fromRGB(43,64,80)
+  c.Play.ShortcutLabel.TextColor3=enabled and Color3.fromRGB(6,30,39) or WHITE
+  c.Details.Visible=enabled
+  c.Details.ShortcutLabel.Text=id=="ctf" and "Escolher kit" or "Detalhes"
+  if c.Practice then
+   c.Practice.Visible=enabled
+   c.Practice.ShortcutLabel.Text=ready and q.variant=="practice" and "Confirmar" or "Treinar"
+  end
+  for _,b in {c.Play,c.Details,c.Practice} do
+   b.ShortcutGlyph.Visible=pad
+   local inset=pad and 25 or 0
+   b.ShortcutLabel.Position=UDim2.fromOffset(inset,0)
+   b.ShortcutLabel.Size=UDim2.new(1,-inset,1,0)
+   b:SetAttribute("AccessibleLabel",b.ShortcutLabel.Text)
+  end
+ end
 end
-function Grid:SetVisible(on)for _,c in self.Cards do c.Button.Visible=on end end
-
-function Grid:Update(catalog)
-    table.clear(self.Catalog)
-    for _, item in ipairs(catalog or {}) do
-        self.Catalog[item.id] = item
-    end
-    for id, card in pairs(self.Cards) do
-        local item = self.Catalog[id]
-        local enabled = item and item.canEnter == true
-        local cfg = Presentation.Cards[id]
-        card.Name.Text = item and item.name or ({arena="Arena",ctf="Conflito",duels="Duels",get_out="Get Out"})[id]
-        local availability = cfg.UnavailableLabel or (item and item.status == "planned" and "Em breve" or "Indisponível")
-        card.TypeTag.Text = enabled and card.ModeType or card.ModeType .. " · " .. availability
-        card.Dot.BackgroundColor3 = enabled and Color3.fromRGB(130, 235, 175) or Color3.fromRGB(164, 57, 64)
-        card.Button:SetAttribute('AccessibleLabel',card.Name.Text .. ' · ' .. (enabled and 'Disponível' or availability))
-        card.Background.ImageTransparency = enabled and 0 or 0.4
-        card.Button:SetAttribute("Playable", enabled == true)
-        for _,button in {card.Play,card.Practice} do
-            local transparency=enabled and 0 or .55
-            button.ShortcutLabel.TextTransparency=transparency
-            button.ShortcutGlyph.Icon.ImageTransparency=transparency
-            button.ShortcutGlyph.Fallback.TextTransparency=transparency
-        end
-    end
-    self:RefreshPopulation()
+function Grid:SetVisible(on)
+ self.Show=on
+ for id,c in self.Cards do
+  c.Button.Visible=on and (not Presentation.Cards[id].Note or self.Expanded==true)
+ end
 end
-
+function Grid:Update(catalog,queue,pending)
+ self.Queue=queue self.Pending=pending
+ table.clear(self.Catalog)
+ for _,item in catalog or {} do self.Catalog[item.id]=item end
+ for id,c in self.Cards do
+  local config=Presentation.Cards[id]
+  local item=not config.Stage and self.Catalog[id]
+  local enabled=item and item.canEnter==true or false
+  c.Name.Text=id=="arena" and require(game.ReplicatedStorage.Crossgrounds.GameCatalog).Gunfight or config.Name or item and item.name or ({ctf="Conflito",duels="Duels",get_out="Get Out"})[id]
+  local availability=not item and "AGUARDE" or item.status=="planned" and "EM BREVE" or "INDISPONÍVEL"
+  c.TypeTag.Text=config.Stage or enabled and c.ModeType or availability
+  c.Dot.BackgroundColor3=enabled and Color3.fromRGB(94,230,188) or Color3.fromRGB(255,191,112)
+  if config.Stage then c.Dot.BackgroundColor3=Color3.fromRGB(168,188,255) end
+  c.TypeTag.TextColor3=c.Dot.BackgroundColor3
+  c.Button:SetAttribute("AccessibleLabel",c.Name.Text.." · "..c.TypeTag.Text)
+  c.Button:SetAttribute("Playable",enabled)
+  c.Background.ImageTransparency=enabled and 0 or .38
+ end
+ self:RefreshPopulation()
+ self:Resize()
+end
 function Grid:Resize()
-    self:RefreshShortcuts()
-    local scale=1 local at=self.Parent while at do local modifier=at:FindFirstChildOfClass("UIScale") if modifier then scale*=modifier.Scale end at=at.Parent end
-    local width = self.Parent.AbsoluteSize.X/math.max(.1,scale)
-    if width < 1 then return end
-    local gap = 12
-    local minimumCardWidth = 3 * 96 + 2 * 4 + 2 * 12
-    local columns = width >= 2 * minimumCardWidth + gap and 2 or 1
-    local cardWidth = (width - gap * (columns - 1)) / columns
-    local shortcutWidth = cardWidth >= minimumCardWidth and 96 or 80
-    local shortcutHeight = shortcutWidth * 9 / 16
-    local shortcutsPerRow = math.max(1,math.floor((cardWidth-20)/(shortcutWidth+4)))
-    local viewportHeight=self.Parent.AbsoluteSize.Y/math.max(.1,scale)
-    local cardHeight = Theme.Mobile()and math.clamp(viewportHeight,180,220)or math.clamp((viewportHeight-12)/2,220,290)
-    cardHeight = math.max(cardHeight, 128 + math.ceil(3 / shortcutsPerRow) * (shortcutHeight + 4))
-    self.Layout.FillDirectionMaxCells = columns
-    self.Layout.CellSize = UDim2.new(1 / columns, -gap * (columns - 1) / columns, 0, cardHeight)
-    local rows = math.ceil(#Presentation.Order / columns)
-    for i,id in Presentation.Order do
-        local card=self.Cards[id]
-        local shortcuts={card.Play,card.Details,card.Practice}
-        for index, button in shortcuts do
-            local column=(index-1)%shortcutsPerRow
-            local row=math.floor((index-1)/shortcutsPerRow)
-            button.Size=UDim2.fromOffset(shortcutWidth,shortcutHeight)
-            button.Position=UDim2.new(1,-12-column*(shortcutWidth+4),1,-12-row*(shortcutHeight+4))
-        end
-        local description=card.Button.Description
-        local occupied=#shortcuts*(shortcutWidth+4)+24
-        local alongside=cardWidth-occupied>=160
-        local actionRows=math.ceil(#shortcuts/shortcutsPerRow)
-        description.AnchorPoint=Vector2.new(0,1)
-        description.Position=UDim2.new(0,16,1,alongside and -12 or -16-actionRows*(shortcutHeight+4))
-        description.Size=UDim2.new(1,alongside and -occupied-16 or -32,0,36)
-        description.TextSize=cardWidth<400 and 12 or 14
-        local b=self.Cards[id].Button
-        if columns==1 then b.NextSelectionUp=self.Cards[Presentation.Order[math.max(1,i-1)]].Button b.NextSelectionDown=self.Cards[Presentation.Order[math.min(4,i+1)]].Button b.NextSelectionLeft=b b.NextSelectionRight=b
-        else local row=math.floor((i-1)/2) local col=(i-1)%2 b.NextSelectionLeft=self.Cards[Presentation.Order[row*2+1]].Button b.NextSelectionRight=self.Cards[Presentation.Order[row*2+2]].Button b.NextSelectionUp=self.Cards[Presentation.Order[col+1]].Button b.NextSelectionDown=self.Cards[Presentation.Order[col+3]].Button end
-    end
-    self.Parent.CanvasSize = UDim2.fromOffset(0, rows * cardHeight + math.max(0, rows - 1) * gap)
-    -- Em modo 1 coluna, revisar também os links de D-pad na integração definitiva.
+ self:RefreshShortcuts()
+ local scale=1 local at=self.Parent
+ while at do
+  local modifier=at:FindFirstChildOfClass("UIScale")
+  if modifier then scale*=modifier.Scale end
+  at=at.Parent
+ end
+ local width=math.floor(self.Parent.AbsoluteSize.X/math.max(.1,scale))-10
+ if width<1 then return end
+ local height=self.Parent.AbsoluteSize.Y/math.max(.1,scale)
+ local compact=width<830
+ local tiny=width<580
+ local gap=10
+ local font=math.max(1,Players.LocalPlayer:GetAttribute("SettingFontScale") or 1)
+ local count=self.Expanded and #Presentation.Order or table.find(Presentation.Order,"radar")
+ local h=math.max(math.ceil((compact and 184 or 106)*font),math.min(154,math.floor((height-gap*4-6)/5)))
+ self.Layout.CellPadding=UDim2.fromOffset(0,gap)
+ self.Layout.FillDirectionMaxCells=1
+ self.Layout.CellSize=UDim2.fromOffset(width,h)
+ self.Layout.HorizontalAlignment=Enum.HorizontalAlignment.Center
+ local function rect(o,x,y,w,t)
+  o.Position=UDim2.fromOffset(x,y)
+  o.Size=UDim2.fromOffset(w,t)
+ end
+ for i,id in Presentation.Order do
+  local c=self.Cards[id]
+  local planned=Presentation.Cards[id].Stage~=nil
+  local thumb=(tiny or planned) and 0 or math.min(math.floor(width*(width<966 and .16 or .21)),math.floor(h*1.9))
+  local x=thumb+18
+  c.Background.Visible=thumb>0
+  rect(c.Background,0,0,thumb,h)
+  local actionWidth=math.min(width<966 and 108 or 126,math.floor((width-42)/3))
+  local actions={c.Play}
+  if c.Practice and c.Practice.Visible then table.insert(actions,c.Practice)end
+  if c.Details.Visible then table.insert(actions,c.Details)end
+  local side=compact and 0 or #actions*(actionWidth+8)+16
+  local room=width-x-side-14
+  local top=math.floor((h-(compact and 56 or 0)-98*font)/2)
+  rect(c.Name,x,top,room*.51,32*font)
+  local tagW=math.min(room*.48,164*font)
+  rect(c.Dot,x+room-tagW,top+13*font,8,8)
+  rect(c.TypeTag,x+room-tagW+14,top,tagW-14,32*font)
+  rect(c.Button.Description,x,top+31*font,room,41*font)
+  rect(c.Population,x,top+73*font,room,22*font)
+  c.GlobalPopulation.Visible=room>390
+  rect(c.GlobalPopulation,x,top+73*font,room,22*font)
+  for j,b in actions do
+   b.AnchorPoint=Vector2.zero
+   local w=compact and math.floor((width-32-8*(#actions-1))/#actions) or actionWidth
+   rect(b,width-16-j*w-(j-1)*8,compact and h-55 or (h-46)/2,w,46)
+   b.ShortcutLabel.TextSize=w<105 and 13 or 15
+  end
+  local b=c.Button
+  b.NextSelectionUp=i>1 and self.Cards[Presentation.Order[i-1]].Button or nil
+  b.NextSelectionDown=i<count and self.Cards[Presentation.Order[i+1]].Button or nil
+  b.NextSelectionLeft=nil b.NextSelectionRight=nil
+ end
+ self.Parent.CanvasSize=UDim2.fromOffset(0,count*(h+gap)-gap+4)
 end
-
 function Grid:DefaultFocus()
-    return self.Cards.arena.Button
+ local target=self.Queue and self.Queue.state=="ready" and self.Queue.gameId or self.Last or "ctf"
+ return (self.Cards[target] or self.Cards.ctf).Button
 end
 
 function Grid:Destroy()

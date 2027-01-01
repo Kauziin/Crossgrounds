@@ -40,6 +40,9 @@ function Effects.PlaySound(tool)
  emitter.Transparency=1 emitter.Anchored=true emitter.CanCollide=false emitter.CanTouch=false emitter.CanQuery=false
  emitter.CFrame=CFrame.new(muzzle and muzzle.WorldPosition or handle.Position)
  local sound=source:Clone() sound.Name="ShotVoice" sound.TimePosition=0 sound.Looped=false sound.Parent=emitter
+ if tool:GetAttribute("WeaponKind")=="Gun" then
+  sound.SoundGroup=game:GetService("SoundService"):FindFirstChild("CombatGunfire")
+ end
  emitter.Parent=workspace sound.Ended:Once(function() if emitter.Parent then emitter:Destroy() end end)
  game:GetService("Debris"):AddItem(emitter,12) sound:Play()
  return emitter

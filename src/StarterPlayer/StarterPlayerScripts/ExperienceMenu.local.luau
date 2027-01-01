@@ -14,7 +14,6 @@ local Preferences=require(script.Parent:WaitForChild("PreferenceClient"))
 local Reticle=require(root.Crossgrounds.Reticle)
 local Settings=require(root.ExperienceSettings) local Controls=require(root.ControlDefinitions)
 local Loadouts=require(root.Crossgrounds.LoadoutDefinitions) local remotes=root.Crossgrounds:WaitForChild("Remotes")
-local update=root.Events:WaitForChild("UpdateExperienceSetting")
 local gui=Instance.new("ScreenGui") gui.Name="ExperienceMenu" gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling gui.ResetOnSpawn=false gui.IgnoreGuiInset=false gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets gui.DisplayOrder=65 gui.Parent=player:WaitForChild("PlayerGui")
 local white=Color3.fromRGB(236,243,249) local muted=Color3.fromRGB(159,182,198) local accent=Color3.fromRGB(84,191,204)
 local function label(parent,name,value,size)
@@ -58,6 +57,38 @@ end
 local editScope="Global"
 local bindingDevice="Keyboard"
 local bindingTabs=Instance.new("Frame") bindingTabs.Name="InputTabs" bindingTabs.BackgroundTransparency=1 bindingTabs.Position=UDim2.fromOffset(8,50) bindingTabs.Size=UDim2.new(1,-16,0,30) bindingTabs.Visible=false bindingTabs.Parent=panes.Detail
+local function gestureLabel(id,device)
+ local value=Router:Gesture(id,device)
+ if value=="default" then return "" end
+ local modifier=value:match("^plus:(.+)")
+ if modifier then return Icons:Name(modifier).." + "..Icons:Name(Router:Key(id,device)) end
+ for _,entry in Controls:GestureOptions(id) do if entry[1]==value then return entry[2] end end
+ return ""
+end
+local gestureDialog
+local function bindingOptions(id,device)
+ local label=Controls.Actions[id].Label
+ local key=Icons:Name(Router:Key(id,device))
+ local actions={{Text="Trocar botão  ·  "..key,Callback=function()Router:Capture(id,device)end}}
+ local current=Router:Gesture(id,device)
+ if Settings.Rules[Controls:GestureKey(id,device)] then
+  for _,option in Controls:GestureOptions(id) do
+   local title=option[2]
+   table.insert(actions,{Text=title..(current==option[1] and "   ·   Ativo" or ""),Callback=function()
+    local _,message=Router:SetGesture(id,device,option[1])
+    status.Text=message
+   end})
+  end
+  table.insert(actions,{Text="Combinar outro botão + "..key,Callback=function()Router:Capture(id,device,true)end})
+ end
+ table.insert(actions,{Text="Restaurar este comando",Callback=function()
+  if Settings.Rules[Controls:GestureKey(id,device)] then Router:SetGesture(id,device,"default") end
+  Router:Commit(id,device,Controls.Actions[id][device])
+ end})
+ table.insert(actions,{Text="Voltar"})
+ if gestureDialog then gestureDialog:Destroy() end
+ gestureDialog=require(script.Parent.MenuDialog).new({Navigation=Nav,Title=label,Message=device=="Keyboard" and "Teclado e mouse  ·  "..key or "Controle  ·  "..key,Actions=actions})
+end
 local function paintBinding(button)
  local name=button:GetAttribute("BindingLabel")
  if not name then return end
@@ -124,6 +155,7 @@ local function dev(actionName,payload)
  task.spawn(function() local ok,success,message=pcall(function() return remote:InvokeServer(actionName,payload) end) status.Text=ok and message or "Falha na solicitação." end)
 end
 render=function(id)
+ if gestureDialog then gestureDialog:Destroy() gestureDialog=nil end
  remember() page=id navSelection[leafParent[id] or "Options"]=id pendingConfirmation=nil cleanDetail() panes.Detail.Back.Text="‹  "..(titles[id] or id)
  if id=='Themes' then
   activeLoadoutView=require(script.Parent.ThemeSelectionView).new(lists.Detail,{Navigation=Nav,Preferences=Preferences,Scale=function()return presentationScale()end,CardConfig={Settings=Settings,Preferences=Preferences,Nav=Nav,Context=context,Commit=commit,Scale=function()return presentationScale()end}})
@@ -135,9 +167,9 @@ render=function(id)
    end)
   end
   if id=="Reticle" then
-   local preview=btn(lists.Detail,"ReticlePreview","Prévia · toque para simular movimento") preview.Size=UDim2.new(1,-4,0,135) preview.TextYAlignment=Enum.TextYAlignment.Bottom preview.TextSize=12
+   local preview=btn(lists.Detail,"ReticlePreview","Prévia · alterne entre dispersão baixa e alta") preview.Size=UDim2.new(1,-4,0,135) preview.TextYAlignment=Enum.TextYAlignment.Bottom preview.TextSize=12
    local sample=Reticle.new(preview,"ReticlePreviewShape") sample.Root.Position=UDim2.fromScale(.5,.42) local moving=false
-   local function updatePreview() sample:Update(function(key) return Preferences:Value(key,context(key)) end,moving and 1 or 0) end
+   local function updatePreview() sample:Update(function(key) return Preferences:Value(key,context(key)) end,moving and 32 or 9) end
    hook(Preferences.Changed,updatePreview) Nav:Connect(preview,function() moving=not moving updatePreview() end) updatePreview()
   end
   for _,key in keys[id] do if not (Scope:IsArena() and table.find({"FirstPerson","ShiftLock","Shoulder"},key)) then settingRow(key) end end
@@ -152,7 +184,6 @@ render=function(id)
   if id=="Audio" then action("Playlist","GERENCIAR PLAYLIST DO LOBBY  ›",function() show(false) Nav:OpenMenu("Playlist") end) end
   if id=="Gameplay" then info("Corrida automática: ativa no toque ao avançar; para ao recuar ou abrir menus. Usa estamina.") end
  elseif id=="Loadout" then
-  if Scope:IsHub() then info("Entre em uma modalidade pelo catálogo para escolher seu loadout. Durante a rodada, a troca vale no próximo nascimento.") resize(true) return end
   if Scope:IsGetOut() then info("Get Out Clássico usa papéis sorteados a cada rodada. O protótipo não possui loadout selecionável.") resize(true) return end
   local mode=Scope:IsArena() and "arena" or "ctf"
   status.Text=mode=="arena" and "D-pad: inspecionar · A/clique: selecionar · B: voltar" or "D-pad: navegar · A: escolher · X: ação contextual · LB/RB: categorias · B: voltar"
@@ -172,11 +203,11 @@ render=function(id)
    info("Personalize a posição, o tamanho e a opacidade dos comandos de toque. Na captura limpa admin, toque com três dedos para restaurar a interface.")
    action("EditTouchHUD","EDITAR CONTROLES DE TOQUE",function() show(false) Nav:OpenMenu("MobileHUD") end)
   else
-   info("Selecione um comando e pressione o novo botão em até 5s. Sem entrada, mantém a configuração anterior.")
+   info("Escolha um comando para mudar o botão ou o gesto. Nas combinações, segure primeiro o modificador.")
    local device=bindingDevice
    for _,actionName in Controls.Order do
     if not Controls.Actions[actionName].AdminOnly or player:GetAttribute("CrossgroundsAdmin")==true then
-     local b=action(actionName..device,"",function() Router:Capture(actionName,device) end)
+     local b=action(actionName..device,"",function() bindingOptions(actionName,device) end)
      local glyph,refresh=Icons:Glyph(b,"Binding",function() return Router:Key(actionName,device) end,28)
      glyph.BackgroundColor3=Theme.Colors.Surface
      Instance.new("UICorner",glyph).CornerRadius=UDim.new(0,6)
@@ -185,8 +216,11 @@ render=function(id)
      b.TextSize=12
      local function updateKey()
       local key=Icons:Name(Router:Key(actionName,device))
+      local gesture=gestureLabel(actionName,device)
+      local caption=Controls.Actions[actionName].Label..(gesture~="" and "  ·  "..gesture or "")
+      b:SetAttribute("BindingLabel",caption)
       b:SetAttribute("BindingKey",key)
-      b:SetAttribute("AccessibleLabel",Controls.Actions[actionName].Label.." · "..key)
+      b:SetAttribute("AccessibleLabel",caption.." · "..key)
       refresh()
       paintBinding(b)
      end
@@ -229,7 +263,7 @@ render=function(id)
   end
  elseif id=="Surrender" then
   if Scope:IsCTF() then info("A votação de rendição por equipe será implementada futuramente.")
-  elseif Scope:IsArena() then info("Arena é individual. Você pode encerrar sua participação voltando ao hub.") action("SurrenderConfirm","VOLTAR AO HUB",function() show(false) Bridge:Send("returnHub") end)
+  elseif Scope:IsArena() then info("A partida é individual. Você pode encerrar sua participação voltando ao hub.") action("SurrenderConfirm","VOLTAR AO HUB",function() show(false) Bridge:Send("returnHub") end)
   elseif Scope:IsGetOut() then info("Você pode sair da partida de teste e voltar ao hub.") action("SurrenderConfirm","VOLTAR AO HUB",function() show(false) Bridge:Send("returnHub") end)
   else info("Você está no hub.") end
  elseif id=="Exit" then
@@ -273,7 +307,7 @@ resize=function(animate)
  local v=shade.AbsoluteSize if v.X<200 or v.Y<150 then v=workspace.CurrentCamera.ViewportSize end
  v=Theme.MenuBounds(v)
  local scale=get("MenuScale") local modifier=panel:FindFirstChild("PreferenceScale") or Instance.new("UIScale") modifier.Name="PreferenceScale" modifier.Scale=scale*Theme.MobileFactor() modifier.Parent=panel
- local ctfLoadout=page=="Loadout" and player:GetAttribute("CrossgroundsMode")=="ctf"
+ local ctfLoadout=page=="Loadout" and (Scope:IsHub() or Scope:IsCTF())
  local style=Theme.Style.Metrics(page~='Main')
  local w=math.min(style.Id==0 and (ctfLoadout and 1560 or 1280) or style.Width,(v.X-24)/scale) local h=math.min(style.Height,(v.Y-20)/scale) panel.Size=UDim2.fromOffset(w,h)
  for f,t in paneTweens do t:Cancel() paneTweens[f]=nil end
@@ -457,7 +491,7 @@ for index,a in {{"Resume","Continuar"},{"Loadout","Loadout"},{"Progress","Progre
 end
 Nav:Connect(panes.Options.Back,function() page="Main" resize(true) end)
 Nav:Connect(panes.Categories.Back,function() chooseCategory("Options") end)
-Nav:Connect(panes.Detail.Back,function() if page=="Loadout" and activeLoadoutView and activeLoadoutView.Back and activeLoadoutView:Back() then return end if pendingConfirmation then local target=pendingConfirmation pendingConfirmation=nil render(target) return end if page=="Loadout" or page=="Exit" or page=="Surrender" then page="Main" resize(true) elseif leafParent[page] then chooseCategory(leafParent[page]) else chooseCategory("Options") end end)
+Nav:Connect(panes.Detail.Back,function() if page=="Loadout" and activeLoadoutView and activeLoadoutView.Back and activeLoadoutView:Back() then return end if page=="Loadout" and Scope:IsHub() then show(false) return end if pendingConfirmation then local target=pendingConfirmation pendingConfirmation=nil render(target) return end if page=="Loadout" or page=="Exit" or page=="Surrender" then page="Main" resize(true) elseif leafParent[page] then chooseCategory(leafParent[page]) else chooseCategory("Options") end end)
 Nav:Connect(panes.Main.Back,function() show(false) end)
 -- Bumpers share gameplay shoulder/shift-lock inputs; the modal context owns them.
 switchCategory=function(step)
@@ -477,7 +511,7 @@ switchCategory=function(step)
  -- resize restores this category's last focus.
 end
 Nav:SetCategories(panel,switchCategory)
-Nav:SetBack(panel,function() if page=="Loadout" and activeLoadoutView and activeLoadoutView.Back and activeLoadoutView:Back() then return end if pendingConfirmation then local target=pendingConfirmation pendingConfirmation=nil render(target) return end remember() if page=="Main" then show(false) elseif categories[page] then if page~="Options" then chooseCategory("Options") else page="Main" resize(true) end else
+Nav:SetBack(panel,function() if page=="Loadout" and activeLoadoutView and activeLoadoutView.Back and activeLoadoutView:Back() then return end if page=="Loadout" and Scope:IsHub() then show(false) return end if pendingConfirmation then local target=pendingConfirmation pendingConfirmation=nil render(target) return end remember() if page=="Main" then show(false) elseif categories[page] then if page~="Options" then chooseCategory("Options") else page="Main" resize(true) end else
  if leafParent[page] then chooseCategory(leafParent[page]) elseif table.find({"Loadout","Exit","Surrender"},page) then page="Main" resize(true) else chooseCategory("Options") end end end,mainButtons.Resume)
 Nav:Connect(launch,function() show(true,"Main") end)
 Nav.MenuRequested:Connect(function(id)
@@ -486,11 +520,14 @@ Nav.MenuRequested:Connect(function(id)
  elseif id=="Settings" then show(true,"Options")
  elseif id=="Controls" then show(true,"Controls")
  elseif id=="HUDSettings" or id=="Maps" or id=="Loadout" then show(true,id)
- elseif id=="Career" or id=="Social" or id=="Clan" then show(false)
+ elseif id=="Career" or id=="CustomizeProfile" or id=="Social" or id=="Clan" then show(false)
  elseif id=="MobileHUD" or id=="Hub" or id=="ArenaVote" or id=="MapVote" or id=="Progress" or id=="Playlist" then show(false) end
 end)
 Router:Register("Menu",function(s) if s==Enum.UserInputState.Begin then show(not shade.Visible,"Main") end end,{allowMenus=true})
 Router:Register("VoteMenu",function(s) if s==Enum.UserInputState.Begin then if Scope:IsArena() or Scope:IsCTF() then show(false) Nav:OpenMenu("MapVote") else show(true,"Maps") end end end,{allowMenus=true,scope="global"})
+shade:GetPropertyChangedSignal("Visible"):Connect(function()
+ if not shade.Visible and gestureDialog then gestureDialog:Destroy() gestureDialog=nil end
+end)
 Router.CaptureChanged:Connect(function(active,message) hints() status.Text=active and "PRESSIONE UM NOVO BOTÃO · 5s" or message end)
 local function scopeLabels()
  mainButtons.Resume.Text="Continuar"
@@ -500,6 +537,10 @@ local function scopeLabels()
  mainButtons.Surrender.LayoutOrder=6
  mainButtons.Exit.LayoutOrder=7
  mainButtons.Loadout.Text=Scope:IsHub() and "Jogar" or "Armamentos"
+ local loadoutIcon=mainButtons.Loadout:FindFirstChild("CategoryIcon")
+ if loadoutIcon then loadoutIcon:Destroy()end
+ loadoutIcon=Visual.Icon(mainButtons.Loadout,Scope:IsHub() and "Play" or "Loadout",24)
+ loadoutIcon.Position=UDim2.new(0,-30,.5,-12)
  if Scope:IsGetOut() then mainButtons.Loadout.Text="Papéis do Get Out" end
  -- Compact rails hide labels; never persist the hidden text as the full label.
  for _,b in mainButtons do if b.Text~=''then b:SetAttribute('ExpandedText',b.Text)end end

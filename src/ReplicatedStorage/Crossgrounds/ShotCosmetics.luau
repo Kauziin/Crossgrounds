@@ -17,13 +17,21 @@ end
 local function draw(entry,start,finish)
  local delta=finish-start
  if not entry.part or delta.Magnitude<.001 then return end
- entry.part.Size=Vector3.new(entry.width,entry.width,delta.Magnitude)
- entry.part.CFrame=CFrame.lookAt(start+delta*.5,finish)
+ if entry.smoke then
+  entry.part.Size=Vector3.new(delta.Magnitude,entry.width,entry.width)
+  entry.part.CFrame=CFrame.lookAt(start+delta*.5,finish)*CFrame.Angles(0,math.pi/2,0)
+ else
+  entry.part.Size=Vector3.new(entry.width,entry.width,delta.Magnitude)
+  entry.part.CFrame=CFrame.lookAt(start+delta*.5,finish)
+ end
 end
 local function update(dt)
  for entry in active do
   entry.age+=dt
-  if entry.sim then
+  if entry.smoke then
+   entry.part.Transparency=.55+.45*math.clamp(entry.age/entry.fade,0,1)
+   if entry.age>=entry.fade then release(entry) end
+  elseif entry.sim then
    if entry.finishedAt then
     entry.part.Transparency=.12+.88*math.clamp((entry.age-entry.finishedAt)/.045,0,1)
     if entry.age-entry.finishedAt>=.045 then release(entry) end
@@ -45,21 +53,33 @@ local function update(dt)
 end
 local function start(entry,color)
  local part=line() if not part then return end
- entry.part=part entry.width=entry.width or .035 entry.age=0
+ entry.part=part
+ part.Shape=entry.smoke and Enum.PartType.Cylinder or Enum.PartType.Block
+ part.Material=entry.smoke and Enum.Material.SmoothPlastic or Enum.Material.Neon
+ entry.width=entry.width or .035 entry.age=0
  part.Color=color or Color3.fromRGB(255,220,140) part.Transparency=.12 part.Size=Vector3.new(.035,.035,.035)
- part.CFrame=CFrame.new(entry.origin) part.Parent=workspace active[entry]=true
+ part.CFrame=CFrame.new(entry.origin)
+ if entry.smoke then part.Transparency=.55 draw(entry,entry.origin,entry.endpoint) end
+ part.Parent=workspace active[entry]=true
  if not connection then connection=(Run:IsClient() and Run.RenderStepped or Run.Heartbeat):Connect(update) end
  return entry
 end
 function Cosmetics.Trace(origin,endpoint,color,visual)
- visual=visual or {} return start({origin=origin,endpoint=endpoint,speed=math.clamp(visual.Speed or 3000,1,20000),length=visual.Length or 18,width=visual.Width},color)
+ visual=visual or {}
+ local player=Run:IsClient() and game.Players.LocalPlayer
+ if visual.SniperSmoke and (not player or player:GetAttribute("SettingSniperSmokeEnabled")~=false) then
+  local fade=player and player:GetAttribute("SettingSniperSmokeDuration") or 1.2
+  local width=player and player:GetAttribute("SettingSniperSmokeWidth") or .16
+  return start({origin=origin,endpoint=endpoint,smoke=true,fade=math.clamp(fade or 1.2,.2,3),width=math.clamp(width or .16,.06,.4)},Color3.fromRGB(205,211,214))
+ end
+ return start({origin=origin,endpoint=endpoint,speed=math.clamp(visual.Speed or 3000,1,20000),length=visual.Length or 18,width=visual.Width},color)
 end
 function Cosmetics.Cancel(entry)
  if entry and active[entry] then if entry.sim then entry.sim:Cancel() end release(entry) end
 end
 function Cosmetics.Correct(entry,endpoint)
  if entry and active[entry] then
-  if entry.sim then entry.sim.position=endpoint entry.sim:Cancel("confirmed") else entry.endpoint=endpoint end
+  if entry.sim then entry.sim.position=endpoint entry.sim:Cancel("confirmed") else entry.endpoint=endpoint if entry.smoke then draw(entry,entry.origin,endpoint) end end
  end
 end
 function Cosmetics.Projectile(actor,id,origin,direction,options)

@@ -20,9 +20,9 @@ function View.new(parent,options)
   local t=Instance.new("TextLabel") t.Name=name t.BackgroundTransparency=1 t.TextColor3=Color3.fromRGB(230,242,248) t.TextSize=size or 14 t.Font=Enum.Font.GothamMedium t.TextWrapped=true t.TextXAlignment=Enum.TextXAlignment.Left t.Parent=p return t
  end
  local title=label("Title",root,20) title.Size=UDim2.new(1,0,0,32)
- local notice=label("Notice",root,12) notice.Position=UDim2.fromOffset(0,34) notice.Size=UDim2.new(1,0,0,42) notice.Text="Commando: −40% dispersão, −15% recuo lateral. Silenciador: som abafado. Valores atuais são provisórios; seleções entram no próximo nascimento."
+ local notice=label("Notice",root,12) notice.Position=UDim2.fromOffset(0,34) notice.Size=UDim2.new(1,0,0,42) notice.Text=""
 local function updateNotice()
- notice.Text=player:GetAttribute("CTFPracticeRange")==true and "No Practice Range, presets e kits são equipados imediatamente." or "Commando: −40% dispersão, −15% recuo lateral. Silenciador: som abafado. Valores atuais são provisórios; seleções entram no próximo nascimento."
+ notice.Text=player:GetAttribute("CTFPracticeRange")==true and "Treino · mudanças imediatas. Seu kit de partida fica preservado." or player:GetAttribute("CrossgroundsMode")=="hub" and "Prepare seu kit para o Conflito. Selecione uma classe e ajuste as armas antes de entrar." or "A nova classe será aplicada no próximo nascimento."
 end
 updateNotice()
 table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Connect(updateNotice))
@@ -130,6 +130,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
   Navigation=nav,Catalog=Catalog,Stats=Stats,Attachments=Attachments,Options=function() openOptions(index) end,PracticeRange=function() return player:GetAttribute("CTFPracticeRange")==true end,
   Inspect=function(n) inspect(n) end,
 		Select = function(key)
+   if key=="melee" then open("melee") return end
 			slot = key
 			candidate = draft[key.."WeaponId"]
 			open("weapons")
@@ -239,7 +240,12 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
    local accessories=page~='weapons' list.Visible=false
    local w=Catalog.Get(candidate) selectedSlot=selectedSlot or w.slots[1] or 'optic'
    local categories={} local seen={}
-   if accessories then for _,key in w.slots do if not seen[key] then table.insert(categories,key) seen[key]=true end end for _,key in {'optic','muzzle','underbarrel','magazine','stock','laser'} do if not seen[key] then table.insert(categories,key) end end
+   if accessories then
+    for _,key in w.slots do
+     for _,result in Compatibility.ForSlot(w,Attachments,key) do
+      if result.available and not seen[key] then table.insert(categories,key) seen[key]=true break end
+     end
+    end
    else for _,entry in Catalog.List(slot) do if not seen[entry.category] then seen[entry.category]=true table.insert(categories,entry.category) end end table.sort(categories) end
    local category=accessories and selectedSlot or (Catalog.Get(draft[slot..'WeaponId']).category)
    local tools={{'Progressão da arma','XP, níveis e desbloqueios',function() candidate=accessories and candidate or inspectedWeapon or candidate attachments=candidate==draft[slot..'WeaponId'] and copy(draft[slot..'Attachments']) or {} open('progression') end}}
@@ -251,22 +257,40 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
    title.Text=accessories and 'ACESSÓRIOS' or 'ESCOLHA DE ARMAS'
    selectionView=require(script.Parent.ArsenalSelectionView).new(root,{
     Player=player,Navigation=nav,Accessories=accessories,Categories=categories,Category=category,WeaponName=w.name,WeaponId=candidate,Tools=tools,PreviewEnabled=true,
-    Information=function() return player:GetAttribute("CTFPracticeRange")==true and (accessories and "Os acessórios são aplicados imediatamente no Practice Range." or "As armas são equipadas imediatamente no Practice Range.") or "Seleções salvas serão aplicadas no próximo nascimento." end,
+    Information=function() return player:GetAttribute("CTFPracticeRange")==true and (accessories and "Aplicação imediata no treino." or "Aplicação imediata no treino.") or "Seleções salvas serão aplicadas no próximo nascimento." end,
     Top=function() return (player:GetAttribute('SettingFontScale') or 1)>1.15 and 104 or 64 end,
     Height=function() local factor=1 local a=parent while a do local scale=a:FindFirstChildOfClass('UIScale') if scale then factor*=scale.Scale end a=a.Parent end return parent.AbsoluteSize.Y/factor-((player:GetAttribute('SettingFontScale') or 1)>1.15 and 212 or 168) end,
     LayoutChanged=function() if reflow then reflow() end end,
     PreviewChanged=function(on) accessoryPreview=on if on then showModel(candidate,attachments) else generation+=1 end if reflow then reflow() end end,
     Entries=function(key)
      local entries={}
-    if not accessories then for _,entry in Catalog.List(slot) do if entry.category==key then table.insert(entries,{id=entry.id,name=entry.name,equipped=draft[slot..'WeaponId']==entry.id,available=entry.combatId~=nil,status=draft[slot..'WeaponId']==entry.id and 'Equipado na classe' or entry.combatId and 'Clique para equipar' or 'Somente prévia',description=entry.category..'\n'..(entry.combatId and (player:GetAttribute("CTFPracticeRange")==true and 'Clique para equipar imediatamente no Practice Range.' or 'Clique para equipar no próximo nascimento.') or 'Modelo de catálogo; indisponível para equipar.')}) end end
+    if not accessories then for _,entry in Catalog.List(slot) do if entry.category==key then table.insert(entries,{id=entry.id,name=entry.name,equipped=draft[slot..'WeaponId']==entry.id,available=entry.combatId~=nil,status=draft[slot..'WeaponId']==entry.id and 'Equipado na classe' or entry.combatId and 'Clique para equipar' or 'Somente prévia',description=entry.category..'\n'..(entry.combatId and (player:GetAttribute("CTFPracticeRange")==true and 'Equipe agora no treino.' or 'Equipe no próximo nascimento.') or 'Modelo de catálogo; indisponível para equipar.')}) end end
      else
-      selectedSlot=key table.insert(entries,{id='none',name='Sem acessório',equipped=not attachments[key],available=true,status=not attachments[key] and 'Equipado na edição' or 'Disponível',description='Usar a configuração padrão deste slot.'})
-        for _,result in Compatibility.ForSlot(w,Attachments,key) do local a=result.attachment local compatible=result.available table.insert(entries,{id=a.id,name=a.name,equipped=attachments[key]==a.id,status=attachments[key]==a.id and 'Equipado na edição' or compatible and 'Compatível' or 'Pendente / incompatível',description=compatible and (key=='fireControl' and 'Conversão funcional do modo de disparo.' or a.visualOnly==false and (a.description or 'Acessório com bônus funcionais.') or 'Acessório visual compatível. Não adiciona bônus aos atributos da arma.') or 'Montagem não verificada para esta arma.',available=compatible}) end
+      selectedSlot=key table.insert(entries,{id='none',name='Sem acessório',equipped=not attachments[key],available=true,status=not attachments[key] and 'Equipado' or 'Disponível',description='Usar a configuração padrão deste slot.'})
+      for _,result in Compatibility.ForSlot(w,Attachments,key) do
+       if result.available then
+        local a=result.attachment
+        table.insert(entries,{id=a.id,name=a.name,equipped=attachments[key]==a.id,status=attachments[key]==a.id and 'Equipado' or 'Disponível',description=a.description or 'Acessório visual compatível.',available=true})
+       end
+      end
      end
      for _,entry in entries do if entry.id~='none' and entry.available then local allowed,reason=Career.Allows('ctf',entry.id,accessories and candidate or nil) if not allowed then entry.available=false entry.status=reason entry.description=reason..' · A prévia continua disponível.' end end end
-     table.sort(entries,function(a,b) if a.id=='none' then return b.id~='none' elseif b.id=='none' then return false end return a.name<b.name end) return entries
+     table.sort(entries,function(a,b)
+      if a.available~=b.available then return a.available end
+      if a.id=='none' or b.id=='none' then return a.id=='none' and b.id~='none' end
+      return a.name<b.name
+     end) return entries
     end,
-    Inspect=function(entry) if not accessories then inspectedWeapon=entry.id showModel(entry.id,entry.equipped and draft[slot..'Attachments'] or {}) end end,
+    Inspect=function(entry)
+     if not accessories then inspectedWeapon=entry.id showModel(entry.id,entry.equipped and draft[slot..'Attachments'] or {})
+     else
+      local proposed=copy(attachments)
+      proposed[selectedSlot]=entry.id~='none' and entry.id or nil
+      showModel(candidate,proposed)
+      local baseline=Stats.Get(candidate,attachments).effectiveGameplayStats
+      if selectionView then selectionView:SetStatistics(lastStats,baseline) end
+     end
+    end,
     Select=function(entry)
       if entry.available==false then notice.Text=entry.status return end
       if not accessories then
@@ -297,12 +321,21 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
     overview:StyleRow(b,n,preset)
     nav:SetActions(b,{custom=function() index=n draft=copy(state().presets[n]) open('focused') end,options=function() openOptions(n) end})
    end
-   action("Corpo a corpo · catálogo de prévias",function() open("melee") end)
+   action("Corpo a corpo · personalizar",function() open("melee") end)
    action("Acessórios e itens auxiliares · prévias",function() open("auxiliary") end)
    action("Variantes e conjuntos de peças · prévias",function() open("variants") end)
    inspect(index)
   elseif page=="melee" then
-   for _,w in Catalog.List("melee") do action(w.name.." · somente prévia",function() showModel(w.id,{}) end) end
+   local kits=require(game.ReplicatedStorage.KitDefinitions)
+   for _,id in Config.MeleeOptions do
+    local name=kits.Weapons[id].Name
+    action(name..(draft.meleeWeaponId==id and " · Equipado" or ""),function()
+     draft.meleeWeaponId=id
+     showModel(id,{})
+     applyDraft(name.." equipado.")
+    end)
+   end
+   showModel(draft.meleeWeaponId,{})
   elseif page=="auxiliary" then
    local sorted={} for _,a in Attachments do table.insert(sorted,a) end table.sort(sorted,function(a,b)return a.name<b.name end)
    for _,a in sorted do action(a.name.." · "..a.status,function() showModel(a.id,{}) end) end

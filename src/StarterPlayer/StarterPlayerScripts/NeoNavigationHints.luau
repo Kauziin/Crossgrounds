@@ -1,10 +1,10 @@
 -- Contextual text help. Touch has actionable controls instead of navigation hints.
 local Hints={}
-local Mode=require(script.Parent.InputMode)
-local Icons=require(script.Parent.InputIcons)
-local Router=require(script.Parent.ControlRouter)
+local Mode=require(script.Parent:WaitForChild("InputMode"))
+local Icons=require(script.Parent:WaitForChild("InputIcons"))
+local Router=require(script.Parent:WaitForChild("ControlRouter"))
 local Art=require(game.ReplicatedStorage.Crossgrounds.InterfaceIcons)
-local Accent=require(script.Parent.AccentTheme)
+local Accent=require(script.Parent:WaitForChild("AccentTheme"))
 local TextService=game:GetService('TextService')
 function Hints.new(parent)
  local root=Instance.new('Frame')root.Name='NeoNavigationHints'root.BackgroundTransparency=1 root.Position=UDim2.new(0,0,1,-32)root.Size=UDim2.new(1,0,0,30)root.Parent=parent

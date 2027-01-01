@@ -24,14 +24,17 @@ local touchDelta=Vector2.zero
 local freePoint
 local touchLook local touchPosition local lastTouchLook=0
 local touchIntent=Vector2.zero local touchSampleAt=0
+local MovementRules=require(game.ReplicatedStorage.Crossgrounds.CombatMovement)
+local crouchWeight=0
 local aiming,firing=false,false
 local SniperZoom=require(game.ReplicatedStorage.Crossgrounds.SniperZoom)
 local zoomLevel=1
-local InputIcons=require(script.Parent.InputIcons)
+local InputIcons=require(script.Parent:WaitForChild("InputIcons"))
 local zoomGlyphs={} local zoomGlyphLabels={}
+local ADS=require(game.ReplicatedStorage.Crossgrounds.ADSTransition)
 local SightDefinitions=require(game.ReplicatedStorage.Crossgrounds.SightDefinitions)
 local AttachmentEffects=require(game.ReplicatedStorage.Crossgrounds.AttachmentEffects)
-local opticalSight=require(script.Parent.OpticalSight).new(player)
+local opticalSight=require(script.Parent:WaitForChild("OpticalSight")).new(player)
 local zoomGui=Instance.new("ScreenGui")
 zoomGui.Name="SniperZoomHUD" zoomGui.ResetOnSpawn=false zoomGui.DisplayOrder=-8
 zoomGui.Parent=player:WaitForChild("PlayerGui")
@@ -75,6 +78,8 @@ local hidden=setmetatable({},{__mode="k"})
 local spring=require(game.ReplicatedStorage.Crossgrounds.WeaponRecoil).new()
 local cameraSpring=require(game.ReplicatedStorage.Crossgrounds.WeaponRecoil).new()
 local cameraRecoilProfile={Spring=170,Damping=26}
+local cameraPunch=require(game.ReplicatedStorage.Crossgrounds.WeaponRecoil).new()
+local punchProfile={Push=.035,Pitch=0,Roll=.48,Spring=460,Damping=34,Restart=true}
 local recoil,recoilPitch,roll=0,0,0
 local swingAt=-100
 local ActionMotion=require(game.ReplicatedStorage.Crossgrounds.WeaponActionMotion)
@@ -130,8 +135,9 @@ function Presentation:TogglePerspective()
  firstPerson=not firstPerson
  if practiceFirstPerson~=nil then practiceFirstPerson=firstPerson else persist("FirstPerson",firstPerson) end
 end
-function Presentation:SetAiming(value) aiming=value and not self:IsBlocked() or false if not aiming then zoomLevel=1 end end
+function Presentation:SetAiming(value) aiming=value and not self:IsBlocked() or false end
 function Presentation:SetFiring(value) firing=value and not self:IsBlocked() or false player:SetAttribute("CombatFiring",firing) end
+function Presentation:IsAiming() return aiming and not self:IsBlocked() end
 function Presentation:GetAimViewport()
  local v=workspace.CurrentCamera.ViewportSize
  if v.X<2 or v.Y<2 then return v*.5 end
@@ -144,6 +150,15 @@ function Presentation:GetAimViewport()
  if not point or point.X<0 or point.Y<0 then point=freePoint or v*.5 end
  return Vector2.new(math.clamp(point.X,1,v.X-1),math.clamp(point.Y,1,v.Y-1))
 end
+function Presentation:GetShotViewport()
+ if firstPerson and aiming and owned and renderer and currentTool then
+  local sight=SightDefinitions.GetForTool(currentTool)
+  if sight and sight.physical and renderer.SightViewport then
+   return renderer:SightViewport(workspace.CurrentCamera) or self:GetAimViewport()
+  end
+ end
+ return self:GetAimViewport()
+end
 local clientRelation
 local lastAimHit,lastAimOrigin
 function Presentation:GetRangeTarget()
@@ -151,7 +166,7 @@ function Presentation:GetRangeTarget()
 end
 function Presentation:GetAimWorld(range)
  local camera=workspace.CurrentCamera
- local point=self:GetAimViewport()
+ local point=self:GetShotViewport()
  local ray=camera:ViewportPointToRay(point.X,point.Y)
  local params=RaycastParams.new() params.FilterType=Enum.RaycastFilterType.Exclude
  local ignore={} if player.Character then table.insert(ignore,player.Character) end if viewmodel then table.insert(ignore,viewmodel) end
@@ -249,7 +264,7 @@ function Presentation:PredictShot(shotId,tool,target,request)
  entry.tool=tool entry.stamp=tool:GetAttribute("PresentationShotAt")
  Effects.PlaySound(tool) if not firstPerson then Effects.Play(tool) end
  for pellet=1,config.pellets do
-  local direction=Shot.Direction(target-origin,AttachmentEffects.Spread(data,tool),tool:GetAttribute("ShotSeed"),shotId,pellet,config.pellets)
+  local direction=Shot.Direction(target-origin,AttachmentEffects.Spread(data,request.aiming,player.Character),tool:GetAttribute("ShotSeed"),shotId,pellet,config.pellets)
   local endpoint
   if blocked then endpoint=blocked.Position
   elseif config.kind=="projectile" then
@@ -276,11 +291,12 @@ end
 local function removeViewmodel()
  if renderer then renderer:Destroy() renderer=nil end viewmodel=nil
  sourceRecoil=Vector2.zero sourceFovKick=0
- spring:Reset() cameraSpring:Reset() carry:Reset() recoil=0 recoilPitch=0 roll=0
+ spring:Reset() cameraSpring:Reset() cameraPunch:Reset() carry:Reset() recoil=0 recoilPitch=0 roll=0
 end
 local function buildViewmodel(tool)
  removeViewmodel()
  renderer=Renderer.new(tool) viewmodel=renderer and renderer.Model
+ if renderer then renderer.visualConfiguration=tool:GetAttribute("VisualConfiguration") end
 end
 function Presentation:Kick(id)
  local _,_,tool,data=current() if not tool or tool:GetAttribute("WeaponId")~=id then return end
@@ -289,15 +305,20 @@ function Presentation:Kick(id)
   tool:SetAttribute("PresentationShotAt",workspace:GetServerTimeNow())
   if firstPerson and renderer then renderer:Flash() end
   local profile=AttachmentEffects.Recoil(data,tool)
-  local side=math.random()<.5 and -1 or 1
-  if data.RecoverableRecoil then
-   local base=Kits.Weapons[id].VisualRecoil
-   cameraRecoilProfile={Push=0,Pitch=(profile.CameraRise or 0)*(profile.Pitch/math.max(.01,base.Pitch)),Roll=(profile.CameraSide or 0)*(profile.Roll/math.max(.01,base.Roll)),Spring=profile.Spring,Damping=profile.Damping,ReturnDelay=profile.ReturnDelay,Sustain=profile.Sustain}
+  local side=spring:Side(profile,math.random()<.5 and -1 or 1)
+  local useLegacyKick=not data.RecoverableRecoil and typeof(data.CameraRecoilMin)=="Vector2" and typeof(data.CameraRecoilMax)=="Vector2"
+  if not useLegacyKick then
+   local base=Kits.Weapons[id].VisualRecoil or profile
+   local vertical=math.clamp((profile.Pitch or 2)/math.max(.1,base.Pitch or 2),.1,2)
+   local horizontal=math.clamp((profile.Roll or .4)/math.max(.1,base.Roll or .4),.1,2)
+   local rise=profile.CameraRise or math.clamp((base.Pitch or 2)*.23,.58,1.85)
+   cameraRecoilProfile={Pattern=profile.Pattern,MaxSide=profile.Pattern=="Horizontal" and .48 or profile.Pattern=="Diagonal" and .95 or 4,Push=0,Pitch=rise*vertical*2.25,Roll=(profile.CameraSide or .16)*horizontal*1.8,Spring=155,Damping=23,ReturnDelay=math.min(.16,(data.Cooldown or .15)*.85),Sustain=.26,MaxHoldPitch=math.min(4.5,rise*2.4),MaxPitch=8}
    cameraSpring:Kick(cameraRecoilProfile,side)
   end
+  cameraPunch:Kick(punchProfile,side)
   local low = data.CameraRecoilMin
   local high = data.CameraRecoilMax
-	if not data.RecoverableRecoil and typeof(low) == "Vector2" and typeof(high) == "Vector2" then
+	if useLegacyKick then
 		local horizontal = low.X + math.random() * (high.X - low.X)
 		local vertical = low.Y + math.random() * (high.Y - low.Y)
 
@@ -414,17 +435,23 @@ for action,level in {ScopeZoomIn=2,ScopeZoomOut=1} do
   return Enum.ContextActionResult.Sink
  end,{scope="combat",enabled=canZoom,overridePriority=true})
 end
+Router:Register("SniperZoom",function(state,input)
+ if not input or input.UserInputType~=Enum.UserInputType.Keyboard then return Enum.ContextActionResult.Pass end
+ if state==Enum.UserInputState.Begin then toggleZoom() end
+ return Enum.ContextActionResult.Sink
+end,{scope="combat",enabled=canZoom})
 zoomButton.Activated:Connect(toggleZoom)
 RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.Value+1,function(deltaTime)
  local character,humanoid,tool,data=current()
  local blocked=Presentation:IsBlocked()
- opticalSight:Update(nil)
+ Presentation.HipVisibility=1
+ if blocked or not windowFocused or not character then opticalSight:Update(nil) adsWeight=0 end
  zoomButton.Visible=false
- if not aiming or blocked or not character or tool~=currentTool then zoomLevel=1 end
+ if adsWeight==0 or blocked or not character or tool~=currentTool then zoomLevel=1 end
  locked,firstPerson=CameraPolicy.Resolve(Scope:Get(),data and data.Kind,setting("ShiftLock"),setting("FirstPerson"))
  if not character then
   if owned then clearLook() end
-  release() currentTool=nil
+  release() currentTool=nil crouchWeight=0
   local camera=workspace.CurrentCamera local target=setting("FieldOfView")
   camera.FieldOfView+=(target-camera.FieldOfView)*MotionPreferences.FOVAlpha(deltaTime,setting("FOVTransitionSpeed"),10)
   return
@@ -433,11 +460,14 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  if practiceFirstPerson~=nil then firstPerson=practiceFirstPerson end
  local sightProfile=(aiming or adsWeight>.001) and SightDefinitions.GetForTool(tool) or nil
  if sightProfile then firstPerson=true end
- if sightProfile and sightProfile.reticle=="Iron" then locked=true end
+ if sightProfile and sightProfile.physical then locked=true end
  if tool~=currentTool then
   clearLook()
   currentTool=tool equippedAt=os.clock() firedAt=-100 adsWeight=0 locomotion=Locomotion.new() removeViewmodel()
   if owned then buildViewmodel(tool) end
+ elseif renderer and renderer.visualConfiguration~=tool:GetAttribute("VisualConfiguration") then
+  -- An attachment can be changed without replacing the Tool instance.
+  buildViewmodel(tool)
  end
  if blocked or not windowFocused then
   clearLook()
@@ -509,16 +539,22 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  yaw+=sourceRecoil.X*dt pitch=math.clamp(pitch+sourceRecoil.Y*dt,-1.25,1.25)
  sourceRecoil=sourceRecoil:Lerp(Vector2.zero,math.min(dt*10,1))
  local _,cameraPitch,cameraYaw=cameraSpring:Update(deltaTime,cameraRecoilProfile)
- local cameraWeight=data.RecoverableRecoil and MotionPreferences.WeaponWeight(player) or 0
- local rotation=CFrame.fromEulerAnglesYXZ(pitch+math.rad(cameraPitch)*cameraWeight,yaw+math.rad(cameraYaw)*cameraWeight,0)
+ local cameraWeight=MotionPreferences.WeaponWeight(player)*math.clamp(setting("CameraMotion"),0,1)
+ local stanceTarget=character:GetAttribute("Crouching") and 1 or 0
+ crouchWeight+=(stanceTarget-crouchWeight)*(1-math.exp(-dt*16))
+ local stability=1-(1-MovementRules.CrouchMotion)*crouchWeight
+ local zoomDamping=sightProfile and (sightProfile.levels[zoomLevel] or 1)>=4 and .65 or 1
+ if aiming then zoomDamping*=stability end
+ local rotation=CFrame.fromEulerAnglesYXZ(pitch+math.rad(cameraPitch)*zoomDamping,yaw+math.rad(cameraYaw)*zoomDamping,0)
+ local punchDepth,_,punchRoll=cameraPunch:Update(deltaTime,punchProfile)
 
  local localMove=rotation:VectorToObjectSpace(root.AssemblyLinearVelocity)
  local loco=locomotion:Update(dt,localMove,humanoid.FloorMaterial~=Enum.Material.Air,player:GetAttribute("SlideActive")==true)
  player:SetAttribute("CombatMovementState",loco.state)
  local adsSpeed=math.clamp(data.AdsSpeedMultiplier or 1,.1,2)
  if tool:GetAttribute("WeaponId")=="ax_50" then adsSpeed*=.65 end
- adsWeight+=((aiming and 1 or 0)-adsWeight)*(1-math.exp(-dt*18*adsSpeed))
- local focus=root.Position+Vector3.new(0,1.6+loco.cameraY,0)
+ adsWeight=ADS.Advance(adsWeight,aiming,dt,adsSpeed)
+ local focus=root.Position+Vector3.new(0,1.6+loco.cameraY*stability-.12*crouchWeight,0)
  local cameraPosition
  if firstPerson then
   cameraPosition=focus+Vector3.new(0,.12,0)
@@ -536,19 +572,20 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  end
  local localVelocity=rotation:VectorToObjectSpace(root.AssemblyLinearVelocity)
  local turnRate=previousYaw and math.clamp((yaw-previousYaw)/math.max(dt,.001),-4,4) or 0 previousYaw=yaw
- local cameraAmount=setting("CameraMotion")*(setting("SimpleAnimations") and .15 or 1)
+ local cameraAmount=stability*setting("CameraMotion")*(setting("SimpleAnimations") and .15 or 1)
  local bob,lean,nod=motion:Update(dt,localVelocity,humanoid.FloorMaterial~=Enum.Material.Air,player:GetAttribute("SprintActive")==true,aiming,cameraAmount,turnRate,data.AdsMotionMultiplier)
  local runPose,runWeight,runPhase=carry:Update(dt,localVelocity,humanoid.FloorMaterial~=Enum.Material.Air,player:GetAttribute("SprintActive")==true,aiming,firing or tool:GetAttribute("Reloading") or tool:GetAttribute("Attacking"),setting("CameraMotion"))
+ runPose=CFrame.identity:Lerp(runPose,stability)
  player:SetAttribute("WeaponRunWeight",runWeight) player:SetAttribute("CameraMotionPitch",nod)
- camera.CameraType=Enum.CameraType.Scriptable camera.CFrame=aimFrame*CFrame.new(bob)*CFrame.Angles(nod,0,lean) camera.Focus=CFrame.new(focus)
+ camera.CameraType=Enum.CameraType.Scriptable camera.CFrame=aimFrame*CFrame.new(bob+Vector3.new(0,0,punchDepth*cameraWeight*zoomDamping))*CFrame.Angles(nod,0,lean+math.rad(punchRoll)*cameraWeight*zoomDamping) camera.Focus=CFrame.new(focus)
  player:SetAttribute("CameraMotionOffset",bob) player:SetAttribute("CameraMotionRoll",lean)
  local baseFov=setting("FieldOfView")
  local sprinting=player:GetAttribute("SprintActive")==true and humanoid.MoveDirection.Magnitude>.1
  local weaponId=tool:GetAttribute("WeaponId")
  local scoped=sightProfile~=nil
  -- Optical overlay is updated after the physical weapon pose below.
- zoomButton.Visible=scoped and #sightProfile.levels>1
- if scoped then
+ zoomButton.Visible=scoped and #sightProfile.levels>1 and adsWeight>.7
+ if zoomButton.Visible then
   local device=InputMode:Get()==Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"
   zoomButton.Text=(zoomLevel==1 and "4×" or "8×")
   local viewport=camera.ViewportSize
@@ -558,11 +595,18 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
   if axKeyboard then zoomButton.Text=(zoomLevel==1 and '4×' or '8×')..'  [+ / −]' end
  end
  player:SetAttribute("SniperZoomLevel",scoped and zoomLevel or 0)
- local fov=aiming and (sightProfile and SightDefinitions.FOV(baseFov,sightProfile,zoomLevel) or SniperZoom.FOV(baseFov,weaponId,zoomLevel)) or baseFov+(sprinting and 6 or 0)
+ local hipFov=baseFov+(sprinting and 6 or 0)
+ local fov=hipFov
+ if scoped then
+  local zoom=SightDefinitions.FOV(baseFov,sightProfile,zoomLevel)
+  fov+=(zoom-hipFov)*ADS.Sample(adsWeight,sightProfile).alignment
+ elseif aiming then
+  fov=SniperZoom.FOV(baseFov,weaponId,zoomLevel)
+ end
  sourceFovKick*=math.exp(-deltaTime*20) fov+=sourceFovKick
  local fovSpeed=setting("FOVTransitionSpeed")*((aiming or adsWeight>.001) and adsSpeed or 1)
- camera.FieldOfView+=(fov-camera.FieldOfView)*MotionPreferences.FOVAlpha(dt,fovSpeed,12)
- local point=Presentation:GetAimViewport() player:SetAttribute("AimScreenPosition",point)
+ camera.FieldOfView+=(fov-camera.FieldOfView)*MotionPreferences.FOVAlpha(dt,fovSpeed,scoped and 28 or 12)
+ local point=Presentation:GetShotViewport() player:SetAttribute("AimScreenPosition",point)
  local target=Presentation:GetAimWorld(math.max(850,data.Range+50))
  if locked or firstPerson or aiming or firing then
   local flat=Vector3.new(target.X,root.Position.Y,target.Z)-root.Position
@@ -577,10 +621,12 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
   local arc=data.Kind~="Gun" and ActionMotion.Melee(os.clock()-swingAt,data) or 0
   local action=ActionMotion.Sample({equippedFor=os.clock()-equippedAt,ads=adsWeight,slide=loco.slide,land=loco.land,vertical=localMove.Y,firedAgo=os.clock()-firedAt})
   local adsMotion=1+(math.clamp(data.AdsMotionMultiplier or 1,0,2)-1)*adsWeight
-  action.weapon=CFrame.new(0,recoilLift,0)*CFrame.identity:Lerp(loco.weapon,adsMotion)*action.weapon
-  renderer:Render(deltaTime,camera,character,{runPose=runPose,runWeight=runWeight,runPhase=runPhase,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=data.AdsMotionMultiplier,sight=sightProfile,sightActive=aiming,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
+  action.weapon=CFrame.new(0,recoilLift,0)*CFrame.identity:Lerp(loco.weapon,adsMotion*stability)*action.weapon
+  renderer:Render(deltaTime,camera,character,{crouch=crouchWeight,stability=stability,runPose=runPose,runWeight=runWeight,runPhase=runPhase,aimWalkSpeed=Vector3.new(localVelocity.X,0,localVelocity.Z).Magnitude,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=(data.AdsMotionMultiplier or 1)*stability,sight=sightProfile,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
  elseif renderer then renderer:SetVisible(false) end
- opticalSight:Update(sightProfile,camera.ViewportSize,Presentation:GetAimViewport(),adsWeight,firstPerson and renderer and renderer.opticalAperture or nil,aiming)
+ local transition=scoped and (firstPerson and renderer and renderer.transition or ADS.Sample(adsWeight,sightProfile))
+ if transition then Presentation.HipVisibility=transition.hip end
+ opticalSight:Update(sightProfile,camera.ViewportSize,Presentation:GetShotViewport(),transition,firstPerson and renderer and renderer.opticalAperture or nil)
 
  player:SetAttribute("CombatCameraActive",true) player:SetAttribute("CameraLocked",locked) player:SetAttribute("FirstPerson",firstPerson) player:SetAttribute("CameraShoulder",shoulder) player:SetAttribute("CombatAiming",aiming) player:SetAttribute("UsingXboxCursor",false)
  player:SetAttribute("VisualWeaponRecoil",recoil) player:SetAttribute("VisualWeaponPitch",recoilPitch)

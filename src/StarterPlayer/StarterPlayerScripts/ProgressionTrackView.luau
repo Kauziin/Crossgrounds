@@ -1,8 +1,8 @@
 -- Shared bounded presentation for account, weapon and collective tracks.
-local V=require(script.Parent.ProgressionView)
-local Nav=require(script.Parent.MenuNavigation)
+local V=require(script.Parent:WaitForChild("ProgressionView"))
+local Nav=require(script.Parent:WaitForChild("MenuNavigation"))
 local Art=require(game.ReplicatedStorage.Crossgrounds.AttachmentArt)
-local Theme=require(script.Parent.MenuTheme)
+local Theme=require(script.Parent:WaitForChild("MenuTheme"))
 local T={}
 function T.new(parent,options)
  local root=Instance.new('Frame') root.Name='ProgressionTrack' root.BackgroundTransparency=1 root.Size=UDim2.new(1,-4,0,610) root.Parent=parent

@@ -1,12 +1,4 @@
 local Scope=require(script.Parent:WaitForChild("ModeScope"))
-local fireAccumulator = 0
-local lastFireTime = 0
-local function getFireDelay(data, cfg)
-    if cfg then
-        return cfg.interval
-    end
-    return data.Cooldown
-end
 if not Scope:HasCombatRuntime() then return end
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
@@ -16,8 +8,12 @@ local player=Players.LocalPlayer
 local events=game.ReplicatedStorage:WaitForChild("Events")
 local action=events:WaitForChild("WeaponAction") 
 local reload=events:WaitForChild("WeaponReload")
+local ShotMath=require(game.ReplicatedStorage.Crossgrounds.ShotMath)
+local Effects=require(game.ReplicatedStorage.Crossgrounds.AttachmentEffects)
 local Stats=require(game.ReplicatedStorage.Crossgrounds.WeaponStats)
 local Sights=require(game.ReplicatedStorage.Crossgrounds.SightDefinitions)
+local Audio=require(game.ReplicatedStorage.Crossgrounds.WeaponAudioLibrary)
+local MinimumShotInterval=require(game.ReplicatedStorage.Crossgrounds.ShotLedger).MinimumShotInterval
 local Kits=require(game.ReplicatedStorage:WaitForChild("KitDefinitions"))
 local Presentation=require(script.Parent:WaitForChild("CombatPresentation"))
 local Router=require(script.Parent:WaitForChild("ControlRouter"))
@@ -48,10 +44,10 @@ local function use()
  local burst=Burst.Config(data,equipped:GetAttribute("BurstConversion")==true)
  local now=os.clock() local cooldown=burst and burst.interval or Scope:IsArena() and data.SourcePack~="ProjectileTest" and math.max(1,data.Cooldown) or data.Cooldown
  -- Preserve the schedule across small frame overruns; never send a catch-up burst.
- nextUse=nextUse==0 and now+cooldown or math.max(nextUse+cooldown,now+cooldown-.025)
+ nextUse=math.max(nextUse+cooldown,now+math.max(MinimumShotInterval,cooldown-.012))
  local target,cameraOrigin,cameraDirection,hit=Presentation:GetAimWorld(data.Range+12)
  local shotOrigin=Presentation:GetShotOrigin()
- local request={version=1,time=workspace:GetServerTimeNow(),cameraOrigin=cameraOrigin,cameraDirection=cameraDirection}
+ local request={version=1,time=workspace:GetServerTimeNow(),cameraOrigin=cameraOrigin,cameraDirection=cameraDirection,aiming=Presentation:IsAiming()}
  -- Position is an observation hint, never an authoritative hit/damage report.
  local model=hit and require(game.ReplicatedStorage.Crossgrounds.ShotQuery).ModelFromPart(hit.Instance)
  if model then request.view={part=hit.Instance,position=hit.Instance.Position} end
@@ -63,6 +59,13 @@ end
 local function beginFire()
  if bursting then return end
  local tool=equipped local data=tool and Stats.ResolveTool(tool)
+ if data and data.Kind=="Gun" and not tool:GetAttribute("Reloading") and prediction:Available(tool)<=0 then
+  local handle=tool:FindFirstChild("Handle")
+  if handle then
+   local sound=Instance.new("Sound") sound.Name="EmptyWeapon" sound.SoundId=Audio.Empty sound.Volume=.35 sound.Parent=handle
+   game:GetService("Debris"):AddItem(sound,2) sound:Play()
+  end
+ end
  local cfg=data and Burst.Config(data,tool:GetAttribute("BurstConversion")==true)
  if not cfg then use() return end
  if os.clock()<nextUse then return end
@@ -71,7 +74,7 @@ local function beginFire()
   for i=1,cfg.count do
    if token~=burstGeneration or equipped~=tool or not canUse() or tool:GetAttribute("Reloading") then break end
    if not use() then break end
-   if i<cfg.count then task.wait(cfg.interval+.01) end
+   if i<cfg.count then task.wait(math.max(MinimumShotInterval,cfg.interval+.01)) end
   end
   if token==burstGeneration then nextUse=math.max(nextUse,os.clock()+cfg.pause) bursting=false end
  end)
@@ -83,37 +86,56 @@ Router:Register("Fire",function(state,input)
  elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then held=false Presentation:SetFiring(false) end
  return Enum.ContextActionResult.Sink
 end,{touch=true,title="TIRO",position=UDim2.fromScale(.87,.58)})
-Router:Register("ReloadInteract",function(state)
+Router:Register("Interact",function(state)
+ if state==Enum.UserInputState.Begin then
+  if not Interaction:Nearest() then return Enum.ContextActionResult.Pass end
+  Interaction:Begin()
+ elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then
+  Interaction:End()
+ end
+ return Enum.ContextActionResult.Sink
+end,{scope="interaction"})
+Router:Register("ReloadInteract",function(state,input)
  if state==Enum.UserInputState.Begin then
   scan() local data=equipped and Stats.ResolveTool(equipped)
-  if Interaction:Nearest() then Interaction:Begin()
+  if (not Scope:IsCTF() or not input or input.UserInputType==Enum.UserInputType.Touch) and Interaction:Nearest() then Interaction:Begin()
   elseif canUse() and data and data.Kind=="Gun" and not equipped:GetAttribute("Reloading")
    and (equipped:GetAttribute("Ammo") or 0)<data.Magazine and (data.InfiniteReserve or (equipped:GetAttribute("ReserveAmmo") or 0)>0) then
    reload:FireServer(equipped)
   end
- else Interaction:End() end
+ elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then Interaction:End() end
  return Enum.ContextActionResult.Sink
 end,{touch=true,title="RECARGA / USAR",position=UDim2.fromScale(.74,.7),scope="interaction"})
 Router:Register("Aim",function(state)
  if state==Enum.UserInputState.Begin then
   if not canUse() then return Enum.ContextActionResult.Pass end
   Presentation:SetAiming(true)
- else Presentation:SetAiming(false) end
+ elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then
+  Presentation:SetAiming(false)
+ end
  return Enum.ContextActionResult.Sink
 end,{touch=true,title="MIRA",position=UDim2.fromScale(.9,.34)})
-Router:Register("SwitchWeapon",function(state)
- if state==Enum.UserInputState.Begin and not Presentation:IsBlocked() then
-  local c=player.Character local h=c and c:FindFirstChildOfClass("Humanoid") local profile=Kits.Profiles[player:GetAttribute("SelectedKit")]
-  local weapons=require(script.Parent.ModeScope):IsArena() and {Kits.ArenaWeapons[1],Kits.ArenaGunId(player:GetAttribute("ArenaPistolVisual"))} or profile and profile.Weapons
+local function switchWeapon(step)
+ if not Presentation:IsBlocked() then
+  local c=player.Character local h=c and c:FindFirstChildOfClass("Humanoid")
+  local weapons=require(script.Parent.ModeScope):IsArena() and {Kits.ArenaWeapons[1],Kits.ArenaGunId(player:GetAttribute("ArenaPistolVisual"))}
   if require(script.Parent.ModeScope):IsCTF() then
    local raw=player:GetAttribute("CTFArsenalState")
    local ok,state=pcall(game.HttpService.JSONDecode,game.HttpService,raw or "")
    local c=ok and state.active
-   if c then local catalog=require(game.ReplicatedStorage.Crossgrounds.WeaponCatalog) weapons={c.meleeWeaponId,catalog.Get(c.primaryWeaponId).combatId,catalog.Get(c.secondaryWeaponId).combatId} end
+   if c then local catalog=require(game.ReplicatedStorage.Crossgrounds.WeaponCatalog) weapons={catalog.Get(c.primaryWeaponId).combatId,catalog.Get(c.secondaryWeaponId).combatId,c.meleeWeaponId} end
   end
   if not h or not weapons or h.Health<=0 then return end
-  local id=equipped and equipped:GetAttribute("WeaponId") local index=table.find(weapons,id) or 0 local nextId=weapons[index%#weapons+1]
+  local id=equipped and equipped:GetAttribute("WeaponId") local index=table.find(weapons,id) or 0 local nextId=weapons[(index-1+step)%#weapons+1]
   for _,container in {player.Backpack,c} do for _,t in container:GetChildren() do if t:IsA("Tool") and t:GetAttribute("WeaponId")==nextId then h:EquipTool(t) return end end end
+ end
+end
+Router:Register("SwitchWeapon",function(state)
+ if state==Enum.UserInputState.Begin then switchWeapon(1) end
+end)
+UIS.InputChanged:Connect(function(input,processed)
+ if not processed and input.UserInputType==Enum.UserInputType.MouseWheel and input.Position.Z~=0 then
+  switchWeapon(input.Position.Z>0 and -1 or 1)
  end
 end)
 events:WaitForChild("CombatFeedback").OnClientEvent:Connect(function(data)
@@ -130,22 +152,31 @@ RunService:BindToRenderStep("CTFWeaponInput",Enum.RenderPriority.Camera.Value+3,
  scan() prediction:Prune(os.clock())
  if equipped then equipped:SetAttribute("PredictedAmmo",prediction:Available(equipped)) end
  local data=equipped and Stats.ResolveTool(equipped)
- local weaponId=equipped and equipped:GetAttribute("WeaponId")
  local sight=equipped and Sights.GetForTool(equipped)
- local physicalAim=(weaponId=="ax_50" or sight and sight.reticle=="Iron") and (player:GetAttribute("SniperZoomLevel") or 0)>0
- cross.Visible=data and data.Kind=="Gun" and canUse() and not physicalAim or false
+ local hip=sight and Presentation.HipVisibility or 1
+ cross.Visible=data and data.Kind=="Gun" and canUse() and hip>.001 or false
  rangeText.Visible=false
  if data then
-  reticle:Update(function(key) local v=player:GetAttribute("Setting"..key) if v==nil then v=require(game.ReplicatedStorage.ExperienceSettings).Rules[key].Default end return v end,math.clamp((player.Character.HumanoidRootPart.AssemblyLinearVelocity.Magnitude/30)+(held and .25 or 0),0,1))
-  local point=Presentation:GetAimViewport()
+  local camera=workspace.CurrentCamera
+  local spread=Effects.Spread(data,not sight and Presentation:IsAiming(),player.Character)
+  if sight then spread*=hip end
+  local radius=ShotMath.SpreadRadius(spread,data.ProjectilesPerShot,camera.ViewportSize.Y,camera.FieldOfView)
+  reticle:Update(function(key)
+   local value=player:GetAttribute("Setting"..key)
+   if value==nil then return require(game.ReplicatedStorage.ExperienceSettings).Rules[key].Default end
+   return value
+  end,radius,hip)
+  local point=Presentation:GetShotViewport()
   cross.Position=UDim2.fromOffset(point.X,point.Y)
   local hit,origin=Presentation:GetRangeTarget()
   local model=hit and require(game.ReplicatedStorage.Crossgrounds.ShotQuery).ModelFromPart(hit.Instance)
   if cross.Visible and hit and origin then
    local distance=(hit.Position-origin).Magnitude
    local band=player:GetAttribute("CombatAiming") and model and " · "..Kits.RangeBand(data,distance) or ""
+   rangeText.TextTransparency=1-hip
+   rangeText.TextStrokeTransparency=1-.6*hip
    rangeText.Text=string.format("%d studs",math.floor(distance+.5))..band
-   rangeText.Position=UDim2.fromOffset(point.X,point.Y+32) rangeText.Visible=true
+   rangeText.Position=UDim2.fromOffset(point.X,point.Y+math.max(32,radius+18)) rangeText.Visible=true
   end
   if held and data.Kind=="Gun" and data.Automatic and not Burst.Config(data,equipped:GetAttribute("BurstConversion")==true) then use() end
  end

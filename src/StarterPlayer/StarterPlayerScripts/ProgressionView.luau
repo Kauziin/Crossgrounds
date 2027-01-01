@@ -68,7 +68,25 @@ function V.Identity(parent,data,width,S,compact,peer)
  local height=compact and 132 or 154
  local f=make("Frame",parent,"Identity") f.BackgroundTransparency=1 f.Size=UDim2.fromOffset(width,height)
  local size=compact and (width<380 and 76 or 94) or 130 local x=size+24 local color=peer and C.Peer or C.Accent
- V.Avatar(f,data,4,8,size,color)
+ local avatar=V.Avatar(f,data,4,8,size,color)
+ local appearance=data.appearance
+ if appearance and appearance.identity then
+  local catalog=require(game.ReplicatedStorage.Crossgrounds.IdentityCatalog)
+  local identity=appearance.identity
+  f:SetAttribute("ThemePreserve",true)
+  f.BackgroundTransparency=0
+  f.BackgroundColor3=Color3.new(1,1,1)
+  V.Round(f,12)
+  local art=catalog.cards[identity.card] or catalog.cards.default
+  require(script.Parent.PlayerIdentityView).paintCard(Instance.new("UIGradient",f),art)
+  require(script.Parent.ProfileFrameView).Render(avatar,appearance)
+  local emblem=catalog.emblems[identity.emblem] or catalog.emblems.default
+  local title=catalog.titles[identity.title] or catalog.titles.default
+  local badge=V.Text(f,"Title",emblem.glyph.."  "..title.name,x,72,width-x-8,24,14,C.Text)
+  badge.TextWrapped=false
+  badge.TextTruncate=Enum.TextTruncate.AtEnd
+  if width<650 then badge.Size=UDim2.fromOffset(math.max(0,width-x-112),24) end
+ end
  local name=V.Text(f,"DisplayName",data.name,x,8,width-x-4,36,compact and (width<380 and 19 or 25) or 32) name.Font=Enum.Font.GothamBold name.TextWrapped=false name.TextTruncate=Enum.TextTruncate.AtEnd
  local xp=data.XP or 0 local level=S.Level(xp) local prev=math.floor(250*((level-1)^1.45)) local nextXP=math.floor(250*(level^1.45))
  if data.CareerLevel then xp=data.CareerCycleXP or 0 level,prev,nextXP=require(game.ReplicatedStorage.Crossgrounds.CareerPolicy).Progress(xp,data.CareerPhase) end
@@ -79,7 +97,7 @@ function V.Identity(parent,data,width,S,compact,peer)
    name.Size=UDim2.fromOffset(math.min(300,width-x-190),36)
    local coins=V.Box(f,"Coins",38) coins.Position=UDim2.fromOffset(width-170,14) coins.Size=UDim2.fromOffset(162,38)
    V.Icon(coins,"Coins",10,7,24,Color3.fromRGB(250,208,72)) V.Text(coins,"Amount",V.Format("Coins",data.Coins or 0,S),42,0,110,38,20).Font=Enum.Font.GothamBold
-  else V.Text(f,"Coins",V.Format("Coins",data.Coins or 0,S).." moedas",x,74,width-x-4,22,14,C.Muted) end
+  else V.Text(f,"Coins",V.Format("Coins",data.Coins or 0,S).." moedas",appearance and width-108 or x,74,appearance and 104 or width-x-4,22,14,C.Muted) end
   V.Text(f,"XPValue",V.Format("XP",xp,S).." XP",x,103,width-x-4,23,14)
   if width>=650 then local t=V.Text(f,"NextLevel",V.Format("XP",math.max(0,nextXP-xp),S).." XP para o próximo nível",x+160,103,width-x-164,23,13,C.Muted) t.TextXAlignment=Enum.TextXAlignment.Right end
   V.Bar(f,"XP",x,132,width-x-4,12,(nextXP==prev and 1 or (xp-prev)/math.max(1,nextXP-prev)),color)

@@ -7,7 +7,7 @@ local gui=Instance.new("ScreenGui") gui.Name="AccessibleInteractionHUD" gui.Igno
 local button=Instance.new("TextButton") button.Name="Interact" button.AnchorPoint=Vector2.new(.5,.5) button.Position=UDim2.fromScale(.5,.7) button.Size=UDim2.fromOffset(300,48) button.BackgroundColor3=Color3.fromRGB(24,39,57) button.BorderSizePixel=0 button.Text="" button.Visible=false button.Parent=gui
 local corner=Instance.new("UICorner") corner.CornerRadius=UDim.new(0,8) corner.Parent=button
 local progress=Instance.new("Frame") progress.Name="HoldProgress" progress.AnchorPoint=Vector2.new(0,1) progress.Position=UDim2.fromScale(0,1) progress.Size=UDim2.fromScale(0,.08) progress.BorderSizePixel=0 progress.BackgroundColor3=Color3.fromRGB(102,209,186) progress.Parent=button
-local glyph,refresh=Icons:Glyph(button,"Key",function() return Router:Key("ReloadInteract",Mode:Get()==Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard") end,32) glyph.Position=UDim2.fromOffset(8,8)
+local glyph,refresh=Icons:Glyph(button,"Key",function() return Router:Key(Scope:IsCTF() and "Interact" or "ReloadInteract",Mode:Get()==Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard") end,32) glyph.Position=UDim2.fromOffset(8,8)
 local label=Instance.new("TextLabel") label.Position=UDim2.fromOffset(48,0) label.Size=UDim2.fromOffset(244,48) label.BackgroundTransparency=1 label.Font=Enum.Font.GothamMedium label.TextSize=14 label.TextColor3=Color3.fromRGB(232,241,255) label.Parent=button
 local function configure(prompt)
  if not prompt:IsA("ProximityPrompt") then return end

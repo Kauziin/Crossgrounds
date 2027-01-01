@@ -30,7 +30,36 @@ local function added(value)
 end
 workspace.DescendantAdded:Connect(added)
 for _,value in workspace:GetDescendants() do added(value) end
+-- Restore the previous animation sample before the Animator evaluates the next one.
+local stanceJoints = {}
+Run.PreAnimation:Connect(function()
+ for joint,transform in stanceJoints do
+  if joint.Parent then joint.Transform = transform end
+ end
+ table.clear(stanceJoints)
+end)
+
+local function bend(character,partName,jointName,degrees)
+ local part = character:FindFirstChild(partName)
+ local joint = part and part:FindFirstChild(jointName)
+ if joint and joint:IsA("Motor6D") then
+  stanceJoints[joint] = joint.Transform
+  joint.Transform *= CFrame.Angles(math.rad(degrees),0,0)
+ end
+end
+
 Run.PreSimulation:Connect(function(dt)
+ for _,player in Players:GetPlayers() do
+  local character = player.Character
+  if character and character:GetAttribute("Crouching") then
+   bend(character,"UpperTorso","Waist",-12)
+   for _,side in {"Left","Right"} do
+    bend(character,side.."UpperLeg",side.."Hip",43)
+    bend(character,side.."LowerLeg",side.."Knee",-85)
+    bend(character,side.."Foot",side.."Ankle",42)
+   end
+  end
+ end
  -- NPC locomotion belongs to the native Animator; keep weapon handling below.
  for tool,r in active do
   if tool.Parent~=r.character or not r.character.Parent or r.humanoid.Health<=0 then if r.mount and r.mount.Parent then r.mount.Transform=CFrame.new() end active[tool]=nil
@@ -88,6 +117,11 @@ Run.PreSimulation:Connect(function(dt)
     local pitch=r.character:GetAttribute("CombatAimPitch") or 0
     pose=CFrame.Angles(math.clamp(pitch,-1.15,1.15)*.8,0,0)*pose*action.weapon*reload.weapon*CFrame.new(0,0,kick*.10)*CFrame.Angles(kick*.04,0,0)
     pose=CFrame.Angles(math.clamp(pitch,-1.15,1.15)*.8,0,0)*Preferences.Transform(CFrame.Angles(-math.clamp(pitch,-1.15,1.15)*.8,0,0)*pose,visualWeight)
+    local tucked = tool:GetAttribute("WeaponKind")=="Gun" and r.character:GetAttribute("Crouching") and not aiming
+    r.tuck = (r.tuck or 0) + ((tucked and 1 or 0)-(r.tuck or 0))*(1-math.exp(-dt*16))
+    local cant = r.tuck*(1-reload.active)
+    -- Compensate for the bent waist before rotating the grip.
+    pose = CFrame.new(-.30*cant,.05*cant,0)*CFrame.Angles(math.rad(10)*cant,math.rad(-7)*cant,math.rad(25)*cant)*pose
     mount.Transform=pose desired=torso.CFrame*mount.C0*pose*mount.C1:Inverse()
    end
    if r.right and r.grip and r.grip.Parent then Pose.Solve(r.right,r.grip,desired and desired*CFrame.new(bolt and bolt.hand*Preferences.WeaponWeight(viewer) or Vector3.zero)*r.grip.CFrame) end

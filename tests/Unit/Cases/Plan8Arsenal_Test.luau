@@ -80,7 +80,12 @@ return function(t)
  -- Arena cosmetics, legacy pistol and MW pistols share the same posture classification.
  t.test('pistol classification excludes rifles and blasters',function()
   for _,id in {'ArenaPistol','Pistol','m1911','magnum_357','x16','m19','desert_eagle','renetti','sykov'} do
-   local tool=Instance.new('Tool') tool:SetAttribute('WeaponId',id) tool:SetAttribute('WeaponKind','Gun') e.truthy(Hold.IsPistol(tool)) near(Hold.Mount(tool).Z,-.7) tool:Destroy()
+   local tool=Instance.new('Tool') tool:SetAttribute('WeaponId',id) tool:SetAttribute('WeaponKind','Gun')
+   e.truthy(Hold.IsPistol(tool))
+   -- The shoulder pose now offsets all three axes of the pistol receiver.
+   local mount=Hold.Mount(tool)
+   near(mount.X,.65) near(mount.Y,.12) near(mount.Z,-1.1)
+   tool:Destroy()
   end
   for _,id in {'m4a1','Blaster','AutoBlaster','Sword'} do local tool=Instance.new('Tool') tool:SetAttribute('WeaponId',id) e.falsy(Hold.IsPistol(tool)) tool:Destroy() end
  end)

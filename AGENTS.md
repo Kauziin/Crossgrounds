@@ -2,6 +2,12 @@
 
 Skip audits when working with JSONs.
 
+## Versão obrigatória do Crossgrounds
+
+- Após cada implementação ou correção funcional, atualize a versão exibida no jogo em `src/ReplicatedStorage/Crossgrounds/VersionInfo.luau` e no módulo correspondente do Studio, antes de testar a versão final e publicar.
+- Preserve Major e Minor até uma mudança de marco. Some ao Build a quantidade de arquivos funcionais do jogo criados, alterados ou removidos na rodada. Conte cada arquivo uma vez por rodada, mesmo que tenha recebido várias edições. Não conte a alteração do próprio contador, testes externos, documentação, capturas, cópias de sincronização ou instrumentação temporária.
+- Registre o cálculo e a versão no Estado de desenvolvimento. Verifique o texto do VersionHUD em Play e a igualdade do módulo no Studio e no repositório. A PlaceVersion do Roblox é independente e deve ser registrada separadamente.
+
 ## Atualização obrigatória do Estado de desenvolvimento
 
 - Esta regra se aplica a todas as conversas deste projeto.

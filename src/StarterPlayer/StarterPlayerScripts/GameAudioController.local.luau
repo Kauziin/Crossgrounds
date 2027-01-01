@@ -16,13 +16,6 @@ local function characterAdded(character)
 end
 player.CharacterAdded:Connect(characterAdded) if player.Character then characterAdded(player.Character) end
 task.spawn(function()
- local events=game.ReplicatedStorage:WaitForChild("Events") local remote=events:WaitForChild("CTFFlagAlert",30)
- if remote then remote.OnClientEvent:Connect(function(event)
-  if not combat() or player:GetAttribute("CrossgroundsMode")~="ctf" then return end
-  local cue=Policy.Flag(event,player.Team and player.Team.Name) if cue then Audio:Play(cue) end
- end) end
-end)
-task.spawn(function()
  local folder=game.ReplicatedStorage:WaitForChild("Crossgrounds"):WaitForChild("GetOutRemotes",30) if not folder then return end
  folder.State.OnClientEvent:Connect(function(state)
   if player:GetAttribute("CrossgroundsMode")~="get_out" or type(state)~="table" or state.id~="get_out" then return end

@@ -1,3 +1,5 @@
+local LeftTrigger=require(game.ReplicatedStorage.Crossgrounds.LeftTriggerInput)
+local leftTriggerHeld={}
 local Navigation={}
 local UIS=game:GetService("UserInputService") local CAS=game:GetService("ContextActionService")
 local MenuTheme=require(script.Parent:WaitForChild('MenuTheme'))
@@ -300,6 +302,9 @@ CAS:BindActionAtPriority("CTFAccessibleMenu",function(_,state,input)
   local entry=focused and registered[focused]
   if not (entry and entry.actions and entry.actions.group) then return Enum.ContextActionResult.Pass end
  end
+ local normalized=LeftTrigger.Filter(input,state,leftTriggerHeld)
+ if not normalized then return Enum.ContextActionResult.Pass end
+ state=normalized
  if original==Enum.KeyCode.Thumbstick1 then stick=Vector2.new(input.Position.X,input.Position.Y) return Enum.ContextActionResult.Sink end
  if original==Enum.KeyCode.Thumbstick2 then scrollStick=input.Position.Y return Enum.ContextActionResult.Sink end
  local keyboard=original==Enum.KeyCode.Up or original==Enum.KeyCode.Down or original==Enum.KeyCode.Left or original==Enum.KeyCode.Right or original==Enum.KeyCode.Return or original==Enum.KeyCode.KeypadEnter or original==Enum.KeyCode.Escape or original==Enum.KeyCode.Tab
@@ -431,3 +436,4 @@ Run:BindToRenderStep("CTFMenuCursor",Enum.RenderPriority.Last.Value,function(dt)
  player:SetAttribute("MenuFocusedControl",focused and focused.Name or "")
 end)
 return Navigation
+

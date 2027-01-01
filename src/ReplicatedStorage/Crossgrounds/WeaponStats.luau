@@ -191,6 +191,7 @@ local function visible(data)
 		capacity = data.Magazine,
 		reloadSeconds = data.ReloadTime,
   controlRollDegrees = data.VisualRecoil and data.VisualRecoil.Roll,
+  recoilPush = data.VisualRecoil and data.VisualRecoil.Push,
   movementMultiplier = data.MovementSpeedMultiplier or 1,
   adsMultiplier = data.AdsSpeedMultiplier or 1,
   adsMotionMultiplier = data.AdsMotionMultiplier or 1,
