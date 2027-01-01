@@ -543,7 +543,8 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  local stanceTarget=character:GetAttribute("Crouching") and 1 or 0
  crouchWeight+=(stanceTarget-crouchWeight)*(1-math.exp(-dt*16))
  local stability=1-(1-MovementRules.CrouchMotion)*crouchWeight
- local zoomDamping=sightProfile and (sightProfile.levels[zoomLevel] or 1)>=4 and .65 or 1
+ local power=sightProfile and (sightProfile.levels[zoomLevel] or sightProfile.levels[1]) or 1
+ local zoomDamping=1+(math.clamp(2.05/power,.25,1.12)-1)*adsWeight
  if aiming then zoomDamping*=stability end
  local rotation=CFrame.fromEulerAnglesYXZ(pitch+math.rad(cameraPitch)*zoomDamping,yaw+math.rad(cameraYaw)*zoomDamping,0)
  local punchDepth,_,punchRoll=cameraPunch:Update(deltaTime,punchProfile)
@@ -622,7 +623,7 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
   local action=ActionMotion.Sample({equippedFor=os.clock()-equippedAt,ads=adsWeight,slide=loco.slide,land=loco.land,vertical=localMove.Y,firedAgo=os.clock()-firedAt})
   local adsMotion=1+(math.clamp(data.AdsMotionMultiplier or 1,0,2)-1)*adsWeight
   action.weapon=CFrame.new(0,recoilLift,0)*CFrame.identity:Lerp(loco.weapon,adsMotion*stability)*action.weapon
-  renderer:Render(deltaTime,camera,character,{crouch=crouchWeight,stability=stability,runPose=runPose,runWeight=runWeight,runPhase=runPhase,aimWalkSpeed=Vector3.new(localVelocity.X,0,localVelocity.Z).Magnitude,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=(data.AdsMotionMultiplier or 1)*stability,sight=sightProfile,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
+  renderer:Render(deltaTime,camera,character,{crouch=crouchWeight,stability=stability,runPose=runPose,runWeight=runWeight,runPhase=runPhase,aimWalkSpeed=Vector3.new(localVelocity.X,0,localVelocity.Z).Magnitude,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=(data.AdsMotionMultiplier or 1)*stability,sight=sightProfile,zoomPower=power,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
  elseif renderer then renderer:SetVisible(false) end
  local transition=scoped and (firstPerson and renderer and renderer.transition or ADS.Sample(adsWeight,sightProfile))
  if transition then Presentation.HipVisibility=transition.hip end

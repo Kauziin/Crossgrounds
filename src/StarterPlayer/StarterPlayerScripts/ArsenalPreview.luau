@@ -26,7 +26,9 @@ function Preview:Capture(asset,id)
 	local native={}
 	for _,v in asset:GetChildren() do
 		if v:GetAttribute('VisualAttachmentId') or v.Name=='Handle' then v:Clone().Parent=snapshot
-		elseif v:IsA('BasePart') then native[v:GetAttribute('VisualPartKey') or v.Name]=v.Transparency end
+		elseif v:IsA('BasePart') then native[v:GetAttribute('VisualPartKey') or v.Name]={
+   transparency=v.Transparency,size=v.Size,cf=v.CFrame,color=v.Color,
+  } end
 	end
 	self.native[snapshot]=native safe(snapshot)
 	return snapshot
@@ -45,6 +47,7 @@ function Preview:Show(asset,id,configuration)
 		for slot,value in clean do if previous[slot]~=value then changed[slot]=true end end
 		if changed.optic and clean.barrel then changed.barrel=true end
 		if changed.barrel then changed.muzzle=true end
+  if changed.muzzle and clean.optic then changed.optic=true end
 		for _,v in self.model:GetChildren() do if changed[v:GetAttribute('VisualAttachmentSlot')] then v:Destroy() end end
 		for _,v in asset:GetChildren() do
 			if changed[v:GetAttribute('VisualAttachmentSlot')] then v:Clone().Parent=self.model end
@@ -61,8 +64,13 @@ function Preview:Show(asset,id,configuration)
 		local native=self.native[asset] or {}
 		for _,v in self.model:GetChildren() do
 			if v:IsA('BasePart') and not v:GetAttribute('VisualAttachmentId') then
-				local transparency=native[v:GetAttribute('VisualPartKey') or v.Name]
-				if transparency~=nil then v.Transparency=transparency end
+				local state=native[v:GetAttribute('VisualPartKey') or v.Name]
+				if state then
+     v.Transparency=state.transparency
+     if id=="oden" or id=="as_val" or id=="ak_47" or id=="fal" or id=="scar_h" then
+      v.Size=state.size v.CFrame=state.cf v.Color=state.color
+     end
+    end
 			end
 		end
 	end

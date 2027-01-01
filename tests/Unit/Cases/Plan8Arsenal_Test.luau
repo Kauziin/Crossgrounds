@@ -110,7 +110,7 @@ return function(t)
   function nav:GetFocus() return focus end function nav:Focus(b) focus=b signal:Fire(b) end
   local parent=Instance.new('Frame') local player=Instance.new('Folder') player:SetAttribute('SettingFontScale',1.35)
   local equipped=false
-  local view=View.new(parent,{Player=player,Navigation=nav,Accessories=true,WeaponName='Fixture',Category='optic',Categories={'optic','muzzle'},
+  local view=View.new(parent,{Player=player,Navigation=nav,Accessories=true,WeaponName='Fixture',Category='optic',Categories={'optic','muzzle'},Height=function() return 900 end,
    Entries=function() return {{id='none',name='Sem acessório',status='Disponível',available=true},{id='fixture',name='Fixture',status=equipped and 'Equipado' or 'Compatível',available=true,equipped=equipped}} end,
    Inspect=function() inspected+=1 end,Select=function() selected+=1 end,Tools={{'Restaurar acessórios','',function()end},{'Salvar visual','',function()end}},ChangeWeapon=function()end})
   view:Layout(1100) local root=view.Root local row=root.Catalog.Items.Item_fixture nav:Focus(row)
@@ -119,6 +119,22 @@ return function(t)
   e.falsy(root.Categories.Visible) e.truthy(root.WeaponPanel.Position.X.Offset>root.Catalog.Position.X.Offset)
   e.truthy(root.StatisticsPanel.Position.Y.Offset>=root.WeaponPanel.Position.Y.Offset+root.WeaponPanel.Size.Y.Offset)
   nav.callbacks[row]() e.equal(selected,1)
+  view:SetStatistics({capacity=60,adsMultiplier=.9,reloadSeconds=1.9},{capacity=30,adsMultiplier=1,reloadSeconds=2})
+  local stats=root.StatisticsPanel.Attributes
+  e.equal(stats.capacity:GetAttribute("Impact"),3)
+  e.equal(stats.adsMultiplier:GetAttribute("Impact"),2)
+  e.equal(stats.reloadSeconds:GetAttribute("Impact"),1)
+  e.equal(stats.reloadSeconds.Delta.Mark1.Rotation,0)
+  e.equal(stats.adsMultiplier.Delta.Mark1.Rotation,180)
+  e.equal(stats.capacity.Change.Text,"+100%")
+  e.equal(stats.capacity.Result.Text,"60")
+  view:Layout(1920)
+  e.equal(root.StatisticsPanel.Position.X.Offset,root.Catalog.Position.X.Offset)
+  e.truthy(root.StatisticsPanel.Position.Y.Offset>=root.Catalog.Position.Y.Offset+root.Catalog.Size.Y.Offset)
+  e.truthy(root.StatisticsPanel.Size.X.Offset<root.WeaponPanel.Position.X.Offset)
+  nav.callbacks[root.TogglePreview]()
+  e.truthy(view:PreviewVisible())
+  e.equal(root.TogglePreview.Name,"TogglePreview")
   view:Layout(500) e.truthy(root.WeaponPanel.Position.Y.Offset>=root.Catalog.Position.Y.Offset+root.Catalog.Size.Y.Offset)
   view:Cycle(1) e.equal(selected,1) e.truthy(inspected>0)
   view:Destroy() e.equal(#parent:GetChildren(),0) signal:Destroy() player:Destroy() parent:Destroy()

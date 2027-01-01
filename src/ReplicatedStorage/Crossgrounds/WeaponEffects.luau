@@ -18,6 +18,7 @@ function Effects.Attach(tool,strength)
  local light=Instance.new("PointLight") light.Name="MuzzleFlash" light.Color=Color3.fromRGB(255,208,116) light.Brightness=3*strength light.Range=9*strength light.Enabled=false light.Parent=muzzle
 end
 function Effects.Play(tool)
+ if tool and tool:GetAttribute('Suppressed') then return end
  if tool and tool:GetAttribute("SourcePack")=="ProjectileTest" then return require(script.Parent.BlasterEffects).Flash(tool) end
  local handle=tool and tool:FindFirstChild("Handle") local muzzle=handle and handle:FindFirstChild("Muzzle")
  if not muzzle then return end

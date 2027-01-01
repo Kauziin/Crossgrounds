@@ -191,6 +191,45 @@ function Visuals.Build(id,configuration)
  mountNativeIrons(handle,id)
  return assemble(model,handle,id,weapon,origin,configuration)
 end
+local function fitNative(model,handle,slot,scale)
+ if slot=="magazine" then
+  for _,p in model:GetChildren() do
+   if p:GetAttribute("ReloadGroup")=="Magazine" and p.Name~="Bullets" then
+    local delta=p.Size.Y*(scale-1)
+    p.Size+=Vector3.new(0,delta,0)
+    p.Position-=Vector3.new(0,delta*.5,0)
+    return true
+   end
+  end
+ elseif slot=="stock" then
+  local stock=model:FindFirstChild("Stock")
+  if not stock then return false end
+  for _,p in model:GetChildren() do
+   if p==stock or p.Name=="Stock Details" then
+    p.Size*=Vector3.new(1,1,scale)
+    p.Color=scale>1 and Color3.fromRGB(66,68,62) or Color3.fromRGB(54,61,68)
+   end
+  end
+  return true
+ elseif slot=="guard" then
+  local guard=model:FindFirstChild("Handguard")
+  if guard then
+   guard.Size*=Vector3.new(1,1,scale)
+   guard.Color=Color3.fromRGB(59,66,61)
+   return true
+  end
+ elseif slot=="barrel" then
+  local barrel=model:FindFirstChild("Barrel")
+  if barrel then
+   local delta=barrel.Size.X*(scale-1)
+   barrel.Size+=Vector3.new(delta,0,0)
+   barrel.Position-=Vector3.new(0,0,delta*.5)
+   for _,point in {handle.Muzzle,handle.muzzle} do point.Position-=Vector3.new(0,0,delta) end
+   return true
+  end
+ end
+ return false
+end
 assemble=function(model,handle,id,weapon,origin,configuration)
  if weapon then
   local clean,err=Config.Validate(id,configuration or {},false) if not clean then model:Destroy() return nil,err end
@@ -198,7 +237,9 @@ assemble=function(model,handle,id,weapon,origin,configuration)
   local slots={} for slot in clean do table.insert(slots,slot) end
   table.sort(slots,function(a,b) if a=="barrel" then return b~="barrel" elseif b=="barrel" then return false end return a<b end)
   for _,slot in slots do local attachmentId=clean[slot]
-   if not Attachments[attachmentId].functionalBurst and not Attachments[attachmentId].functionalAutomatic then
+   if Attachments[attachmentId].nativeScale then
+    if not fitNative(model,handle,slot,Attachments[attachmentId].nativeScale) then model:Destroy() return nil,"Peça nativa ausente." end
+   elseif not Attachments[attachmentId].functionalBurst and not Attachments[attachmentId].functionalAutomatic then
    local src=resolve(attachmentId) local mount=handle:FindFirstChild(slot)
    if not src or not mount then model:Destroy() return nil,"Ponto de montagem ausente." end
    local bound=src:IsA("Model") and select(1,src:GetBoundingBox()) or src.CFrame
@@ -355,6 +396,18 @@ assemble=function(model,handle,id,weapon,origin,configuration)
     if id=="aug" then local native=model:FindFirstChild("Grip") if native then native.Transparency=1 end end
    end
    if slot=="optic" then for _,p in model:GetChildren() do if p:IsA('BasePart') and not p:GetAttribute('VisualAttachmentId') and id=="ax_50" and (p.Name:find("Scope",1,true) or p.Name=="Lens" or p.Name=="Stand") then p.Transparency=1 end end end
+   end
+  end
+ end
+ -- Align the whole optic after barrel/muzzle changes, including third-person and previews.
+ if configuration and configuration.optic and handle:FindFirstChild("Muzzle") then
+  for _,lens in model:GetChildren() do
+   if lens:GetAttribute("VisualAttachmentSlot")=="optic" and lens.Name:find("Lens",1,true) then
+    local dx=handle.Muzzle.WorldPosition.X-lens.Position.X
+    for _,part in model:GetChildren() do
+     if part:GetAttribute("VisualAttachmentSlot")=="optic" then part.Position+=Vector3.new(dx,0,0) end
+    end
+    break
    end
   end
  end

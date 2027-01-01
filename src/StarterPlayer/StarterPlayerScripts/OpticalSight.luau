@@ -28,7 +28,7 @@ function Sight.new(player)
  Instance.new("UIStroke",red).Thickness=1
  local circle=ring:Clone()
  circle.Name="CircleDot" circle.Visible=false circle.Parent=reticle
- circle.UIStroke.Color=Color3.fromRGB(255,74,45) circle.UIStroke.Thickness=1.5
+ circle.UIStroke.Color=Color3.fromRGB(255,74,45) circle.UIStroke.Thickness=1
  self.circle=circle
  self.marks={}
  local function mark(x,y,w,angle,color)
@@ -66,8 +66,8 @@ function Sight:Update(profile,viewport,point,transition,aperture)
   fade(self.red,opacity)
   if circle then
    self.circle.Position=self.red.Position
-   self.circle.Size=UDim2.fromOffset(21*scale,21*scale)
-   self.circle.UIStroke.Transparency=1-.9*opacity
+   self.circle.Size=UDim2.fromOffset(16*scale,16*scale)
+   self.circle.UIStroke.Transparency=1-.50*opacity
   end
  end
  for _,m in self.marks do

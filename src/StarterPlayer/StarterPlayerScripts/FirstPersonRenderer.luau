@@ -88,17 +88,18 @@ function Renderer:Render(dt,camera,character,params)
  local base=CFrame.new(pistol and .55 or .65,lower-.24*(params.ads or 0),(pistol and -1.7 or -2.1)*depth)
  -- Tuck the stock inward and cant the receiver only outside the sight line.
  local tuck = gun and (params.crouch or 0)*(1-(params.ads or 0))*(1-reload.active)*(1-self.wall) or 0
- -- Roll about the barrel at the grip, then yaw outward to expose the right receiver.
- local inward = pistol and .38 or .48
- base *= CFrame.new(-inward*tuck,(pistol and -.09 or -.17)*tuck,.05*tuck)
-  * CFrame.Angles(0,math.rad(pistol and -14 or -22)*tuck,0)
-  * CFrame.Angles(0,0,math.rad(pistol and 22 or 31)*tuck)
+ -- Keep the muzzle pointed downrange. Only tuck and lightly cant the stock.
+ local inward = pistol and .23 or .31
+ base *= CFrame.new(-inward*tuck,(pistol and -.04 or -.07)*tuck,.03*tuck)
+  * CFrame.Angles(0,math.rad(pistol and 3 or 4)*tuck,0)
+  * CFrame.Angles(0,0,math.rad(pistol and 8 or 11)*tuck)
  local arc=(params.arc or 0)*weight
  local action=params.action or {weapon=CFrame.new(),slide=CFrame.new(),support=Vector3.zero}
  local cf=base*softened(action.weapon)*softened(params.runPose or CFrame.new())*reload.weapon*CFrame.new(-arc*.7,self.wall*.12-arc*.35,self.wall*.45+(params.recoil or 0)*weight)*CFrame.Angles(math.rad((params.pitch or 0)*weight+self.wall*55-arc*65),0,math.rad((params.roll or 0)*weight-arc*55))
  local shotStamp=self.tool:GetAttribute("PresentationShotAt")
  local rejected=shotStamp~=nil and self.tool:GetAttribute("AX50RejectedShotStamp")==shotStamp
  local bolt=self.ax50 and AX50.Bolt(params.firedAgo or 100,params.cooldown,reloading or rejected) or nil
+ local opticWeight=1+(math.min(1,1.55/(params.zoomPower or 1))-1)*transition.alignment
  local axialKick=self.ax50 and AX50.Kick(params.firedAgo or 100,params.ads,params.recoilStrength) or CFrame.identity
  local iron=params.sight and params.sight.reticle=="Iron" and self.ironAxis
  local sightEye,hipDistance,aimDistance
@@ -108,7 +109,7 @@ function Renderer:Render(dt,camera,character,params)
   aimDistance=target:PointToWorldSpace(eye).Magnitude
  end
  if iron then
-  local kick=math.clamp((params.recoil or 0)*.12*weight,0,.08)
+  local kick=math.clamp((params.recoil or 0)*.15*weight,0,.09)
   local pitch=math.rad((params.pitch or 0)*.10*weight)
   local roll=math.rad((params.roll or 0)*.12*weight)
   local aligned=CFrame.new(0,0,-.62+kick)*CFrame.Angles(pitch,0,roll)*self.ironAxis:Inverse()
@@ -117,9 +118,9 @@ function Renderer:Render(dt,camera,character,params)
   for _,entry in self.parts do
    if entry.part:GetAttribute("VisualAttachmentSlot")=="optic" and entry.part.Name:find("Lens",1,true) then
     local eye=entry.rest.Position
-    local kick=math.clamp((params.recoil or 0)*.10*weight,0,.07)
+    local kick=math.clamp((params.recoil or 0)*.14*weight,0,.085)
     local tilt=CFrame.Angles(math.rad((params.pitch or 0)*.09*weight),0,math.rad((params.roll or 0)*.10*weight))
-    local aligned=CFrame.new(0,0,-.65+kick)*tilt*CFrame.new(-eye)
+    local aligned=CFrame.new(0,0,-(params.sight.eyeRelief or .65)+kick)*tilt*CFrame.new(-eye)
     trackLens(eye,aligned)
     cf=cf:Lerp(aligned,transition.alignment*(1-reload.active)*(1-self.wall))
     break
@@ -128,9 +129,11 @@ function Renderer:Render(dt,camera,character,params)
  end
  if bolt then cf*=softened(bolt.weapon) end
  if self.optic then
-  local aligned=AXOptics.Alignment(self.optic,projection)
+  local aligned=AXOptics.Alignment(self.optic,projection,camera.ViewportSize)
   local settle=transition.alignment*(1-reload.active)*(self.ax50 and 1 or 1-self.wall)
-  local kick=CFrame.new(0,0,(params.recoil or 0)*.12*weight)*CFrame.Angles(math.rad((params.pitch or 0)*.13*weight),0,math.rad((params.roll or 0)*.2*weight))
+  local response=weight*opticWeight
+  local depth=math.min((params.recoil or 0)*.075*response,self.optic.radius*.10)
+  local kick=CFrame.new(0,0,depth)*CFrame.Angles(math.rad((params.pitch or 0)*.13*response),0,math.rad((params.roll or 0)*.12*response))
   local breath=math.sin(os.clock()*1.4)*.0015*weight*math.clamp(params.adsMotionMultiplier or 1,0,2)
   local tilt=self.ax50 and math.rad(-4)*transition.alignment or 0
   aligned=aligned*CFrame.new(self.optic.center)*CFrame.Angles(tilt,0,0)*CFrame.new(-self.optic.center)
@@ -138,13 +141,20 @@ function Renderer:Render(dt,camera,character,params)
   trackLens(self.optic.center,aligned)
   cf=cf:Lerp(aligned,settle)
  end
- cf*=softened(axialKick)
+ cf*=Motion.Transform(axialKick,weight*opticWeight)
  -- Movement remains visible through ADS and is shared with the physical sight ray.
  local walk=(params.stability or 1)*math.clamp((params.aimWalkSpeed or 0)/16,0,1)*math.clamp(params.ads or 0,0,1)*weight
  if walk>.001 then
   local phase=params.runPhase or 0
   cf*=CFrame.new(math.sin(phase)*.014*walk,math.cos(phase*2)*.010*walk,0)
    *CFrame.Angles(math.rad(math.cos(phase*2)*.24*walk),math.rad(math.sin(phase)*.24*walk),math.rad(math.sin(phase)*.16*walk))
+ end
+ if sightEye and not self.optic then
+  local lock=math.clamp((transition.alignment-.9)*10,0,1)*(1-reload.active)*(1-self.wall)
+  cf-=Vector3.new(cf:PointToWorldSpace(sightEye).X*lock,0,0)
+ end
+ if self.optic and params.sight then
+  cf=AXOptics.Fit(self.optic,cf,projection,camera.ViewportSize,transition.alignment*(1-reload.active)*(self.ax50 and 1 or 1-self.wall))
  end
  if sightEye and params.sight then
   local eye=cf:PointToWorldSpace(sightEye)
@@ -196,7 +206,7 @@ function Renderer:Render(dt,camera,character,params)
  end
  if muzzle then
   self.flash.CFrame=muzzle.WorldCFrame*CFrame.new(0,0,-.2)
-  self.flash.Transparency=os.clock()<self.flashUntil and .1 or 1
+  self.flash.Transparency=not self.tool:GetAttribute("Suppressed") and os.clock()<self.flashUntil and .1 or 1
  end
  player:SetAttribute("WeaponWallRaise",self.wall) player:SetAttribute("WeaponRenderer","ViewportFrame")
 end

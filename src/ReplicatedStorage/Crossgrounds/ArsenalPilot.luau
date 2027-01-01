@@ -42,6 +42,10 @@ local stanagWells = {
 }
 local mountTypes = {optic="TopRail", underbarrel="LowerRail", muzzle="MuzzleThread", barrel="PilotBarrel", magazine="M1911MagazineWell", stock="ARBufferTube"}
 local function mountType(id, slot)
+ if (id=="fal" or id=="scar_h") and slot=="magazine" then return id.."Well" end
+ if (id=="fal" or id=="scar_h" or id=="ak_47") and slot=="stock" then return id.."Stock" end
+ if (id=="oden" or id=="as_val") and slot=="magazine" then return id.."Well" end
+ if id=="oden" and slot=="guard" then return "OdenGuard" end
  if id=="ak_47" and slot=="magazine" then return "AK47MagazineWell" end
  if stanagWells[id] and slot=="magazine" then return "M4MagazineWell" end
  return mountTypes[slot]
@@ -67,6 +71,10 @@ function Pilot.InstallWeapons(weapons)
   if id ~= "as_val" then add(id, "muzzle") end
   if barrelWeapons[id] then add(id, "barrel") end
  end
+ for _,id in {"ak_47","scar_h","fal"} do add(id,"stock") end
+ for _,id in {"scar_h","fal"} do add(id,"magazine") end
+ add("oden","magazine") add("oden","guard") add("oden","barrel")
+ add("as_val","magazine")
  add("m1911", "magazine")
  add("ak_47", "magazine")
  for id in stanagWells do add(id,"magazine") end
@@ -81,6 +89,38 @@ function Pilot.InstallAttachments(catalog)
   attachment.mountType = mountType(id, slot)
   if not table.find(attachment.compatible, id) then table.insert(attachment.compatible, id) end
   attachment.compatibleWeapons = attachment.compatible
+ end
+ -- Native mesh variants keep the original insertion point and reload rig.
+ local function variant(id,key,name,slot,scale,stats,description,capacity)
+  local a={id=key,canonicalId=key,assetId=key,name=name,slot=slot,compatible={},
+   compatibilityMode="SpecificWeapon",nativeScale=scale,visualOnly=false,
+   statMultipliers=stats,description=description,statOverrides=capacity and {Magazine=capacity} or nil}
+  approve(a,id,slot) catalog[key]=a
+ end
+ for _,id in {"oden","as_val"} do
+  variant(id,id.."_mag_15","Compacto · 15", "magazine",.83,
+   {MovementSpeedMultiplier=1.035,AdsSpeedMultiplier=1.07,ReloadTime=.90},"15 munições · recarga 10% mais rápida",15)
+  variant(id,id.."_mag_30","Estendido · 30","magazine",1.38,
+   {MovementSpeedMultiplier=.96,AdsSpeedMultiplier=.93,ReloadTime=1.09},"30 munições · mobilidade −4%",30)
+ end
+ variant("oden","oden_guard","Protetor reforçado","guard",1.14,
+  {AdsMotionMultiplier=.72,AdsSpeedMultiplier=.96},"Balanço −28% · velocidade de mira −4%")
+ variant("oden","oden_long","Cano longo","barrel",1.18,
+  {Range=1.15,FalloffStart=1.15,FalloffEnd=1.15,Spread=.92,AdsSpeedMultiplier=.91},"Alcance +15% · dispersão −8%")
+ variant("ak_47","ak_47_mag_20","Compacto · 20","magazine",.78,
+  {MovementSpeedMultiplier=1.04,ReloadTime=.88,AdsSpeedMultiplier=1.06},"Carregador curto para trocas rápidas.",20)
+ variant("ak_47","ak_47_stock","Coronha de apoio","stock",1.16,
+  {AdsMotionMultiplier=.75,Spread=.94,AdsSpeedMultiplier=.93},"Apoio largo para estabilizar a mira.")
+ variant("scar_h","scar_h_stock","Coronha tática","stock",.86,
+  {AdsSpeedMultiplier=1.10,MovementSpeedMultiplier=1.03,AdsMotionMultiplier=1.16},"Perfil leve para avançar em movimento.")
+ variant("fal","fal_stock","Coronha de precisão","stock",1.20,
+  {AdsMotionMultiplier=.68,MovementSpeedMultiplier=.97,AdsSpeedMultiplier=.95},"Apoio reforçado para tiros de precisão.")
+ for _,id in {"scar_h","fal"} do
+  variant(id,id.."_mag_15","Compacto · 15","magazine",.83,
+   {MovementSpeedMultiplier=1.03,AdsSpeedMultiplier=1.06,ReloadTime=.89},"Menos peso e recarga rápida.",15)
+  local capacity=id=="fal" and 30 or 25
+  variant(id,id.."_mag_"..capacity,"Estendido · "..capacity,"magazine",capacity==30 and 1.37 or 1.21,
+   {MovementSpeedMultiplier=.965,AdsSpeedMultiplier=.94,ReloadTime=1.10},"Maior autonomia entre recargas.",capacity)
  end
  local akMagazine = catalog.magazines_40rnd_7_62x39mm_magazine_ak_47
  approve(akMagazine, "ak_47", "magazine")
@@ -223,7 +263,8 @@ function Pilot.InstallAttachments(catalog)
 end
 
 local function addOpticPlate(model, position, opticId)
- if not opticId then return position end
+ -- Both compact reflex sights already have a mounting foot.
+ if not opticId or opticId=="optics_xrk_operator_reflex_sight" or opticId=="optics_g_i_mini_reflex" then return position end
  local plate = Instance.new("Part")
  plate.Name = "OpticAdapter"
  plate.Size = Vector3.new(.28,.075,.52)

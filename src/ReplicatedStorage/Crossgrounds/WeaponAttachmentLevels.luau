@@ -16,18 +16,18 @@ track("m4a1", 3, 7, 14, nil, {
  magazines_ar15_pmag_40=20, magazines_ar15_surefire_60=32,
  foregrips_merc_foregrip=17,
 })
-track("ak_47", 4, 7, 23, nil, {magazines_40rnd_7_62x39mm_magazine_ak_47=15})
+track("ak_47", 4, 7, 23, nil, {ak_47_mag_20=3,ak_47_stock=11,magazines_40rnd_7_62x39mm_magazine_ak_47=15})
 track("an_94", 3, 9, 18)
-track("as_val", 4, nil, 18)
+track("as_val", 4, nil, 18, nil, {as_val_mag_15=3,as_val_mag_30=16})
 track("cr_56_amax", 4, 9, 17, nil, {barrels_fss_11_8_squall_cr_56=25})
-track("fal", 6, 4, 24)
+track("fal", 6, 4, 24, nil, {fal_mag_15=3,fal_mag_30=18,fal_stock=12})
 track("fr_5_56", 4, 11)
 track("grau_5_56", 3, 8, 13, nil, {barrels_fss_20_8_nexus=24})
 track("kilo_141", 3, 8, 16)
 track("m13", 3, 10, 15, nil, {foregrips_merc_foregrip=19})
-track("oden", 5, 8, 24)
+track("oden", 5, 8, 24, nil, {oden_mag_15=3,oden_mag_30=16,oden_guard=9,oden_long=21})
 track("ram_7", 4, 7, 21)
-track("scar_h", 4, 9, 23)
+track("scar_h", 4, 9, 23, nil, {scar_h_mag_15=3,scar_h_mag_25=17,scar_h_stock=11})
 track("legacy_Rifle", 4, 8, 16)
 track("legacy_SMG", 3, 6, 14)
 

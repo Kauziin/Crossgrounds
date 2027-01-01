@@ -4,17 +4,27 @@ local Preferences=require(script.Parent:WaitForChild("PreferenceClient"))
 local GuiService=game:GetService("GuiService")
 local fonts=setmetatable({},{__mode="k"}) local applying=setmetatable({},{__mode="k"})
 local hud={GetOutHUD=true,CombatHUD=true,ArenaHUD=true,MatchStandings=true,AccessibleInteractionHUD=true}
+-- Raise the reading floor on shared menu surfaces before applying the user's scale.
+-- Compact HUD labels, key glyphs and icons keep their own sizing.
+local function measuredSize(v,base)
+ local gui=v:FindFirstAncestorWhichIsA("ScreenGui")
+ local menu=gui and gui:GetAttribute("InterfaceStyleScope")
+ if menu and base>=10 and base<17 and v.Name~="Icon" and not v:GetAttribute("FixedTextSize") then
+  base=math.min(17,base+2)
+ end
+ return math.round(base*(player:GetAttribute("SettingFontScale") or 1))
+end
 local function typography(v)
  if not (v:IsA("TextLabel") or v:IsA("TextButton") or v:IsA("TextBox")) then return end
  if not fonts[v] then
   fonts[v]={size=v.TextSize,color=v.TextColor3}
   v:GetPropertyChangedSignal("TextSize"):Connect(function()
-   if not applying[v] and v.Parent and math.abs(v.TextSize-fonts[v].size*(player:GetAttribute("SettingFontScale") or 1))>.001 then fonts[v].size=v.TextSize
-    applying[v]=true v.TextSize=fonts[v].size*(player:GetAttribute("SettingFontScale") or 1) applying[v]=nil
+   if not applying[v] and v.Parent and math.abs(v.TextSize-measuredSize(v,fonts[v].size))>.001 then fonts[v].size=v.TextSize
+    applying[v]=true v.TextSize=measuredSize(v,fonts[v].size) applying[v]=nil
    end
   end)
  end
- applying[v]=true v.TextScaled=false v.TextSize=fonts[v].size*(player:GetAttribute("SettingFontScale") or 1) applying[v]=nil
+ applying[v]=true v.TextScaled=false v.TextSize=measuredSize(v,fonts[v].size) applying[v]=nil
  local _,saturation=fonts[v].color:ToHSV()
  if saturation<.2 then v.TextColor3=player:GetAttribute("SettingHighContrast") and Color3.new(1,1,1) or fonts[v].color end
 end

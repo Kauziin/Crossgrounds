@@ -2,9 +2,9 @@ local Catalog=require(script.Parent.WeaponCatalog)
 local NativeIrons=require(script.Parent.NativeIronReferences)
 local Sights={Weapons={},Optics={}}
 local Iron={levels={1.15},reticle="Iron",physical=true,hideWeapon=false}
-Sights.Optics.optics_g_i_mini_reflex={levels={1.35},reticle="RedDot",physical=true,hideWeapon=false}
+Sights.Optics.optics_g_i_mini_reflex={levels={1.35},reticle="RedDot",eyeRelief=.73,physical=true,hideWeapon=false}
 Sights.Optics.optics_solozero_mini_dot_sight={levels={1.25},reticle="RedDot",physical=true,hideWeapon=false}
-Sights.Optics.optics_xrk_operator_reflex_sight={levels={1.35},reticle="CircleDot",physical=true,hideWeapon=false}
+Sights.Optics.optics_xrk_operator_reflex_sight={levels={1.35},reticle="CircleDot",eyeRelief=.82,physical=true,hideWeapon=false}
 Sights.Optics.optics_scout_combat_optic={levels={2.75},reticle="Chevron",physical=true,hideWeapon=false,openOcular=true}
 Sights.Telescopic={levels={4,8},reticle="MilDot",hideWeapon=true}
 Sights.Weapons.ax_50={levels={4,8},reticle="MilDot",hideWeapon=false,physical=true}

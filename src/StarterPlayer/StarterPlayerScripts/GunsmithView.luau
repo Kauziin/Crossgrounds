@@ -1,5 +1,5 @@
 local View={}
-local slotNames={optic="Mira",muzzle="Boca",barrel="Cano",underbarrel="Acoplamento",magazine="Carregador",stock="Coronha",laser="Laser",fireControl="Disparo"}
+local slotNames={guard="Protetor",optic="Mira",muzzle="Boca",barrel="Cano",underbarrel="Acoplamento",magazine="Carregador",stock="Coronha",laser="Laser",fireControl="Disparo"}
 local Root=game.ReplicatedStorage.Crossgrounds local Catalog=require(Root.WeaponCatalog) local Attachments=require(Root.AttachmentCatalog)
 local Compatibility=require(Root.AttachmentCompatibility)
 local Career=require(script.Parent:WaitForChild("CareerClient"))
@@ -13,7 +13,7 @@ function View.new(parent,options)
  local connections={} local alive=true local generation=0 local page="loadouts" local index=1 local slot="primary" local candidate="m4a1" local selectedSlot local inspectedWeapon
  local draft=Config.Default(1) local attachments={} local yaw=-1.4 local pitch=.1 local zoom=1 local dragging local model
  local root=Instance.new("Frame") root.Name="Gunsmith" root.BackgroundTransparency=1 root.Size=UDim2.new(1,-8,0,660) root.Parent=parent
- local self={Root=root} local buttons={} local render,reflow local overview local inspect local selectionView local accessoryPreview=true local popup local openOptions local progression local progressionReward
+ local self={Root=root} local buttons={} local render,reflow local overview local inspect local selectionView local wholeWeapon=false local popup local openOptions local progression local progressionReward
  local modelCache={} local cacheOrder={} local cacheFolder=Instance.new('Folder') local displayedKey local pageTrail={}
  local function hook(signal,fn) local c=signal:Connect(fn) table.insert(connections,c) return c end
  local function label(name,p,size)
@@ -22,7 +22,7 @@ function View.new(parent,options)
  local title=label("Title",root,20) title.Size=UDim2.new(1,0,0,32)
  local notice=label("Notice",root,12) notice.Position=UDim2.fromOffset(0,34) notice.Size=UDim2.new(1,0,0,42) notice.Text=""
 local function updateNotice()
- notice.Text=player:GetAttribute("CTFPracticeRange")==true and "Treino · mudanças imediatas. Seu kit de partida fica preservado." or player:GetAttribute("CrossgroundsMode")=="hub" and "Prepare seu kit para o Conflito. Selecione uma classe e ajuste as armas antes de entrar." or "A nova classe será aplicada no próximo nascimento."
+ notice.Text=player:GetAttribute("CTFPracticeRange")==true and "Treino · aplicação imediata"  or player:GetAttribute("CrossgroundsMode")=="hub" and "Kit do Conflito" or "Aplicação ao renascer"
 end
 updateNotice()
 table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Connect(updateNotice))
@@ -38,8 +38,116 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
  local rotate=Instance.new("TextButton") rotate.Name="RotatePreview" rotate.Text="Girar prévia · analógico direito / arrastar" rotate.TextSize=12 rotate.Font=Enum.Font.GothamMedium rotate.TextColor3=Color3.new(1,1,1) rotate.BackgroundColor3=Color3.fromRGB(33,51,65) rotate.Parent=root
  nav:Connect(rotate,function() nav:Focus(rotate) end)
  rotate:SetAttribute("ConsumesRightStick",true)
+ local pins={}
+ local overlay=Instance.new("Frame") overlay.Name="MountPoints" overlay.Parent=root
+ overlay.BackgroundTransparency=1 overlay.ZIndex=7 overlay.Visible=false
+ local function clearPins()
+  for _,pin in pins do pin:Destroy() end
+  table.clear(pins) overlay.Visible=false
+ end
+ local function mountPart(key)
+  local names={stock="Stock",barrel="Barrel",guard="Handguard"}
+  if names[key] then return model:FindFirstChild(names[key]) end
+  if key=="magazine" then
+   for _,part in model:GetChildren() do
+    if part:GetAttribute("ReloadGroup")=="Magazine" and part.Name~="Bullets" and part.Transparency<1 then return part end
+   end
+  end
+ end
+ local function partBounds(key)
+  if not key then return end
+  local lo=Vector3.new(math.huge,math.huge,math.huge) local hi=-lo
+  local native=mountPart(key)
+  for _,part in model:GetChildren() do
+   if part:IsA("BasePart") and part.Transparency<1 and (part:GetAttribute("VisualAttachmentSlot")==key or part==native) then
+    local cf=part.CFrame local half=part.Size*.5
+    local extent=cf.RightVector:Abs()*half.X+cf.UpVector:Abs()*half.Y+cf.LookVector:Abs()*half.Z
+    lo=lo:Min(part.Position-extent) hi=hi:Max(part.Position+extent)
+   end
+  end
+  if lo.X<math.huge then return (lo+hi)*.5,hi-lo end
+  local anchor=model.PrimaryPart and model.PrimaryPart:FindFirstChild(key)
+  if anchor and anchor:IsA("Attachment") then return anchor.WorldPosition,Vector3.one*.9 end
+ end
+ local function projectPins()
+  if not next(pins) then return end
+  overlay.Position=preview.Position overlay.Size=preview.Size overlay.Visible=preview.Visible
+  local sz=preview.AbsoluteSize
+  local focal=sz.Y/(2*math.tan(math.rad(camera.FieldOfView*.5)))
+  local handle=model and model:FindFirstChild("Handle")
+  local occupied={}
+  for _,key in {"optic","muzzle","underbarrel","magazine","stock","barrel","guard","laser","fireControl","ammunition","mount","auxiliary"} do
+   local pin=pins[key] if not pin then continue end
+   pin.Visible=false
+   if key==selectedSlot and not wholeWeapon then continue end
+   if not handle or not preview.Visible or sz.X<1 or sz.Y<1 then continue end
+   local pos=partBounds(key)
+   if not pos then continue end
+   local p=camera.CFrame:PointToObjectSpace(pos)
+   if p.Z>=-.01 then continue end
+   local x,y=sz.X*.5-p.X*focal/p.Z,sz.Y*.5+p.Y*focal/p.Z
+   if x<0 or x>sz.X or y<0 or y>sz.Y then continue end
+   local px=math.clamp(x,math.min(20,sz.X/2),math.max(20,sz.X-20))
+   local sign=(key=="magazine" or key=="underbarrel" or key=="guard") and 1 or -1
+   local py=y
+   local gap=math.min(96,sz.Y*.19)
+   for i=0,12 do
+    local test=y+sign*(gap+math.ceil(i/2)*(i%2==0 and 38 or -38))
+    if test<42 or test>sz.Y-42 then continue end
+    local free=true
+    for _,q in occupied do if math.abs(q.X-px)<34 and math.abs(q.Y-test)<34 then free=false break end end
+    if free then py=test break end
+   end
+   table.insert(occupied,Vector2.new(px,py))
+   pin.Visible=true pin.Position=UDim2.fromScale(px/sz.X,py/sz.Y)
+   pin.BackgroundColor3=key==selectedSlot and Color3.fromRGB(16,125,134) or Color3.fromRGB(11,27,34)
+   local guide=pin.Guide
+   local units=preview.Size.Y.Offset/sz.Y
+   guide.Size=UDim2.fromOffset(2,math.max(0,math.abs(py-y)*units-14))
+   guide.Position=UDim2.new(.5,0,.5,(y-py)*units*.5+(y>py and 7 or -7))
+   guide.BackgroundColor3=Color3.fromRGB(112,215,219)
+   pin.Caption.Visible=key==selectedSlot or nav:GetFocus()==pin
+   pin.Caption.Position=UDim2.new(.5,math.clamp(px,math.min(74,sz.X*.5),math.max(74,sz.X-74))-px,.5,py>y and 32 or -32)
+  end
+ end
+ local function buildPins(categories)
+  for _,key in categories do
+   local pin=Instance.new("TextButton") pin.Name="Mount_"..key pin.Text="+" pin.TextSize=21 pin.Font=Enum.Font.GothamBold
+   pin.TextColor3=Color3.fromRGB(184,255,255) pin.AnchorPoint=Vector2.new(.5,.5)
+   pin.Size=UDim2.fromOffset(28,28) pin.ZIndex=8 pin.Visible=false pin.Parent=overlay pin.BackgroundTransparency=.08
+   Instance.new("UICorner",pin).CornerRadius=UDim.new(1,0)
+   local edge=Instance.new("UIStroke",pin) edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border edge.Color=Color3.fromRGB(93,238,236)
+   local guide=Instance.new("Frame") guide.Name="Guide" guide.BorderSizePixel=0 guide.AnchorPoint=Vector2.new(.5,.5)
+   guide.BackgroundTransparency=.25 guide.ZIndex=7 guide.Parent=pin
+   local cap=label("Caption",pin,15) cap.Text=slotNames[key] or key cap.TextXAlignment=Enum.TextXAlignment.Center
+   cap.Size=UDim2.fromOffset(144,30) cap.AnchorPoint=Vector2.new(.5,.5) cap.ZIndex=9
+   cap.BackgroundColor3=Color3.fromRGB(9,26,32) cap.BackgroundTransparency=.1
+   Instance.new("UICorner",cap).CornerRadius=UDim.new(0,6)
+   pins[key]=pin
+   pin.MouseEnter:Connect(function() cap.Visible=true end)
+   pin.MouseLeave:Connect(function() cap.Visible=key==selectedSlot end)
+   local function choose()
+    if selectionView and selectedSlot~=key then
+     dragging=nil
+     selectionView:ChooseSlot(key)
+     projectPins()
+    end
+   end
+   pin.InputBegan:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.MouseButton1 then choose() end
+   end)
+   nav:Connect(pin,choose)
+  end
+ end
  local function positionCamera()
   if not model then return end local cf,size=model:GetBoundingBox()
+  local close=false
+  if page=="attachments" and not wholeWeapon then
+   local center,extent=partBounds(selectedSlot)
+   if center then
+    cf=CFrame.new(center) size=extent:Max(Vector3.new(.65,.85,.85)) close=true
+   end
+  end
   local aspect=math.max(.25,preview.AbsoluteSize.X/math.max(1,preview.AbsoluteSize.Y))
   local direction=-CFrame.fromEulerAnglesYXZ(pitch,yaw,0).LookVector
   local basis=CFrame.lookAt(Vector3.zero,-direction) local tangent=math.tan(math.rad(camera.FieldOfView*.5)) local distance=0
@@ -47,8 +155,9 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
    local p=basis:VectorToObjectSpace(cf:PointToWorldSpace(size*Vector3.new(x,y,z)*.5)-cf.Position)
    distance=math.max(distance,math.abs(p.X)/(tangent*aspect)+p.Z,math.abs(p.Y)/tangent+p.Z)
   end end end
-  camera.CFrame=CFrame.lookAt(cf.Position+direction*math.max(.5,distance*1.12*zoom),cf.Position)
+  camera.CFrame=CFrame.lookAt(cf.Position+direction*math.max(.5,distance*(close and 1.27 or 1.12)*zoom),cf.Position)
   PreviewStyle.Aim(preview,camera)
+  projectPins()
  end
  local function state() local ok,s=pcall(Http.JSONDecode,Http,player:GetAttribute("CTFArsenalState") or "") return ok and s or {} end
  local requestQueue={} local processing=false local lastRequest=0
@@ -79,7 +188,14 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
   local resolved=Stats.Get(id,configuration)
   local stats = resolved.effectiveGameplayStats
   lastStats=stats lastBase=resolved.baseStats
-  if selectionView then selectionView:SetStatistics(lastStats,lastBase) end
+  if selectionView then
+   if page=="attachments" then
+    local comparison=copy(attachments)
+    if configuration[selectedSlot]==comparison[selectedSlot] then comparison[selectedSlot]=nil end
+    lastBase=Stats.Get(id,comparison).effectiveGameplayStats
+   end
+   selectionView:SetStatistics(lastStats,lastBase)
+  end
   details.Text=(w and (w.name.." · "..w.category.."\n"..w.status) or "Variante · somente prévia").."\nDano: "..tostring(stats.damage or "desconhecido").." | Alcance: "..(stats.range and stats.range.." studs" or "desconhecido").."\nPrecisão: "..(stats.spreadDegrees and stats.spreadDegrees.."° de dispersão atual" or "desconhecida").."\nControle: não catalogado | Mobilidade: regra atual preservada\nCadência: "..(stats.rpm and math.floor(stats.rpm+.5).." RPM" or "desconhecida").."\nCapacidade: "..tostring(stats.capacity or "?").." | Recarga: "..(stats.reloadSeconds and stats.reloadSeconds.." s" or "?").."\nEstatísticas efetivas com os acessórios equipados."
   local compare=Stats.Compare(draft[slot.."WeaponId"],id)
   local combat=w and w.combatId and require(game.ReplicatedStorage.KitDefinitions).Weapons[w.combatId]
@@ -87,7 +203,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
   if burst then details.Text..="\nDisparo: rajada de "..burst.count.." tiros por acionamento." end
   if compare.damage and draft[slot.."WeaponId"]~=id then details.Text..="\nComparação base · dano atual "..compare.damage.current.." → "..compare.damage.candidate.." (acessórios não entram no cálculo)." end
   local parts={id} for key,value in configuration or {} do table.insert(parts,key..'='..value) end table.sort(parts) local cacheKey=table.concat(parts,'|')
-  if displayedKey==cacheKey and model and model.Parent==world then return end
+  if displayedKey==cacheKey and model and model.Parent==world then positionCamera() return end
   local function display(asset)
    model=previewModel:Show(asset,id,configuration) displayedKey=cacheKey require(Root.WeaponFinishVisual).Apply(model,page=='progression' and progressionReward and progressionReward.finish or 'default') positionCamera()
   end
@@ -106,7 +222,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
  local function action(text,fn)
   local b=Instance.new("TextButton") b.Name="Option"..(#buttons+1) b:SetAttribute("CascadeDecoration",page=="loadouts") b.LayoutOrder=#buttons+1 b.Text=text b.TextWrapped=true b.Size=UDim2.new(1,-8,0,44) b.BackgroundColor3=Color3.fromRGB(25,42,55) b.BackgroundTransparency=Theme.Style.IsNova()and 1 or 0 b.TextColor3=Color3.fromRGB(230,244,250) b.TextSize=14 b.Font=Enum.Font.GothamMedium b.AutoButtonColor=true b.Parent=list nav:Connect(b,fn) table.insert(buttons,b) return b
  end
- local function clear() if progression then preview.Parent=root progression:Destroy() progression=nil end if popup then popup:Destroy() popup=nil end if selectionView then selectionView:Destroy() selectionView=nil end for _,b in buttons do b:Destroy() end buttons={} list.CanvasPosition=Vector2.zero end
+ local function clear() clearPins() if progression then preview.Parent=root progression:Destroy() progression=nil end if popup then popup:Destroy() popup=nil end if selectionView then selectionView:Destroy() selectionView=nil end for _,b in buttons do b:Destroy() end buttons={} list.CanvasPosition=Vector2.zero end
  local function open(nextPage,back)
   if nextPage=='loadouts' then table.clear(pageTrail) elseif not back and nextPage~=page then table.insert(pageTrail,page) end
   page=nextPage render() if reflow then reflow() end local target=progression and progression:DefaultFocus() or selectionView and selectionView:DefaultFocus() or buttons[1] if page=='focused' then target=overview:DefaultFocus() end if target then nav:Focus(target) task.delay(.06,function() if alive and target.Parent then nav:Focus(target) end end) end end
@@ -115,7 +231,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
   saveRevision+=1 local revision=saveRevision local payload={index=index,loadout=copy(draft)}
   request("save",payload,function(message)
    if revision~=saveRevision then return end
-   notice.Text=message or successText or "Loadout atualizado."
+   notice.Text=successText or message or "Kit atualizado."
    if stay then if selectionView then selectionView:Refresh() end else open("loadouts") end
   end,nil,function()
    if revision~=saveRevision then return end
@@ -189,7 +305,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
  render=function()
   clear() player:SetAttribute('ArsenalFocused',page=='focused') overview.Root.Visible=page=="loadouts" or page=='focused'  title.Text=page=="loadouts" and "CRIAR CLASSE" or "ARMAMENTOS / "..draft.name
   title.Font=Enum.Font.GothamBold title.TextSize=page=="loadouts" and 27 or 20
-  notice.Position=UDim2.fromOffset(0,34) notice.Size=UDim2.new(1,0,0,page=="loadouts" and 24 or 42)
+  notice.TextXAlignment=Enum.TextXAlignment.Left notice.Position=UDim2.fromOffset(0,34) notice.Size=UDim2.new(1,0,0,page=="loadouts" and 24 or 42)
   list.Visible=true
   if page=='progression' then
    if Theme.Style.IsNova() then title.Text='PROGRESSÃO DA ARMA' end
@@ -237,6 +353,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
    return
   end
   if page=='weapons' or page=='attachments' then
+   wholeWeapon=false zoom=1
    local accessories=page~='weapons' list.Visible=false
    local w=Catalog.Get(candidate) selectedSlot=selectedSlot or w.slots[1] or 'optic'
    local categories={} local seen={}
@@ -247,25 +364,26 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
      end
     end
    else for _,entry in Catalog.List(slot) do if not seen[entry.category] then seen[entry.category]=true table.insert(categories,entry.category) end end table.sort(categories) end
+   if accessories and not seen[selectedSlot] then selectedSlot=categories[1] end
    local category=accessories and selectedSlot or (Catalog.Get(draft[slot..'WeaponId']).category)
-   local tools={{'Progressão da arma','XP, níveis e desbloqueios',function() candidate=accessories and candidate or inspectedWeapon or candidate attachments=candidate==draft[slot..'WeaponId'] and copy(draft[slot..'Attachments']) or {} open('progression') end}}
+   local tools={{'Progressão','XP, níveis e desbloqueios',function() candidate=accessories and candidate or inspectedWeapon or candidate attachments=candidate==draft[slot..'WeaponId'] and copy(draft[slot..'Attachments']) or {} open('progression') end}}
    if accessories then
-    table.insert(tools,{'Restaurar acessórios','Configuração padrão',function() attachments={} draft[slot.."Attachments"]={} showModel(candidate,attachments) applyDraft("Acessórios removidos.",true) end})
+    table.insert(tools,{'Restaurar','Configuração padrão',function() attachments={} draft[slot.."Attachments"]={} showModel(candidate,attachments) applyDraft("Acessórios removidos.",true) end})
     table.insert(tools,{'Salvar visual','Preset visual existente',function() request('visual',{name=draft.name..'/'..slot,weaponId=candidate,attachments=attachments}) end})
     for name,visual in state().visualPresets or {} do if visual.weaponId==candidate then table.insert(tools,{'Carregar '..name,'Preset visual salvo',function() attachments=copy(visual.attachments) draft[slot.."Attachments"]=copy(attachments) showModel(candidate,attachments) applyDraft("Visual carregado.",true) end}) end end
    end
    title.Text=accessories and 'ACESSÓRIOS' or 'ESCOLHA DE ARMAS'
    selectionView=require(script.Parent.ArsenalSelectionView).new(root,{
     Player=player,Navigation=nav,Accessories=accessories,Categories=categories,Category=category,WeaponName=w.name,WeaponId=candidate,Tools=tools,PreviewEnabled=true,
-    Information=function() return player:GetAttribute("CTFPracticeRange")==true and (accessories and "Aplicação imediata no treino." or "Aplicação imediata no treino.") or "Seleções salvas serão aplicadas no próximo nascimento." end,
-    Top=function() return (player:GetAttribute('SettingFontScale') or 1)>1.15 and 104 or 64 end,
-    Height=function() local factor=1 local a=parent while a do local scale=a:FindFirstChildOfClass('UIScale') if scale then factor*=scale.Scale end a=a.Parent end return parent.AbsoluteSize.Y/factor-((player:GetAttribute('SettingFontScale') or 1)>1.15 and 212 or 168) end,
+    Top=function() return parent.AbsoluteSize.X<540 and 62 or 40 end,
+    Height=function() local factor=1 local a=parent while a do local scale=a:FindFirstChildOfClass('UIScale') if scale then factor*=scale.Scale end a=a.Parent end return parent.AbsoluteSize.Y/factor-58 end,
     LayoutChanged=function() if reflow then reflow() end end,
-    PreviewChanged=function(on) accessoryPreview=on if on then showModel(candidate,attachments) else generation+=1 end if reflow then reflow() end end,
+    PreviewChanged=function(on) wholeWeapon=on zoom=1 positionCamera() end,
     Entries=function(key)
      local entries={}
-    if not accessories then for _,entry in Catalog.List(slot) do if entry.category==key then table.insert(entries,{id=entry.id,name=entry.name,equipped=draft[slot..'WeaponId']==entry.id,available=entry.combatId~=nil,status=draft[slot..'WeaponId']==entry.id and 'Equipado na classe' or entry.combatId and 'Clique para equipar' or 'Somente prévia',description=entry.category..'\n'..(entry.combatId and (player:GetAttribute("CTFPracticeRange")==true and 'Equipe agora no treino.' or 'Equipe no próximo nascimento.') or 'Modelo de catálogo; indisponível para equipar.')}) end end
+    if not accessories then for _,entry in Catalog.List(slot) do if entry.category==key then table.insert(entries,{id=entry.id,name=entry.name,equipped=draft[slot..'WeaponId']==entry.id,available=entry.combatId~=nil,status=draft[slot..'WeaponId']==entry.id and 'Em uso' or entry.combatId and 'Disponível' or 'Somente prévia',description=entry.combatId and entry.category or 'Somente prévia'}) end end
      else
+      if selectedSlot~=key then zoom=1 end
       selectedSlot=key table.insert(entries,{id='none',name='Sem acessório',equipped=not attachments[key],available=true,status=not attachments[key] and 'Equipado' or 'Disponível',description='Usar a configuração padrão deste slot.'})
       for _,result in Compatibility.ForSlot(w,Attachments,key) do
        if result.available then
@@ -274,7 +392,7 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
        end
       end
      end
-     for _,entry in entries do if entry.id~='none' and entry.available then local allowed,reason=Career.Allows('ctf',entry.id,accessories and candidate or nil) if not allowed then entry.available=false entry.status=reason entry.description=reason..' · A prévia continua disponível.' end end end
+     for _,entry in entries do if entry.id~='none' and entry.available then local allowed,reason=Career.Allows('ctf',entry.id,accessories and candidate or nil) if not allowed then entry.available=false entry.status=reason entry.description=reason end end end
      table.sort(entries,function(a,b)
       if a.available~=b.available then return a.available end
       if a.id=='none' or b.id=='none' then return a.id=='none' and b.id~='none' end
@@ -287,7 +405,9 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
       local proposed=copy(attachments)
       proposed[selectedSlot]=entry.id~='none' and entry.id or nil
       showModel(candidate,proposed)
-      local baseline=Stats.Get(candidate,attachments).effectiveGameplayStats
+      local comparison=copy(attachments)
+      if entry.equipped then comparison[selectedSlot]=nil end
+      local baseline=Stats.Get(candidate,comparison).effectiveGameplayStats
       if selectionView then selectionView:SetStatistics(lastStats,baseline) end
      end
     end,
@@ -303,14 +423,14 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
        if entry.equipped then return end
        attachments[selectedSlot]=entry.id~='none' and entry.id or nil
        draft[slot..'Attachments']=copy(attachments)
-       showModel(candidate,attachments) applyDraft(entry.id=='none' and 'Acessório removido.' or entry.name..' equipado.',true)
+       showModel(candidate,attachments) applyDraft(entry.id=='none' and 'Acessório removido.' or 'Em uso · '..entry.name,true)
       else notice.Text='Montagem incompatível ou não verificada.' end
     end,
     Custom=function(entry) if entry.available==false then notice.Text=entry.status return end if not accessories then local chosen=Catalog.Get(entry.id) if not chosen or not chosen.combatId then notice.Text='Esta arma está disponível apenas para prévia.' return end draft[slot..'WeaponId']=entry.id draft[slot..'Attachments']={} candidate=entry.id attachments={} showModel(entry.id,{}) applyDraft(chosen.name..' equipado.',true) end end,
     ChangeWeapon=accessories and function() open('weapons') end or nil,
     Apply=nil,
    })
-   if accessories then showModel(candidate,attachments) elseif lastStats then selectionView:SetStatistics(lastStats,lastBase) end
+   if accessories then buildPins(categories) showModel(candidate,attachments) elseif lastStats then selectionView:SetStatistics(lastStats,lastBase) end
    return
   end
   if page~="loadouts" and page~="focused" then action("‹ Voltar",function() self:Back() end) end
@@ -349,8 +469,11 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
   local small=parent.AbsoluteSize.X/factor<620 local height=math.max(170,parent.AbsoluteSize.Y/factor)
   if progression then root.Size=UDim2.new(1,-8,0,progression:Height()+70) preview.Visible=true rotate.Visible=false details.Visible=false positionCamera() return end
   if selectionView then
-   local fontScale=math.clamp(player:GetAttribute('SettingFontScale') or 1,1,1.4)
-   title.TextSize=23 notice.TextSize=13 notice.Position=UDim2.fromOffset(0,fontScale>1.15 and 42 or 34) notice.Size=UDim2.new(1,0,0,fontScale>1.15 and 54 or 24)
+   title.TextSize=21 notice.TextSize=15
+   local stacked=parent.AbsoluteSize.X<540
+   notice.TextXAlignment=stacked and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+   notice.Position=stacked and UDim2.fromOffset(0,32) or UDim2.fromOffset(218,0)
+   notice.Size=UDim2.new(1,stacked and 0 or -222,0,stacked and 28 or 38)
    local total=selectionView:Layout(math.max(310,parent.AbsoluteSize.X/factor-8)) root.Size=UDim2.new(1,-8,0,total)
    preview.Active=true preview.Visible=selectionView:PreviewVisible() preview.Position=selectionView.PreviewPosition preview.Size=selectionView.PreviewSize preview.ZIndex=3 preview.BackgroundTransparency=1 rotate.Visible=false details.Visible=false positionCamera() return
   end
@@ -378,6 +501,8 @@ table.insert(connections,player:GetAttributeChangedSignal("CTFPracticeRange"):Co
  end
  hook(parent:GetPropertyChangedSignal("AbsoluteSize"),reflow)
  hook(player:GetAttributeChangedSignal('SettingInterfaceStyle'),reflow)
+ hook(preview:GetPropertyChangedSignal("AbsoluteSize"),positionCamera)
+ hook(preview:GetPropertyChangedSignal("Visible"),projectPins)
  hook(preview.InputBegan,function(input) if page~='loadouts' and page~='focused' and (input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch) then dragging=input end end)
  hook(UIS.InputEnded,function(input) if dragging==input then dragging=nil end end)
  hook(UIS.InputChanged,function(input) if dragging and (input==dragging or input.UserInputType==Enum.UserInputType.MouseMovement) then yaw-=input.Delta.X*.008 pitch=math.clamp(pitch-input.Delta.Y*.008,-.9,.9) positionCamera() end end)

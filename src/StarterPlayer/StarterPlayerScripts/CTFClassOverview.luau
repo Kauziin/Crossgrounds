@@ -95,7 +95,7 @@ function View.new(root,options)
 	nav:Connect(melee,function() options.Select('melee') end)
 	local function xpBar(card,y)
 		local track=Instance.new('Frame',card) track.Name='WeaponXPBar' track.BorderSizePixel=0 track.BackgroundColor3=Color3.fromRGB(32,53,64)
-		track.Position=UDim2.fromOffset(14,y) track.Size=UDim2.new(.46,0,0,4)
+		track.Position=UDim2.fromOffset(14,y) track.Size=UDim2.new(.31,0,0,3)
 		local fill=Instance.new('Frame',track) fill.Name='Fill' fill.BorderSizePixel=0 fill.BackgroundColor3=cyan
 		return fill
 	end
@@ -115,30 +115,28 @@ function View.new(root,options)
 		end
 	end
 	hook(Career.Changed,refreshXP)
-	local ability1=box(home,'Ability1') header(ability1,'HABILIDADE 1') text(ability1,'Future','+\nEm breve',14,12,34,1,48).TextColor3=muted
-	local ability2=box(home,'Ability2') header(ability2,'HABILIDADE 2') text(ability2,'Future','+\nEm breve',14,12,34,1,48).TextColor3=muted
 	local appearance=box(home,'Appearance') header(appearance,'APARÊNCIA')
 	text(appearance,'Guide','Camuflagens em Carreira e perfil › Armas',13,132,2,1,44).TextColor3=muted
 	local right=box(home,'WeaponDetails')
 	local rightName=text(right,'WeaponName','',22,16,12,1,40) rightName.Font=Enum.Font.GothamBold
 	local category=text(right,'Category','',11,16,52,1,28) category.TextColor3=cyan
 	progression=text(right,'Progression','',14,16,86,1,42) progression.TextColor3=muted
-	local description=text(right,'Description','',12,16,140,1,62) description.TextColor3=muted
 	local statLabels={}
-	for i,name in {'Dano','Cadência','Precisão','Controle','Mobilidade','Alcance'} do
-		local y=218+(i-1)*31
-		text(right,'Stat'..i,name,11,16,y,.55,24)
-		local track=box(right,'Track'..i) track.Position=UDim2.new(.53,0,0,y+9) track.Size=UDim2.new(.28,0,0,5) track.BackgroundColor3=Color3.fromRGB(62,82,92)
-		statLabels[i]=text(right,'Value'..i,'—',11,0,y,1,24) statLabels[i].Position=UDim2.new(.83,0,0,y) statLabels[i].Size=UDim2.new(.15,0,0,24) statLabels[i].TextXAlignment=Enum.TextXAlignment.Right
+	for i,name in {'Dano','Cadência','Dispersão','Capacidade','Recarga','Alcance'} do
+		local y=150+(i-1)*42
+		text(right,'Stat'..i,name,13,16,y,.60,32).TextColor3=muted
+		local value=text(right,'Value'..i,'—',14,0,y,1,32)
+		value.Position=UDim2.new(.5,0,0,y) value.Size=UDim2.new(.5,-16,0,32)
+		value.TextXAlignment=Enum.TextXAlignment.Right statLabels[i]=value
 	end
-	local status=text(right,'Status','A · Escolher   X · Editar\nAplicado no próximo nascimento.',11,16,422,1,54) status.TextColor3=cyan
+	local status=text(right,'Status','',13,16,422,1,46) status.TextColor3=cyan
 	local choosePrimary,chooseSecondary=primary,secondary
 	for i,b in {primary,secondary} do
 		local slot=i==1 and 'primary' or 'secondary'
 		b.Text='' b.AutoButtonColor=false b:SetAttribute('ArsenalFocus',true)
 		nav:Connect(b,function() options.Select(slot) end)
 		nav:SetActions(b,{custom=function() options.Edit(slot) end,options=options.Options})
-		local hint=text(b,'Controls','A  Trocar    X  Editar',12,12,0,1,26)
+		local hint=text(b,'Controls','Trocar   /   Editar',12,12,0,1,26)
 		hint.Position=UDim2.new(0,12,1,-28) hint.TextColor3=cyan hint.ZIndex=5
 	end
 	hook(nav.FocusChanged,function(focus)
@@ -171,10 +169,9 @@ function View.new(root,options)
 		category.Text=w and (categories[w.category] or w.category) or 'ARMAMENTO'
 		secondaryName.Text=s and s.name or preset.secondaryWeaponId
 		local meleeData=Kits.Weapons[preset.meleeWeaponId] meleeName.Text=meleeData and meleeData.Name or 'Executor'
-		description.Text='Equipamento da classe '..n..'. Acessórios equipados aparecem na própria classe.'
-		status.Text=options.PracticeRange and options.PracticeRange() and 'A · Escolher   X · Editar\nLoadout aplicado imediatamente no Practice Range.' or 'A · Escolher   X · Editar\nAplicado no próximo nascimento.'
+		status.Text=options.PracticeRange and options.PracticeRange() and 'Treino · aplicação imediata' or 'Aplicar ao renascer'
 		local stats=options.Stats.Get(preset.primaryWeaponId,preset.primaryAttachments).effectiveGameplayStats
-		local values={stats.damage,stats.rpm and math.floor(stats.rpm+.5),stats.spreadDegrees and stats.spreadDegrees..'°',nil,nil,stats.range}
+		local values={stats.damage,stats.rpm and math.round(stats.rpm)..' RPM',stats.spreadDegrees and string.format('%.2f°',stats.spreadDegrees),stats.capacity,stats.reloadSeconds and string.format('%.2f s',stats.reloadSeconds),stats.range}
 		for i,t in statLabels do t.Text=tostring(values[i] or '—') end
 		displayedPreset=preset displayedWeapon=w refreshXP() renderAttachments(preset,w)
 		local secondaryAttachments={}
@@ -217,7 +214,7 @@ function View.new(root,options)
 	function self:Layout(width,focused)
 		local neo=Theme.Style.IsNova()
 		footer.Visible=not neo right.Visible=not neo
-		for _,panel in {primary,secondary,melee,ability1,ability2,appearance}do panel.BackgroundTransparency=neo and .8 or .12 local edge=panel:FindFirstChildOfClass('UIStroke')if edge then edge.Transparency=neo and .85 or .55 end end
+		for _,panel in {primary,secondary,melee,appearance}do panel.BackgroundTransparency=neo and .8 or .12 local edge=panel:FindFirstChildOfClass('UIStroke')if edge then edge.Transparency=neo and .85 or .55 end end
 		for _,b in {primary,secondary}do b.Controls.Visible=not Theme.Mobile()end
 		if neo then
 			local stacked=width<760 local left=stacked and width or math.clamp(width*.29,230,340)
@@ -225,8 +222,7 @@ function View.new(root,options)
 			local offset=stacked and not focused and 252 or 0
 			primary.Position=UDim2.fromOffset(x,62+offset)primary.Size=UDim2.fromOffset(centerW,210)
 			secondary.Position=UDim2.fromOffset(x,284+offset)secondary.Size=UDim2.fromOffset(centerW,120)
-			local third=(centerW-24)/3
-			for i,p in {melee,ability1,ability2}do p.Position=UDim2.fromOffset(x+(i-1)*(third+12),416+offset)p.Size=UDim2.fromOffset(third,90)end
+			melee.Position=UDim2.fromOffset(x,416+offset) melee.Size=UDim2.fromOffset(centerW,90)
 			appearance.Position=UDim2.fromOffset(x,518+offset)appearance.Size=UDim2.fromOffset(centerW,48)
 			return left,x,centerW,580+offset,offset
 		end
@@ -234,12 +230,11 @@ function View.new(root,options)
 		local rightWidth=wide and math.clamp(width*.245,220,280) or 0 local centerX=not focused and mid and left+gap or 0 local centerW=width-centerX-(wide and rightWidth+gap or 0)
 		primary.Position=UDim2.fromOffset(centerX,62) primary.Size=UDim2.fromOffset(centerW,210)
 		secondary.Position=UDim2.fromOffset(centerX,282) secondary.Size=UDim2.fromOffset(centerW,120)
-		local third=(centerW-16)/3
-		for i,f in {melee,ability1,ability2} do f.Position=UDim2.fromOffset(centerX+(i-1)*(third+8),412) f.Size=UDim2.fromOffset(third,84) end
+		melee.Position=UDim2.fromOffset(centerX,412) melee.Size=UDim2.fromOffset(centerW,84)
 		appearance.Position=UDim2.fromOffset(centerX,506) appearance.Size=UDim2.fromOffset(centerW,48)
 		right.Position=wide and UDim2.fromOffset(width-rightWidth,62) or UDim2.fromOffset(centerX,564) right.Size=UDim2.fromOffset(wide and rightWidth or centerW,490)
 		local offset=mid and 0 or 210
-		if offset>0 then for _,f in {primary,secondary,melee,ability1,ability2,appearance,right} do f.Position+=UDim2.fromOffset(0,offset) end end
+		if offset>0 then for _,f in {primary,secondary,melee,appearance,right} do f.Position+=UDim2.fromOffset(0,offset) end end
 		local height=(wide and 590 or 1094)+offset footer.Position=UDim2.fromOffset(0,height-30)
 		return left,centerX,centerW,height,offset
 	end

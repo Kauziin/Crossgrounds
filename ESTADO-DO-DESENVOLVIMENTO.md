@@ -1,5 +1,45 @@
 # Capture a Bandeira — Estado atual de desenvolvimento
 
+## 01/01/2027 — Crossgrounds 0.4.335 • publicação 813
+
+**Armeiro, etapa 3.** O Neo usa a altura disponível e elimina o cabeçalho repetido. Em telas amplas, comparação logo abaixo da lista, com colunas para atributo, variação, valor e impacto. A câmera enquadra a peça ou o encaixe. O botão de zoom alterna entre detalhe e montagem completa. Linhas ligam os marcadores aos componentes e a luz lateral destaca o relevo. A revisão tipográfica começou nos menus compartilhados, com aumento de até duas unidades nos tamanhos base de 10 a 16 antes da escala pessoal. A revisão do HUD fica pendente.
+
+**Validação.** 45 casos passaram em seis suítes, incluindo comparação à esquerda e alternância da prévia. Em Play de PC, Neo, área lógica 1920 × 1080, menu 95%, texto 120%. Capturas do painel clonado, reduzido sobre fundo neutro para caber na janela de 1202 × 695, com [carregador](artifacts/armeiro-0.4.335/carregador.jpg), [arma inteira](artifacts/armeiro-0.4.335/inteira.jpg) e [Scout](artifacts/armeiro-0.4.335/scout.jpg). Faltam validação nativa Full HD, controle físico, Player publicado e revisão de cortes em outros menus e idiomas.
+
+**Versão.** 330 + cinco fontes funcionais = 335. HUD verificado, seis fontes com VersionInfo compiladas e iguais em disco e no Studio, scripts isolados no Play restaurados. Publicação 813 confirmada pela API às 23:48:34 UTC.
+
+## 01/01/2027 — Crossgrounds 0.4.330 • publicação 811
+
+**Armeiro.** Pontos clicáveis projetados a partir dos encaixes e peças do modelo abrem a categoria correspondente. O resumo exibe uma linha por atributo alterado, variação percentual e valor resultante. Chevron ciano para a direita indica benefício e coral para a esquerda indica penalidade. Uma marca abaixo de 10%, duas de 10% até menos de 25%, três a partir de 25%. A magnitude é arredondada para décimos de ponto percentual. A comparação do acessório equipado usa a montagem sem ele.
+
+**Oito variantes de malhas nativas.** [AK-47](artifacts/armeiro-0.4.330/ak.jpg) recebe carregador de 20 no nível 3 e coronha de apoio no 11. [SCAR-H](artifacts/armeiro-0.4.330/scar_h.jpg) recebe 15 no nível 3, coronha tática no 11 e 25 no 17. [FAL](artifacts/armeiro-0.4.330/fal.jpg) recebe 15 no nível 3, coronha de precisão no 12 e 30 no 18.
+
+**Perfil de teste do armeiro.** Usar PC, 1920 × 1080, Neo, UI 95% e texto 120%. Nesta rodada, simulação da área lógica do menu em 1920 × 1080 com toque desativado, atributos verificados no Play e sem salvar preferências. O seletor de dispositivo da janela destacada não respondeu. A câmera permaneceu em 1202 × 695 e as capturas mostram recortes. Cliques simulados abriram coronha na AK e carregador na SCAR-H e na FAL. Passaram 45 casos em seis suítes, incluindo restauração das peças e limites das setas. Ainda faltam tela inteira em Full HD nativo, controle físico e Player publicado.
+
+**Versão.** 324 + seis fontes funcionais = 330. HUD conferido, sete fontes incluindo VersionInfo iguais no disco e no Studio. Scripts isolados para Play reativados. API confirmou a publicação 811 às 23:35:33 UTC.
+
+## 01/01/2027 — Crossgrounds 0.4.324 • publicação 808
+
+**Alinhamento e disparo.** A montagem centraliza a lente pelo cano depois de aplicar os acessórios. Conferidas 97 combinações no Studio, sendo 25 G.I. e 24 de cada uma das outras três ópticas físicas. Todas ficaram abaixo de 0,0001 stud de desvio lateral na geometria. Reforçados o coice da arma e a reação de câmera, mantendo amortecimento com zoom. Silenciadores, incluindo o integrado da AS VAL, ocultam o clarão. Na [ODEN com XRK](artifacts/armeiro-0.4.324/oden.jpg), captura da build intermediária 323, a transparência mínima do clarão em 25 quadros foi 1. Feixe e luz no mundo só ativaram sem supressão no teste isolado.
+
+**Acessórios e [armeiro](artifacts/armeiro-0.4.324/armeiro.jpg).** ODEN e AS VAL receberam carregadores de 15 e 30 nos níveis de arma 3 e 16. ODEN recebeu protetor reforçado no 9 e cano longo no 21. As variantes reutilizam malhas nativas redimensionadas. A prévia restaurou as dimensões originais após alternar os carregadores, cano e protetor. A tela clássica libera o espaço da pausa e a seleção ampla mostra lista, modelo, atributos e ações simultaneamente em 1297 × 513.
+
+**Validação.** Passaram 44 casos entre ArsenalVisual, ArsenalRound, WeaponRecoil, AX50Prototype, OpticalTransition e Plan8Arsenal, incluindo o caso de cliente. Onze fontes funcionais mais VersionInfo conferidas no disco e Studio. HUD 0.4.324 em Play. Scripts isolados durante Play reativados antes da publicação confirmada pela API às 23:05:56 UTC. Pendentes Player publicado, Xbox, Neo, balanceamento em partida e inspeção visual individual de todas as combinações. O cano pode receber uma malha dedicada posteriormente.
+
+## 01/01/2027 — Crossgrounds 0.4.313 • publicação 805
+
+A Scout 2,75× agora usa o eixo lateral do cano para posicionar a ocular e neutraliza o deslocamento horizontal ao completar a mira. Na M4A1, a lente original estava deslocada 0,018 stud. Em Play a ocular chegou a 2,88 px de desvio horizontal antes da correção e marcou 0,00 px nas amostras posteriores em repouso e [em rajada](artifacts/opticas-0.4.313/scout.jpg). Passaram os cinco casos de AX50Prototype, incluindo a regressão da Scout. AX50Optics e VersionInfo conferidos no Studio, HUD 0.4.313, scripts isolados para Play restaurados e publicação 805 confirmada via API. Outras armas e Player publicado ainda pendentes de verificação.
+
+## 01/01/2027 — Crossgrounds 0.4.312 • publicação 802
+
+**Primeira pessoa.** Corrigido o desvio lateral ao agachar e reduzida a inclinação de fuzis de 31° para 11°. Compare a [M4A1 anterior](artifacts/controles-0.4.303/agachado.jpg) com a [pose atual](artifacts/opticas-0.4.312/agachado.jpg). A intensidade visual do coice diminui com a ampliação. A ocular 3D usa a menor dimensão da janela e limita a aproximação ao concluir a mira. Capturas da [Scout 2,75× em rajada](artifacts/opticas-0.4.312/rajada.jpg) e da [AX-50 em 8×](artifacts/opticas-0.4.312/ax50.jpg). Nas reflex de 1,35× XRK e G.I. foi removida a placa adicional onde era criada e ajustada a distância do olho. A [XRK](artifacts/opticas-0.4.312/xrk.jpg) tem anel mais discreto e preserva a base integrada à malha da armação.
+
+**Armamentos.** [Classes](artifacts/opticas-0.4.312/classes.jpg) sem cartões de habilidades futuras e com valores da montagem em lugar de barras decorativas. [Catálogo](artifacts/opticas-0.4.312/catalogo.jpg) e [armeiro](artifacts/opticas-0.4.312/armeiro.jpg) compartilham categorias horizontais, linhas compactas, XP separado da imagem e prévia 3D à direita a partir de 670 unidades de largura. Mantidos resumo com três atributos prioritários e lista expandida. A janela de 1297 × 513 ainda requer rolagem para ver os atributos e ferramentas.
+
+**Validação.** Em Play, 27 casos passaram entre WeaponRecoil, AX50Prototype, OpticalTransition e Plan8Arsenal, incluindo o caso do cliente. Teste de enquadramento com deslocamento simulado em 1297 × 513 e 720 × 1280, com três campos de visão. Conferidos HUD 0.4.312, Ctrl na M4A1, XRK, Scout em rajada, AX-50 em 4× e 8×, acesso pelo menu, seleção da Scout pela navegação de teste e retorno ao catálogo. Os dois scripts ofuscados isolados durante Play foram reativados antes da publicação. Nove fontes funcionais desde 0.4.303 e VersionInfo compilaram e coincidiram entre disco e Studio. A API confirmou a publicação 802 às 21:00:12 UTC.
+
+**Pendências.** Falta validar no Player publicado, Xbox, tema Neo e demais combinações de armas e ópticas, incluindo a G.I. O Studio indicou falta de permissão para o mapa de metalicidade 12104722780 do estojo ejetado da AX-50.
+
 ## 01/01/2027 — Crossgrounds 0.4.303 • publicação 799
 
 **Teclado.** M abre a pausa, B seleciona kits e T abre a votação. Q/E navegam entre categorias de menus. Em combate, Q troca armas e E interage. Mantidos WASD, Espaço, Shift esquerdo para correr, Ctrl esquerdo para agachar, C para deslizar, R para recarregar, 1/2/3 e roda para armas, V para câmera, X para ombro, Alt esquerdo para trava, L para sair e botões do mouse para tiro e mira. Ctrl agora agacha enquanto pressionado por padrão. Alternância explícita continua disponível. Ctrl também rasteja no Get Out. Z alterna os níveis das miras variáveis. A migração de controles v3 identifica os padrões anteriores pelos valores, preserva as demais escolhas e busca alternativas em caso de colisão. Uma escolha manual idêntica ao padrão antigo é indistinguível do próprio padrão.

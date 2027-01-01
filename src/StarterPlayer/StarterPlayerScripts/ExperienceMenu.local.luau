@@ -319,11 +319,12 @@ resize=function(animate)
  if neoSurface then
   modifier.Scale=scale
   local margin=math.clamp(v.X*.03,16,48)
-  w=(v.X-margin*2)/scale h=math.min(760,(v.Y-20)/scale)panel.Size=UDim2.fromOffset(w,h)
+  w=(v.X-margin*2)/scale h=neoLoadout and ctfLoadout and math.max(240,(v.Y-48)/scale) or math.min(760,(v.Y-20)/scale)panel.Size=UDim2.fromOffset(w,h)
  end
  shade.BackgroundTransparency=1
  backdropActive=neoSurface syncBackdrop()
  local fade=fullBackdrop:FindFirstChild('NeoFade')or Instance.new('UIGradient')fade.Name='NeoFade'fade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.6,.08),NumberSequenceKeypoint.new(1,.28)})fade.Enabled=neoSurface fade.Parent=fullBackdrop
+ header.Visible=not (neoLoadout and ctfLoadout)
  header.TextSize=20 header.Position=UDim2.fromOffset(0,0)header.Size=UDim2.new(1,0,0,30)
  header.TextColor3=Theme.Colors.Text
  panel:SetAttribute("SettingsOverhaul",configActive)
@@ -334,6 +335,9 @@ resize=function(animate)
   if categories[page]and page~='Options'and not categoryButtons[page]then buildCategories(page)end
   siblingTabs.Visible=false
   NeoSettings.Apply({Page=page,Categories=categories,Titles=titles,Panes=panes,Lists=lists,Panel=panel,Subtitle=subtitle,BindingTabs=bindingTabs,Width=w,Height=h})
+  if neoLoadout and ctfLoadout then
+   panes.Detail.Position=UDim2.new() panes.Detail.Size=UDim2.new(1,0,1,-38)
+  end
   if neoLoadout then subtitle.Visible=false panes.Detail.Back.Text='‹  ARMAMENTOS' lists.Detail.Position=UDim2.fromOffset(8,h<450 and 52 or 64) lists.Detail.Size=UDim2.new(1,-24,1,h<450 and -60 or -72)end
  elseif configActive then
   local adaptive=Adaptive.Settings(w,h,page=="Bindings")
@@ -407,7 +411,7 @@ resize=function(animate)
    if not categories[page] then table.insert(stack,"Detail") end
   end
  end
- local armamentFocused=page=='Loadout' and player:GetAttribute('ArsenalFocused')==true
+ local armamentFocused=page=='Loadout'
  if armamentFocused then stack={'Detail'} end
  if page~="Main" and not simple and not categoryButtons.Options then buildCategories("Options") end
  if controlLeaf and not categoryButtons[leafParent[page]] then buildCategories(leafParent[page]) end

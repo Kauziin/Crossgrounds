@@ -2,14 +2,13 @@
 local View={}
 local Theme=require(script.Parent.MenuTheme)
 local Style=Theme.Style
-local StylePolicy=require(game.ReplicatedStorage.Crossgrounds.InterfaceStylePolicy)
 local Art=require(game.ReplicatedStorage.Crossgrounds.AttachmentArt)
 local Icons=require(game.ReplicatedStorage.Crossgrounds.InterfaceIcons)
 local Accent=require(script.Parent:WaitForChild('AccentTheme'))
 local Career=require(script.Parent:WaitForChild('CareerClient'))
 local Policy=require(game.ReplicatedStorage.Crossgrounds.CareerPolicy)
 local Unlocks=require(game.ReplicatedStorage.Crossgrounds.UnlockCatalog)
-local names={['ASSAULT RIFLES']='Fuzis de Assalto',['LIGHT MACHINE GUNS']='Metralhadoras',['MARKSMAN RIFLES']='Atirador',['SNIPER RIFLES']='Precisão',['SUBMACHINE GUNS']='Submetralhadoras',LEGACY='Clássicas',SPECIAL='Especiais',PISTOLS='Pistolas',SHOTGUNS='Escopetas',MELEE='Corpo a corpo',optic='Mira',muzzle='Boca',barrel='Cano',underbarrel='Acoplamento',magazine='Carregador',stock='Coronha',laser='Laser',fireControl='Disparo',ammunition='Munição',mount='Montagem',auxiliary='Auxiliares'}
+local names={guard='Protetor',['ASSAULT RIFLES']='Fuzis de Assalto',['LIGHT MACHINE GUNS']='Metralhadoras',['MARKSMAN RIFLES']='Atirador',['SNIPER RIFLES']='Precisão',['SUBMACHINE GUNS']='Submetralhadoras',LEGACY='Clássicas',SPECIAL='Especiais',PISTOLS='Pistolas',SHOTGUNS='Escopetas',MELEE='Corpo a corpo',optic='Mira',muzzle='Boca',barrel='Cano',underbarrel='Acoplamento',magazine='Carregador',stock='Coronha',laser='Laser',fireControl='Disparo',ammunition='Munição',mount='Montagem',auxiliary='Auxiliares'}
 local function object(class,name,parent)
  local o=Instance.new(class) o.Name=name o:SetAttribute('CascadeDecoration',true)
  if o:IsA('GuiObject') then o.BackgroundTransparency=1 o.BorderSizePixel=0 end o.Parent=parent return o
@@ -29,7 +28,7 @@ function View.new(parent,options)
  local self={} local nav=options.Navigation local player=options.Player local category=options.Category
  local rows={} local controls={} local connections={} local dead=false local width=1000 local reflow local currentId
  local accessories=options.Accessories local categoryButtons={} local toolButtons={}
- local previewOn=true local togglePreview local previewControl
+ local previewOn=false local togglePreview local previewControl
  local root=object('Frame','ArsenalSelection',parent) root.Size=UDim2.fromScale(1,1) self.Root=root
  local left=object('Frame','Categories',root) surface(left) left.Visible=not accessories
  local center=object('Frame','Catalog',root) surface(center)
@@ -60,11 +59,28 @@ function View.new(parent,options)
  local detailText=label(description,'Description','',13) detailText.TextYAlignment=Enum.TextYAlignment.Top detailText.Size=UDim2.new(1,-8,0,0) detailText.AutomaticSize=Enum.AutomaticSize.Y
  local statsTitle=label(statsPanel,'Selection','ATRIBUTOS EFETIVOS',18) statsTitle.Font=Enum.Font.GothamBold statsTitle.Position=UDim2.fromOffset(14,8) statsTitle.Size=UDim2.new(1,-28,0,40)
  local statsList=scrolling(statsPanel,'Attributes') local statRows={}
- for i,v in {{'damage','Dano',''},{'rpm','Cadência',' RPM'},{'spreadDegrees','Dispersão','°',-1},{'controlRollDegrees','Recuo lateral','°',-1},{'recoilPush','Coice',' studs',-1},{'movementMultiplier','Movimento','×'},{'range','Alcance',' studs'},{'capacity','Capacidade',''},{'reloadSeconds','Recarga',' s',-1},{'adsMultiplier','Vel. ao mirar','×'},{'adsMotionMultiplier','Balanço ao mirar','×',-1}} do
+ for i,v in {{'damage','Dano',''},{'rpm','Cadência',' RPM'},{'spreadDegrees','Dispersão','°',-1},{'controlRollDegrees','Recuo lateral','°',-1},{'recoilPush','Coice',' studs',-1},{'movementMultiplier','Mobilidade','×'},{'range','Alcance',' studs'},{'capacity','Capacidade',''},{'reloadSeconds','Tempo de recarga',' s',-1},{'adsMultiplier','Velocidade de mira','×'},{'adsMotionMultiplier','Balanço ao mirar','×',-1}} do
   local row=object('Frame',v[1],statsList) row.LayoutOrder=i row.Size=UDim2.new(1,-4,0,25)
   local text=label(row,'Value','',13) text.Size=UDim2.new(1,-48,1,0)
-  local arrows=label(row,'Delta','',12) arrows.Position=UDim2.new(1,-48,0,0) arrows.Size=UDim2.fromOffset(48,24)
-  statRows[v[1]]={index=i,frame=row,text=text,arrows=arrows,title=v[2],suffix=v[3],direction=v[4] or 1}
+  text.TextWrapped=false text.TextTruncate=Enum.TextTruncate.AtEnd
+  local change=label(row,'Change','',16)
+  local result=label(row,'Result','',16)
+  for _,field in {change,result} do
+   field.TextWrapped=false field.TextTruncate=Enum.TextTruncate.AtEnd
+   field.TextXAlignment=Enum.TextXAlignment.Right
+  end
+  local arrows=object('Frame','Delta',row) arrows.Position=UDim2.new(1,-38,0,0) arrows.Size=UDim2.new(0,36,1,0)
+  for j=1,3 do
+   local mark=object('Frame','Mark'..j,arrows)
+   mark.Size=UDim2.fromOffset(10,18) mark.AnchorPoint=Vector2.new(.5,.5)
+   mark.Position=UDim2.new(0,30-(j-1)*11,.5,0) mark.Visible=false
+   for _,sign in {-1,1} do
+    local stroke=object('Frame','Stroke',mark) stroke.BackgroundTransparency=0
+    stroke.AnchorPoint=Vector2.new(.5,.5) stroke.Size=UDim2.fromOffset(2,10)
+    stroke.Position=UDim2.new(.5,0,.5,sign*4) stroke.Rotation=sign*31
+   end
+  end
+  statRows[v[1]]={index=i,frame=row,text=text,result=result,changeLabel=change,arrows=arrows,title=v[2],suffix=v[3],direction=v[4] or 1}
  end
  local tools=scrolling(root,'Utilities',true)
  local footer=label(root,'Information','',13) footer.TextColor3=Color3.fromRGB(179,210,222)
@@ -84,19 +100,26 @@ function View.new(parent,options)
   local thumbnail local statusMark local lock local cardXP
   if entry and not accessories then
    local track=object('Frame','WeaponXPBar',b) track.BackgroundTransparency=0 track.BackgroundColor3=Color3.fromRGB(32,53,64)
-   track.Position=UDim2.new(0,58,1,-8) track.Size=UDim2.new(1,-72,0,4)
+   track.Position=UDim2.new(0,46,1,-5) track.Size=UDim2.new(1,-62,0,2)
    cardXP=object('Frame','Fill',track) cardXP.BackgroundTransparency=0 cardXP.BackgroundColor3=Color3.fromRGB(65,220,229)
   end
   if entry and accessories then
    thumbnail=object('ImageLabel','AttachmentArt',b) Art.Apply(thumbnail,entry.id)
+   local badge=entry.id:match("_mag_(%d+)$") or ({ak_47_stock="AK",fal_stock="FAL",scar_h_stock="SCAR",oden_mag_15="15",oden_mag_30="30",as_val_mag_15="15",as_val_mag_30="30",oden_guard="−28%",oden_long="+15%"})[entry.id]
+   if badge then
+    thumbnail.Image=""
+    local tag=label(thumbnail,'Variant',badge,15)
+    tag.TextXAlignment=Enum.TextXAlignment.Center tag.Size=UDim2.fromScale(1,1)
+    tag.TextColor3=Color3.fromRGB(102,223,226)
+   end
    statusMark=object('Frame','EquippedMark',b) statusMark.BackgroundColor3=Color3.fromRGB(40,230,235) statusMark.BackgroundTransparency=0 statusMark.Size=UDim2.fromOffset(6,6) statusMark.Position=UDim2.new(1,-14,.5,-3) Instance.new('UICorner',statusMark).CornerRadius=UDim.new(1,0)
    b:SetAttribute('ArsenalItemStatus',entry.status)
    lock=Icons.Image(b,'lock-keyhole',16,Color3.fromRGB(184,199,209)) or label(b,'Locked','🔒',14)
    lock.Name='Locked' lock.Position=UDim2.new(1,-25,.5,-8) lock.Size=UDim2.fromOffset(16,16)
   end
   local diamond=object('Frame','FocusDiamond',b) diamond.Rotation=45 diamond.BackgroundColor3=Color3.fromRGB(226,252,255) diamond.Size=UDim2.fromOffset(7,7) diamond.Position=UDim2.new(0,5,.5,-3) diamond.Visible=false
-  nav:Connect(b,callback) nav:SetActions(b,{custom=entry and not accessories and options.Custom and function() options.Custom(entry) end or nil,reset=accessories and Style.IsNova()and function()togglePreview()end or nil})
-  if accessories then b:SetAttribute('MenuResetLabel','Alternar prévia')end
+  nav:Connect(b,callback) nav:SetActions(b,{custom=entry and not accessories and options.Custom and function() options.Custom(entry) end or nil,reset=accessories and function()togglePreview()end or nil})
+  if accessories then b:SetAttribute('MenuResetLabel','Alternar zoom')end
   local r={Button=b,Edge=edge,Name=t,Status=sub,Icon=icon,Diamond=diamond,Entry=entry,Art=thumbnail,Mark=statusMark,Lock=lock,XP=cardXP} table.insert(controls,r) return r
  end
  local function inspect(entry)
@@ -112,14 +135,14 @@ function View.new(parent,options)
    r.Edge.Thickness=on and 2 or 1 r.Edge.Transparency=on and 0 or selected and .15 or contrast and .25 or .65
    r.Button.BackgroundTransparency=Style.Id()==1 and not on and not selected and 1 or Style.Id()>0 and .28 or .06
    if Style.IsNova()then r.Button.BackgroundTransparency=contrast and 0 or(on or selected)and .45 or 1 if not on and not selected then r.Edge.Transparency=1 end end
-   if Style.Id()>0 and not on and not selected then r.Edge.Transparency=1 end
+   if not on and not selected and not contrast then r.Edge.Transparency=1 r.Button.BackgroundTransparency=r.Entry and .62 or 1 end
    r.Button.BackgroundColor3=on and Color3.fromRGB(14,63,72) or selected and Color3.fromRGB(13,46,54) or Color3.fromRGB(15,35,43)
    if r.Art then r.Art.ImageTransparency=r.Entry.available==false and .25 or 0 r.Mark.Visible=r.Entry.equipped==true r.Button:SetAttribute('ArsenalItemStatus',r.Entry.status) end
    if r.Lock then
     r.Lock.Visible=r.Entry.available==false
     if r.Lock.Visible then r.Button.BackgroundTransparency=.04 r.Button.BackgroundColor3=Color3.fromRGB(8,17,23) end
    end
-   if r.XP then local level,fraction=progress(r.Entry.id) r.XP.Parent.Visible=level~=nil r.XP.Size=UDim2.fromScale(fraction or 0,1) end
+   if r.XP then local level,fraction=progress(r.Entry.id) r.XP.Parent.Visible=level~=nil and (fraction or 0)>0 r.XP.Size=UDim2.fromScale(fraction or 0,1) end
    if r.Entry then r.Status.TextColor3=r.Entry.equipped and Color3.fromRGB(91,234,199) or r.Entry.available==false and Color3.fromRGB(160,176,184) or Color3.fromRGB(168,201,214) end
   end end
  end
@@ -144,9 +167,8 @@ function View.new(parent,options)
   for i,r in rows do
    r.Button.NextSelectionUp=rows[i-1] and rows[i-1].Button or categoryButtons[category]
    r.Button.NextSelectionDown=rows[i+1] and rows[i+1].Button or toolButtons[1]
-   if not accessories and not Style.IsNova()then r.Button.NextSelectionLeft=categoryButtons[category] end
   end
-  for _,b in categoryButtons do if accessories or Style.IsNova()then b.NextSelectionDown=rows[1] and rows[1].Button else b.NextSelectionRight=rows[1] and rows[1].Button end end
+  for _,b in categoryButtons do b.NextSelectionDown=rows[1] and rows[1].Button end
   local initial=rows[1] for _,r in rows do if r.Entry.id==wanted or not wanted and r.Entry.equipped then initial=r end end
   if initial then inspect(initial.Entry) end items.CanvasPosition=Vector2.zero
   if reflow then reflow() end if wanted and initial then nav:Focus(initial.Button) end paint(nav:GetFocus())
@@ -162,8 +184,9 @@ function View.new(parent,options)
    if not expanded and (a.change or 0)~=(b.change or 0) then return (a.change or 0)>(b.change or 0) end
    return a.index<b.index
   end)
+  local aChanged=(ordered[1].change or 0)>=.005
   for index,row in ordered do
-   row.frame.Visible=expanded or index<=3
+   row.frame.Visible=expanded or (aChanged and row.change>=.005 or not aChanged and index<=3)
    row.frame.LayoutOrder=index
   end
   statsList.CanvasPosition=Vector2.zero
@@ -188,18 +211,33 @@ function View.new(parent,options)
  function self:SetStatistics(value,baseline)
   for key,row in statRows do
    local v=value and value[key] local base=baseline and baseline[key]
-   local function fmt(n) return string.format(n%1==0 and '%.0f' or '%.2f',n) end
-   row.text.Text=row.title..'   '..(typeof(v)=='number' and fmt(v)..row.suffix or '—')
+   local function fmt(n) return (string.format(n%1==0 and '%.0f' or '%.2f',n):gsub('%.',',')) end
+   row.text.Text=row.title
+   row.result.Text=typeof(v)=='number' and fmt(v)..row.suffix or '—'
+   row.changeLabel.Text=''
    local delta=type(v)=='number' and type(base)=='number' and math.abs(base)>1e-6 and (v-base)/math.abs(base)*row.direction or 0
-   local magnitude=math.abs(delta)
+   local magnitude=math.round(math.abs(delta)*1000)/1000
    row.change=magnitude
-   if magnitude>=.005 then
-    row.text.Text=row.title.."   "..fmt(base).." → "..fmt(v)..row.suffix
+   local count=magnitude<.005 and 0 or magnitude<.10 and 1 or magnitude<.25 and 2 or 3
+   local color=delta>0 and Color3.fromRGB(101,232,177) or Color3.fromRGB(255,143,136)
+   if count>0 then
+    local percent=delta*row.direction*100
+    local change=string.format("%+.1f%%",percent):gsub("%.0%%","%%"):gsub("%.",",")
+    row.changeLabel.Text=change row.changeLabel.TextColor3=color
    end
-   row.arrows.Text=magnitude<.005 and '' or string.rep(delta>0 and '▲' or '▼',magnitude<.10 and 1 or magnitude<.25 and 2 or 3)
-   row.arrows.TextColor3=delta>0 and Color3.fromRGB(101,232,177) or Color3.fromRGB(255,143,136)
+   row.frame:SetAttribute("Impact",count)
+   for j=1,3 do
+    local mark=row.arrows["Mark"..j] mark.Visible=j<=count mark.Rotation=delta>0 and 0 or 180
+    for _,stroke in mark:GetChildren() do stroke.BackgroundColor3=color end
+   end
   end
   summarize()
+ end
+ function self:ChooseSlot(key)
+  if not categoryButtons[key] then return end
+  category=key renderItems()
+  local target=self:DefaultFocus()
+  if target then nav:Focus(target) end
  end
  function self:Cycle(step)
   if #options.Categories==0 then return end local i=table.find(options.Categories,category) or 1 category=options.Categories[(i-1+step)%#options.Categories+1] renderItems() if rows[1] then nav:Focus(rows[1].Button) end
@@ -212,85 +250,90 @@ function View.new(parent,options)
   refreshXP()
  end))
  reflow=function()
-  local s=scale() local gap=12 local compact=width<650 local top=options.Top and options.Top() or 64
-  local height=math.max(420,options.Height and options.Height() or 530)
-  for _,r in controls do nav:SetActions(r.Button,{custom=r.Entry and not accessories and options.Custom and function()options.Custom(r.Entry)end or nil,reset=accessories and Style.IsNova()and function()togglePreview()end or nil})end
-  if Style.IsNova()then
-   local wide=width>=900 local showPreview=not accessories or previewOn
-   local rh=math.clamp(options.Height and options.Height()or 530,180,520)local strip=math.ceil(48*s)
-   local side=wide and showPreview and math.floor(width*.49)or 0
-   local cw=width-(side>0 and side+28 or 0)local cy=top+strip+12
-   left.Visible=false categories.Parent=root categories.AutomaticCanvasSize=Enum.AutomaticSize.X categories.UIListLayout.FillDirection=Enum.FillDirection.Horizontal
-   categories.Position=UDim2.fromOffset(0,top)categories.Size=UDim2.new(1,accessories and -180 or 0,0,strip)
-   for _,p in {center,right,statsPanel}do p.BackgroundTransparency=1 local e=p:FindFirstChildOfClass('UIStroke')if e then e.Transparency=1 end end
-   center.Position=UDim2.fromOffset(0,cy)center.Size=UDim2.fromOffset(cw,rh)
-   heading.Visible=false items.Position=UDim2.fromOffset(4,4)items.Size=UDim2.new(1,-12,1,-8)
-   local rx=side>0 and cw+28 or 0 local rw=side>0 and side or width local ry=side>0 and cy or cy+rh+16
-   right.Visible=true right.Position=UDim2.fromOffset(rx,ry)right.Size=UDim2.fromOffset(rw,showPreview and 300 or 92)
-   self.PreviewPosition=right.Position+UDim2.fromOffset(8,96)self.PreviewSize=UDim2.fromOffset(rw-16,200)
-   local sy=ry+(showPreview and 312 or 100)
-   statsPanel.Position=UDim2.fromOffset(rx,sy)statsPanel.Size=UDim2.fromOffset(rw,250*s)
-   description.Position=UDim2.fromOffset(8,42)description.Size=UDim2.new(1,-16,0,48*s)
-   statsList.Position=UDim2.fromOffset(8,96*s)statsList.Size=UDim2.new(1,-16,1,-104*s)
-   for _,r in controls do
-    local cat=r.Category~=nil local utility=table.find(toolButtons,r.Button)
-    r.Button.Size=(cat or utility)and UDim2.fromOffset(math.clamp(#r.Name.Text*8+40,130,260)*s,44*s)or UDim2.new(1,-8,0,68*s)
-    local inset=r.Art and 92 or r.Entry and 58 or 16
-    r.Icon.Position=UDim2.fromOffset(14,0)r.Icon.Size=UDim2.new(0,36,1,0)
-    r.Name.Position=UDim2.fromOffset(inset,(cat or utility)and 0 or 8)r.Name.Size=UDim2.new(1,-inset-12,0,(cat or utility)and 44*s or 30*s)r.Name.TextSize=(cat or utility)and 14 or 16
-    r.Status.Position=UDim2.fromOffset(inset,34*s)r.Status.Size=UDim2.new(1,-inset-12,0,30*s)r.Status.Visible=not cat and not utility and r.Status.Text~=''
-    if r.Art then r.Art.Position=UDim2.fromOffset(14,8*s)r.Art.Size=UDim2.fromOffset(64*s,50*s)end
-   end
-   if previewControl then previewControl.Button.Visible=true previewControl.Button.Position=UDim2.new(1,-172,0,top)previewControl.Button.Size=UDim2.fromOffset(172,44*s)previewControl.Name.Text=previewOn and 'Ocultar prévia'or 'Mostrar prévia'previewControl.Name.Position=UDim2.fromOffset(12,0)previewControl.Name.Size=UDim2.new(1,-24,1,0)previewControl.Name.TextSize=14 end
-   local bottom=math.max(cy+rh,sy+250*s)
-   tools.Visible=#toolButtons>0 tools.Position=UDim2.fromOffset(0,bottom+12)tools.Size=UDim2.new(1,0,0,52*s)
-   footer.Position=UDim2.fromOffset(4,bottom+72*s)footer.Size=UDim2.new(1,-8,0,44*s)footer.Text=options.Information and options.Information()or ''
-   self.TotalHeight=footer.Position.Y.Offset+footer.Size.Y.Offset+8 paint(nav:GetFocus())return
+  local s=scale() local top=options.Top and options.Top() or 64
+  for _,r in controls do nav:SetActions(r.Button,{custom=r.Entry and not accessories and options.Custom and function()options.Custom(r.Entry)end or nil,reset=accessories and function()togglePreview()end or nil})end
+  local wide=width>=670
+  local showPreview=true
+  local strip=math.ceil(44*s)
+  local cy=top+strip+8
+  local height=math.clamp((options.Height and options.Height() or 530)-strip-52*s,166,960)
+  local split=wide and showPreview and width>=930*math.min(s,1.35)
+  local dock=split and height>=410*s
+  local cw=wide and math.floor(width*(dock and .34 or .40)) or width
+  local rx=wide and cw+28 or 0 local rw=width-rx
+  local comparison=dock and math.floor(math.clamp(height*.39,222*s,300*s)) or 0
+  local listHeight=dock and math.min(height-comparison-16,math.max(80,#rows*(52*s+5)+8)) or height
+  local ry=wide and cy or cy+height+10
+  local toggleWidth=accessories and math.ceil(166*s) or 0
+  left.Visible=false heading.Visible=false footer.Visible=false
+  categories.Parent=root categories.AutomaticCanvasSize=Enum.AutomaticSize.X
+  categories.UIListLayout.FillDirection=Enum.FillDirection.Horizontal
+  categories.Position=UDim2.fromOffset(0,top) categories.Size=UDim2.new(1,-toggleWidth,0,strip)
+  for _,panel in {center,right,statsPanel} do
+   panel.BackgroundTransparency=1 panel.UIStroke.Transparency=1
   end
-  if previewControl then previewControl.Button.Visible=false end
-  left.Visible=not accessories categories.Parent=accessories and center or left categories.AutomaticCanvasSize=accessories and Enum.AutomaticSize.X or Enum.AutomaticSize.Y categories.UIListLayout.FillDirection=accessories and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical right.Visible=true
-  local architecture=StylePolicy.Arsenal(width,accessories,Style.Id())local modern=architecture.Modern
-  local rightWidth=architecture.Right
-  local side=modern and architecture.Side or accessories and 0 or compact and width or math.clamp(width*.22,170,240)
-  for _,p in {left,center,right,statsPanel}do Style.Surface(p,p==center and 'panel' or 'inner')end
-  local x=(accessories or compact) and 0 or side+gap local y=top+(compact and not accessories and 174 or 0)
-  local centerWidth=width-x-(rightWidth>0 and rightWidth+gap or 0)
-  left.Position=UDim2.fromOffset(0,top) left.Size=UDim2.fromOffset(side,compact and 162 or height)
-  center.Position=UDim2.fromOffset(x,y) center.Size=UDim2.fromOffset(centerWidth,height)
-  local stripHeight=math.ceil(46*s)
-  if accessories then categories.Position=UDim2.fromOffset(12,10) categories.Size=UDim2.new(1,-24,0,stripHeight) heading.Visible=false
-  else categories.Position=UDim2.fromOffset(8,46) categories.Size=UDim2.new(1,-16,1,-54) heading.Visible=true heading.Position=UDim2.fromOffset(16,8) heading.Size=UDim2.new(1,-32,0,40) end
-  items.UIListLayout.Padding=UDim.new(0,accessories and 6 or 8)
-  local itemY=accessories and stripHeight+22 or 54 items.Position=UDim2.fromOffset(10,itemY) items.Size=UDim2.new(1,-20,1,-itemY-10)
-  local rx=rightWidth>0 and width-rightWidth or x local ry=rightWidth>0 and y or y+height+gap local rw=rightWidth>0 and rightWidth or centerWidth
-  local previewHeight=math.max(modern and 272 or 228,math.floor(height*(modern and .58 or .43)))
-  right.Position=UDim2.fromOffset(rx,ry) right.Size=UDim2.fromOffset(rw,previewHeight)
-  statsPanel.Position=UDim2.fromOffset(rx,ry+previewHeight+gap) statsPanel.Size=UDim2.fromOffset(rw,math.max(210,height-previewHeight-gap))
-  self.PreviewPosition=right.Position+UDim2.fromOffset(12,96) self.PreviewSize=UDim2.fromOffset(rw-24,previewHeight-104)
-  local descriptionHeight=math.ceil(30*s)
-  description.Position=UDim2.fromOffset(14,42) description.Size=UDim2.new(1,-28,0,descriptionHeight)
-  statsList.Position=UDim2.fromOffset(14,46+descriptionHeight) statsList.Size=UDim2.new(1,-28,1,-54-descriptionHeight)
-  statsList.UIListLayout.Padding=UDim.new(0,2) for _,v in statsList:GetChildren() do if v:IsA('Frame') then v.Size=UDim2.new(1,-4,0,math.ceil(22*s)) end end
+  center.Position=UDim2.fromOffset(0,cy) center.Size=UDim2.fromOffset(cw,listHeight)
+  items.Position=UDim2.fromOffset(4,3) items.Size=UDim2.new(1,-8,1,-6)
+  items.UIListLayout.Padding=UDim.new(0,5)
+  local header=math.ceil(42*s)
+  local ph=dock and height-header or showPreview and math.max(138,height-header-156*s) or 0
+  right.Position=UDim2.fromOffset(rx,ry) right.Size=UDim2.fromOffset(rw,header+ph)
+  detailName.Position=UDim2.fromOffset(6,0) detailName.Size=UDim2.new(.53,-8,0,header-6)
+  detailName.TextSize=22 xpText.TextSize=15 detailName.TextWrapped=false detailName.TextTruncate=Enum.TextTruncate.AtEnd
+  xpText.Position=UDim2.fromScale(.53,0) xpText.Size=UDim2.new(.47,-6,0,header-6)
+  xpText.TextXAlignment=Enum.TextXAlignment.Right
+  xpBack.Position=UDim2.fromOffset(6,header-5) xpBack.Size=UDim2.new(1,-12,0,3)
+  self.PreviewPosition=right.Position+UDim2.fromOffset(0,header)
+  self.PreviewSize=UDim2.fromOffset(rw,ph)
+  local sy=dock and cy+listHeight+16 or ry+header+ph
+  local sh=dock and (expanded and height-listHeight-16 or math.min(height-listHeight-16,242*s)) or math.max(206*s,height-header-ph)
+  statsPanel.Position=UDim2.fromOffset(dock and 0 or rx,sy) statsPanel.Size=UDim2.fromOffset(dock and cw or rw,sh)
+  statsPanel.BackgroundTransparency=.48 statsPanel.BackgroundColor3=Color3.fromRGB(10,26,32)
+  statsTitle.Position=UDim2.fromOffset(16,6) statsTitle.Size=UDim2.new(1,-32,0,30*s) statsTitle.TextSize=18 detailText.TextSize=15
+  description.Position=UDim2.fromOffset(16,34*s) description.Size=UDim2.new(1,-32,0,40*s)
+  statsList.Position=UDim2.fromOffset(16,78*s) statsList.Size=UDim2.new(1,-32,1,-82*s)
+  statsList.UIListLayout.Padding=UDim.new(0,2)
+  for _,row in statRows do
+   local compact=(dock and cw or rw)<440*s
+   row.frame.Size=UDim2.new(1,-6,0,(compact and 44 or 30)*s)
+   row.text.TextSize=16
+   row.text.Size=compact and UDim2.new(1,-40,.5,0) or UDim2.new(.47,-4,1,0)
+   row.changeLabel.Position=compact and UDim2.fromScale(0,.5) or UDim2.fromScale(.47,0)
+   row.changeLabel.Size=compact and UDim2.fromScale(.38,.5) or UDim2.fromScale(.20,1)
+   row.changeLabel.TextXAlignment=compact and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+   row.result.Position=compact and UDim2.fromScale(.38,.5) or UDim2.fromScale(.67,0)
+   row.result.Size=compact and UDim2.new(.62,-46,.5,0) or UDim2.new(.33,-48,1,0)
+  end
   for _,r in controls do
-   local utility=table.find(toolButtons,r.Button) local cat=r.Category~=nil
-   r.Button.Size=utility and UDim2.fromOffset(math.ceil((r.Name.Text:find('Restaurar') and 204 or 174)*s),math.ceil(36*s)) or cat and accessories and UDim2.fromOffset(math.ceil((#r.Name.Text>8 and 150 or 112)*s),stripHeight-5) or UDim2.new(1,-8,0,math.ceil((cat and 60 or r.Art and (modern and 72 or 44) or 64)*s))
-   local inset=r.Art and 92 or r.Entry and 58 or 20 r.Icon.Position=UDim2.fromOffset(15,0) r.Icon.Size=UDim2.new(0,36,1,0)
-   r.Name.Position=UDim2.fromOffset(inset,(utility or cat and accessories or r.Art) and 0 or 5)
-   r.Name.Size=UDim2.new(1,-inset-12,0,math.ceil((utility and 36 or cat and 48 or r.Art and 44 or 31)*s)) r.Name.TextSize=utility and 13 or 16
-   r.Status.Position=UDim2.fromOffset(inset,math.ceil(34*s)) r.Status.Size=UDim2.new(1,-inset-12,0,math.ceil(23*s)) r.Status.Visible=(not r.Art or modern) and r.Status.Text~=''
-   if r.Art then r.Art.Position=UDim2.fromOffset(12,3) r.Art.Size=UDim2.fromOffset(math.ceil(72*s),math.ceil(38*s)) r.Name.TextWrapped=false r.Name.TextTruncate=Enum.TextTruncate.AtEnd r.Name.Size=UDim2.new(1,-inset-26,0,math.ceil((modern and 34 or 44)*s))
-    if modern then r.Art.Position=UDim2.fromOffset(12,9)r.Art.Size=UDim2.fromOffset(math.ceil(72*s),math.ceil(50*s))r.Status.TextTruncate=Enum.TextTruncate.AtEnd r.Status.TextWrapped=false end end
+   local tab=r.Category or table.find(toolButtons,r.Button)
+   local inset=r.Art and 78*s or r.Entry and 46 or 14
+   r.Button.Size=tab and UDim2.fromOffset(math.clamp(#r.Name.Text*10+36,104,314)*s,strip-6) or UDim2.new(1,-8,0,52*s)
+   r.Icon.Position=UDim2.fromOffset(8,0) r.Icon.Size=UDim2.new(0,34,1,0)
+   local sub=r.Entry and not r.Art and r.Status.Text~=''
+   r.Name.TextWrapped=false r.Name.TextTruncate=Enum.TextTruncate.AtEnd
+   r.Name.Position=UDim2.fromOffset(inset,sub and 3*s or 0)
+   r.Name.Size=UDim2.new(1,-inset-(tab and 10 or 28),sub and 0 or 1,sub and 25*s or 0)
+   r.Name.TextSize=tab and 16 or 17
+   r.Status.Visible=sub==true r.Status.Position=UDim2.fromOffset(inset,25*s)
+   r.Status.Size=UDim2.new(1,-inset-18,0,20*s) r.Status.TextWrapped=false r.Status.TextTruncate=Enum.TextTruncate.AtEnd
+   if r.Art then r.Art.Position=UDim2.fromOffset(10*s,7*s) r.Art.Size=UDim2.fromOffset(60*s,38*s) end
   end
-  local bottom=math.max(y+height,statsPanel.Position.Y.Offset+statsPanel.Size.Y.Offset)
-  tools.Visible=#toolButtons>0 tools.Position=UDim2.fromOffset(x,bottom+8) tools.Size=UDim2.fromOffset(width-x,math.ceil(44*s))
-  footer.Position=UDim2.fromOffset(4,bottom+(#toolButtons>0 and math.ceil(54*s) or 12)) footer.Size=UDim2.new(1,-8,0,math.ceil(34*s))
-  footer.Text=options.Information and options.Information() or 'A  Confirmar   B  Voltar   LB / RB  Categorias'
-  self.TotalHeight=footer.Position.Y.Offset+footer.Size.Y.Offset+8
+  if previewControl then
+   previewControl.Button.Visible=toggleWidth>0 previewControl.Button.Position=UDim2.new(1,-toggleWidth,0,top)
+   previewControl.Button.Size=UDim2.fromOffset(toggleWidth,strip-6)
+   previewControl.Name.Text=previewOn and 'Ver acessório' or 'Ver arma inteira'
+   previewControl.Name.Size=UDim2.fromScale(1,1) previewControl.Name.Position=UDim2.new()
+   previewControl.Name.TextXAlignment=Enum.TextXAlignment.Center previewControl.Name.TextSize=16
+  end
+  local bottom=math.max(cy+height,sy+sh)
+  statsTitle.TextWrapped=false statsTitle.TextTruncate=Enum.TextTruncate.AtEnd
+  tools.Position=UDim2.fromOffset(0,bottom+8) tools.Size=UDim2.new(1,0,0,strip)
+  self.TotalHeight=bottom+strip+12 paint(nav:GetFocus())
  end
  function self:Layout(value) width=value reflow() return self.TotalHeight end
  togglePreview=function()previewOn=not previewOn reflow()if options.PreviewChanged then options.PreviewChanged(previewOn)end end
  if accessories then previewControl=button(root,'TogglePreview','Mostrar prévia','',function()togglePreview()end)end
- function self:PreviewVisible() return not Style.IsNova()or not accessories or previewOn end
+ function self:PreviewVisible() return true end
  function self:DefaultFocus() for _,r in rows do if r.Entry.equipped then return r.Button end end return rows[1] and rows[1].Button or categoryButtons[category] end
  function self:Destroy() if dead then return end dead=true for _,c in connections do c:Disconnect() end root:Destroy() end
  root.Destroying:Connect(function() dead=true for _,c in connections do c:Disconnect() end end)
