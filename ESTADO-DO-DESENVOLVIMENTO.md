@@ -1,5 +1,12 @@
 # Capture a Bandeira — Estado atual de desenvolvimento
 
+## 02/01/2027 — Crossgrounds 0.4.354 • publicação 828
+
+- 350 + 4 arquivos funcionais (FirstPersonLocomotion, CameraMotion, FirstPersonRenderer, CombatPresentation) = 354. VersionInfo, testes, documentação e limpeza externa à experiência não entram no cálculo. Os cinco fontes coincidiram entre disco e Studio. VersionHUD em Play mostrou 0.4.354. SavePlaceAsync e histórico confirmaram 828, anterior 818.
+- Nove perfis de primeira pessoa, intensidade progressiva até 30 studs/s e cadência limitada a 4,2 passos/s. Câmera, arma e braços compartilham fase. Deslizar suspende os passos e mantém o movimento próprio do slide. ADS amortecido pelo zoom. WeaponPose continua usando WeaponLocomotion em terceira pessoa.
+- Play no Studio, treino do Conflito com M4A1. A 25 studs/s e movimento de câmera em 35%, o peso de corrida foi de 0,279 para 0,007 ao mirar, voltou a 0,265 e caiu para 0,003 ao disparar por chamada ao controlador. Em outra execução, o servidor aceitou o slide e o peso caiu para 0,012. Passaram os 7 casos de Locomotion e 5 de FirstPersonLocomotion. Os dois scripts ofuscados preexistentes foram desativados para o Play e reativados antes da publicação. Sem inspeção visual individual das nove famílias, multiplayer, console ou Player publicado.
+- README da raiz criado com os sete jogos e estágios. Arquivados fora do checkout 571 arquivos (148 rastreados), inclusive exportação bruta, locks, resultados e cópias de trabalho. Preservados testes atuais, biblioteca Blender e documentos históricos. Arquivo local na pasta irmã Crossgrounds-Arquivo-20270102-0354.
+
 ## 02/01/2027 — Exportação OBJ do Arsenal
 
 - Exportação nativa do Studio em assets/blender/arsenal. O Studio ficou sem responder por cerca de 13 minutos e voltou sozinho. A montagem temporária AAA_OBJ_CG foi removida e a ausência foi confirmada. O lote bruto em artifacts/obj-export fica fora do Git.

@@ -1,1 +1,5 @@
 /test-runs/
+*.rbxl.lock
+*.rbxlx.lock
+/artifacts/*/work/
+/artifacts/**/*.before

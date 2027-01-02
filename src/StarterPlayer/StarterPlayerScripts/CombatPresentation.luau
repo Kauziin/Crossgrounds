@@ -62,7 +62,7 @@ local motion=require(game.ReplicatedStorage.Crossgrounds.CameraMotion).new()
 local Effects=require(game.ReplicatedStorage.Crossgrounds.WeaponEffects)
 local Query=require(game.ReplicatedStorage.Crossgrounds.ShotQuery)
 local Shot=require(game.ReplicatedStorage.Crossgrounds.ShotMath)
-local carry=require(game.ReplicatedStorage.Crossgrounds.WeaponLocomotion).new()
+local carry=require(game.ReplicatedStorage.Crossgrounds.FirstPersonLocomotion).new()
 local armRigs={} local previousYaw
 local aimFrame
 local initialized=false
@@ -463,6 +463,7 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  if sightProfile and sightProfile.physical then locked=true end
  if tool~=currentTool then
   clearLook()
+  carry:SetTool(tool)
   currentTool=tool equippedAt=os.clock() firedAt=-100 adsWeight=0 locomotion=Locomotion.new() removeViewmodel()
   if owned then buildViewmodel(tool) end
  elseif renderer and renderer.visualConfiguration~=tool:GetAttribute("VisualConfiguration") then
@@ -574,10 +575,19 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
  local localVelocity=rotation:VectorToObjectSpace(root.AssemblyLinearVelocity)
  local turnRate=previousYaw and math.clamp((yaw-previousYaw)/math.max(dt,.001),-4,4) or 0 previousYaw=yaw
  local cameraAmount=stability*setting("CameraMotion")*(setting("SimpleAnimations") and .15 or 1)
- local bob,lean,nod=motion:Update(dt,localVelocity,humanoid.FloorMaterial~=Enum.Material.Air,player:GetAttribute("SprintActive")==true,aiming,cameraAmount,turnRate,data.AdsMotionMultiplier)
- local runPose,runWeight,runPhase=carry:Update(dt,localVelocity,humanoid.FloorMaterial~=Enum.Material.Air,player:GetAttribute("SprintActive")==true,aiming,firing or tool:GetAttribute("Reloading") or tool:GetAttribute("Attacking"),setting("CameraMotion"))
- runPose=CFrame.identity:Lerp(runPose,stability)
- player:SetAttribute("WeaponRunWeight",runWeight) player:SetAttribute("CameraMotionPitch",nod)
+ local grounded=humanoid.FloorMaterial~=Enum.Material.Air
+ local sprintActive=player:GetAttribute("SprintActive")==true
+ local sliding=player:GetAttribute("SlideActive")==true
+ local interrupted=aiming or firing or tool:GetAttribute("Reloading")==true or tool:GetAttribute("Attacking")==true or sliding or character:GetAttribute("Crouching")==true
+ local horizontalVelocity=CFrame.Angles(0,yaw,0):VectorToObjectSpace(root.AssemblyLinearVelocity)
+ local runPose,runWeight,runPhase,walkWeight,armSwing=carry:Update(
+  dt,horizontalVelocity,grounded,sprintActive,interrupted,sliding)
+ local bob,lean,nod=motion:Update(dt,firstPerson and horizontalVelocity or localVelocity,grounded and not sliding,
+  sprintActive,aiming,cameraAmount,turnRate,data.AdsMotionMultiplier,
+  firstPerson and runPhase or nil,firstPerson and runWeight or nil)
+ local carryAmount=math.clamp(cameraAmount,0,1)
+ runPose=CFrame.identity:Lerp(runPose,carryAmount)
+ player:SetAttribute("WeaponRunWeight",runWeight*carryAmount) player:SetAttribute("CameraMotionPitch",nod)
  camera.CameraType=Enum.CameraType.Scriptable camera.CFrame=aimFrame*CFrame.new(bob+Vector3.new(0,0,punchDepth*cameraWeight*zoomDamping))*CFrame.Angles(nod,0,lean+math.rad(punchRoll)*cameraWeight*zoomDamping) camera.Focus=CFrame.new(focus)
  player:SetAttribute("CameraMotionOffset",bob) player:SetAttribute("CameraMotionRoll",lean)
  local baseFov=setting("FieldOfView")
@@ -623,7 +633,7 @@ RunService:BindToRenderStep("CTFCombatPresentation",Enum.RenderPriority.Camera.V
   local action=ActionMotion.Sample({equippedFor=os.clock()-equippedAt,ads=adsWeight,slide=loco.slide,land=loco.land,vertical=localMove.Y,firedAgo=os.clock()-firedAt})
   local adsMotion=1+(math.clamp(data.AdsMotionMultiplier or 1,0,2)-1)*adsWeight
   action.weapon=CFrame.new(0,recoilLift,0)*CFrame.identity:Lerp(loco.weapon,adsMotion*stability)*action.weapon
-  renderer:Render(deltaTime,camera,character,{crouch=crouchWeight,stability=stability,runPose=runPose,runWeight=runWeight,runPhase=runPhase,aimWalkSpeed=Vector3.new(localVelocity.X,0,localVelocity.Z).Magnitude,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=(data.AdsMotionMultiplier or 1)*stability,sight=sightProfile,zoomPower=power,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
+  renderer:Render(deltaTime,camera,character,{crouch=crouchWeight,stability=stability,runPose=runPose,runWeight=runWeight*carryAmount,runPhase=runPhase,walkWeight=walkWeight,armSwing=armSwing,recoil=recoil,pitch=recoilPitch,roll=roll,arc=arc,action=action,ads=adsWeight,adsMotionMultiplier=(data.AdsMotionMultiplier or 1)*stability,sight=sightProfile,zoomPower=power,firedAgo=os.clock()-firedAt,cooldown=data.Cooldown,recoilStrength=data.VisualRecoil and Kits.Weapons[weaponId].VisualRecoil and data.VisualRecoil.Push/math.max(.01,Kits.Weapons[weaponId].VisualRecoil.Push) or 1})
  elseif renderer then renderer:SetVisible(false) end
  local transition=scoped and (firstPerson and renderer and renderer.transition or ADS.Sample(adsWeight,sightProfile))
  if transition then Presentation.HipVisibility=transition.hip end

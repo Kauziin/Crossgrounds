@@ -142,12 +142,15 @@ function Renderer:Render(dt,camera,character,params)
   cf=cf:Lerp(aligned,settle)
  end
  cf*=Motion.Transform(axialKick,weight*opticWeight)
- -- Movement remains visible through ADS and is shared with the physical sight ray.
- local walk=(params.stability or 1)*math.clamp((params.aimWalkSpeed or 0)/16,0,1)*math.clamp(params.ads or 0,0,1)*weight
+ -- Add a small step in view space, then let the existing optical fit constrain it.
+ local phase=params.runPhase or 0
+ local sway,step=math.sin(phase),math.cos(phase*2)
+ local zoomDamping=math.clamp(1.5/(params.zoomPower or 1),.18,1)
+ local walk=(params.walkWeight or 0)*(params.ads or 0)*weight*zoomDamping
+  *math.clamp(params.adsMotionMultiplier or 1,0,2)*(1-reload.active)*(1-self.wall)
  if walk>.001 then
-  local phase=params.runPhase or 0
-  cf*=CFrame.new(math.sin(phase)*.014*walk,math.cos(phase*2)*.010*walk,0)
-   *CFrame.Angles(math.rad(math.cos(phase*2)*.24*walk),math.rad(math.sin(phase)*.24*walk),math.rad(math.sin(phase)*.16*walk))
+  cf=CFrame.new(sway*.017*walk,step*.011*walk,0)*cf
+   *CFrame.Angles(math.rad(step*.22*walk),math.rad(sway*.18*walk),math.rad(sway*.15*walk))
  end
  if sightEye and not self.optic then
   local lock=math.clamp((transition.alignment-.9)*10,0,1)*(1-reload.active)*(1-self.wall)
@@ -187,7 +190,10 @@ function Renderer:Render(dt,camera,character,params)
   arm.part.LocalTransparencyModifier=(self.optic or iron) and 0 or transition.arms
   local side=arm.side=="Right" and 1 or -1
   local hand=arm.hand+(side<0 and reload.hand+(action.support or Vector3.zero)*weight or bolt and bolt.hand*weight or Vector3.zero)
-  local elbow=Vector3.new(side*(.9+(.18+.36*math.sin(params.runPhase or 0))*(params.runWeight or 0)*weight),-.65,1.25)
+  -- Hands follow their grips while the two elbows counter-swing through the stride.
+  local swing=(params.runWeight or 0)*(params.armSwing or 1)*weight*(1-(params.ads or 0))*(1-reload.active)
+  local armStride=side*sway*swing
+  local elbow=Vector3.new(side*(.9+.13*swing),-.65+armStride*.24,1.25+armStride*.34)
 
   local a=cf:PointToWorldSpace(hand) local b=cf:PointToWorldSpace(elbow*self.scale)
   -- Continue the sleeve outside the near plane so its inner end stays off screen.
