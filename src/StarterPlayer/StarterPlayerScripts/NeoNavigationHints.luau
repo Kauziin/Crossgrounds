@@ -27,23 +27,26 @@ function Hints.new(parent)
   if context.Reset then table.insert(groups,{'rotate-ccw',gamepad and {'ButtonY'}or {'Y'},context.ResetLabel or 'Restaurar / retornar ao atual'})end
   if context.Options and gamepad then table.insert(groups,{'Settings',{'ButtonL3'},'Opções'})end
   if context.Group and gamepad then table.insert(groups,{'Frames',{'ButtonL2','ButtonR2'},'Grupos'})end
-  local key=input.Name..Icons:Platform()
+  local fs=game.Players.LocalPlayer:GetAttribute("SettingFontScale") or 1
+  local neo=root:FindFirstAncestor("NovaHub")~=nil
+  local size=math.round(17*fs)
+  local key=input.Name..Icons:Platform()..tostring(size)
   for _,g in groups do key..=g[1]..g[3]..table.concat(g[2],',')end
   if signature==key then fit()return end signature=key
   for _,v in root:GetChildren()do if v:IsA('GuiObject')then v:Destroy()end end
   local x=0
   for order,g in groups do
-   local captionWidth=math.ceil(TextService:GetTextSize(g[3],13,Enum.Font.GothamMedium,Vector2.new(1000,30)).X)
+   local captionWidth=math.ceil(TextService:GetTextSize(g[3],size,Enum.Font.GothamMedium,Vector2.new(1000,30)).X)
    local keyWidth=#g[2]*34
    local group=Instance.new('Frame')group.Name=g[3]group:SetAttribute('AccessibleLabel',g[3])group.BackgroundTransparency=1 group.Size=UDim2.fromOffset(keyWidth+8+captionWidth,28)group.LayoutOrder=order group.Parent=root
-   local caption=Instance.new('TextLabel')caption.Name='ActionText'caption.BackgroundTransparency=1 caption.Position=UDim2.fromOffset(keyWidth+8,0)caption.Size=UDim2.fromOffset(captionWidth,28)caption.Text=g[3]caption.TextSize=13 caption.Font=Enum.Font.GothamMedium caption.TextXAlignment=Enum.TextXAlignment.Left caption.Parent=group Accent.Role(caption,'TextColor3','Text')
+   local caption=Instance.new('TextLabel')caption.Name='ActionText'caption.BackgroundTransparency=1 caption.Position=UDim2.fromOffset(keyWidth+8,0)caption.Size=UDim2.fromOffset(captionWidth,28)caption.Text=g[3]caption.TextSize=neo and size or 17 caption.Font=Enum.Font.GothamMedium caption.TextXAlignment=Enum.TextXAlignment.Left caption.Parent=group Accent.Role(caption,'TextColor3','Text')
    for i,k in g[2]do
     local glyph
     if gamepad then glyph=Icons:Glyph(group,'Key'..i,k,28)
     else
      glyph=Instance.new('Frame')glyph.Name='Key'..i glyph.Size=UDim2.fromOffset(30,26)glyph.BackgroundTransparency=.45 glyph.BorderSizePixel=0 glyph.Parent=group Accent.Role(glyph,'BackgroundColor3','Card')
      Instance.new('UICorner',glyph).CornerRadius=UDim.new(0,5)
-     local t=Instance.new('TextLabel')t.Name='Keycap't.BackgroundTransparency=1 t.Size=UDim2.fromScale(1,1)t.Font=Enum.Font.GothamBold t.TextSize=11 t.Text=({Return='ENTER',Escape='ESC',Up='↑',Down='↓',Left='←',Right='→',LeftBracket='[',RightBracket=']'})[k]or Icons:Name(k)t.Parent=glyph Accent.Role(t,'TextColor3','Text')
+     local t=Instance.new('TextLabel')t.Name='Keycap't.BackgroundTransparency=1 t.Size=UDim2.fromScale(1,1)t.Font=Enum.Font.GothamBold t.TextSize=neo and math.min(15,13*fs) or 11 t.Text=({Return='ENTER',Escape='ESC',Up='↑',Down='↓',Left='←',Right='→',LeftBracket='[',RightBracket=']'})[k]or Icons:Name(k)t.Parent=glyph Accent.Role(t,'TextColor3','Text')
      if k=='Return'then local enter=Art.Image(glyph,'corner-down-left',16,Accent.Color())if enter then t.Text=''enter.Position=UDim2.fromOffset(7,5)else t.TextSize=8 end end
     end
     glyph.Position=UDim2.fromOffset((i-1)*34,0)

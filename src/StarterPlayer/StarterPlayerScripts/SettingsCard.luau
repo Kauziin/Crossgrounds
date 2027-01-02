@@ -15,15 +15,15 @@ function Card.new(parent,key,config)
  local row=Instance.new("Frame") row.Name=key row:SetAttribute("SettingsStyled",true) row:SetAttribute("SettingsCard",true) row.BackgroundColor3=C.Card row.BackgroundTransparency=.08 row.BorderSizePixel=0 round(row,13) row.Parent=parent
  local stroke=Instance.new("UIStroke") stroke.Color=C.Border stroke.Transparency=.55 stroke.Parent=row
  local icon=Visual.Icon(row,key,30)
- local name=label(row,"Label",16) name.Text=rule.Label name.Font=Enum.Font.GothamBold name.TextWrapped=true
- local description=label(row,"Description",12) description.TextColor3=C.Muted description.TextWrapped=true
+ local name=label(row,"Label",18) name.Text=rule.Label name.Font=Enum.Font.GothamBold name.TextWrapped=true
+ local description=label(row,"Description",15) description.TextColor3=C.Muted description.TextWrapped=true
  local divider=Instance.new("Frame") divider:SetAttribute("SettingsStyled",true) divider.BackgroundColor3=C.Accent divider.BackgroundTransparency=.6 divider.BorderSizePixel=0 divider.Parent=row
  local value=Instance.new(numeric and "TextBox" or "TextButton") value.Name="Value" value:SetAttribute("SettingsStyled",true) value.BackgroundColor3=C.Surface value.BorderSizePixel=0 value.Font=Enum.Font.GothamBold value.TextWrapped=true value.TextSize=16 value.TextColor3=C.Text value.Parent=row round(value,9)
  if numeric then value.ClearTextOnFocus=false value.TextEditable=false end
  local left=button(row,"Previous","<") local right=button(row,"Next",">")
  local reset=button(row,"Default","")
  local resetIcon=Visual.Icon(reset,"reset",22) resetIcon.Position=UDim2.new(.5,-11,.5,-11) reset:SetAttribute("AccessibleLabel","Restaurar "..rule.Label.." ao padrão")
- local inherit=button(row,"Inheritance","") inherit.TextSize=11 inherit.TextColor3=C.Muted
+ local inherit=button(row,"Inheritance","") inherit.TextSize=14 inherit.TextColor3=C.Muted
  local slider,fill,thumb
  if numeric then
   slider=button(row,"Slider","") slider.Active=true
@@ -84,15 +84,16 @@ function Card.new(parent,key,config)
   stroke.Transparency=neo and(Nav:GetFocus()==row and .1 or 1)or .55
   if neo then row.BackgroundTransparency=game.Players.LocalPlayer:GetAttribute('SettingHighContrast')and 0 or 1 end
   divider.BackgroundTransparency=Theme.Style.Id()>0 and 1 or .6
-  local scale=config.Scale() local w=row.AbsoluteSize.X/math.max(.1,scale) local narrow=w<570
-  local x=narrow and 16 or math.floor(w*.51) local y=narrow and 86 or 18
+  local scale=config.Scale() local w=row.AbsoluteSize.X/math.max(.1,scale) local narrow=w<math.max(590,510*(game.Players.LocalPlayer:GetAttribute("SettingFontScale") or 1))
+  local x=narrow and 16 or math.floor(w*.55) local y=narrow and 86 or 18
   local textWidth=narrow and w-80 or x-84
   local fontScale=game.Players.LocalPlayer:GetAttribute("SettingFontScale") or 1
   local titleHeight=math.max(24,game:GetService("TextService"):GetTextSize(rule.Label,name.TextSize,name.Font,Vector2.new(math.max(50,textWidth),1000)).Y+2)
   local descHeight=math.max(28,game:GetService("TextService"):GetTextSize(description.Text,description.TextSize,description.Font,Vector2.new(math.max(50,textWidth),1000)).Y+2)
   if narrow then y=math.max(80,20+titleHeight+descHeight) end
   local tiny=w<260
-  local h=math.max(82,20+titleHeight+descHeight+(narrow and 58 or 0))+(inherit.Visible and 24 or 0)+(tiny and numeric and 44 or 0)
+  local h=math.max(90,28+titleHeight+descHeight+(narrow and 58 or 0))+(inherit.Visible and 24 or 0)+(tiny and numeric and 44 or 0)
+  if not narrow then y=math.floor((h-44-(inherit.Visible and 24 or 0))*.5) end
   row.Size=UDim2.new(1,-6,0,h) icon.Position=UDim2.fromOffset(14,19)
   name.Position=UDim2.fromOffset(58,12) name.Size=UDim2.fromOffset(textWidth,titleHeight)
   description.Position=UDim2.fromOffset(58,14+titleHeight) description.Size=UDim2.fromOffset(textWidth,descHeight)
@@ -105,7 +106,7 @@ function Card.new(parent,key,config)
    value.Position=UDim2.fromOffset(w-130,y) value.Size=UDim2.fromOffset(72,44)
    if tiny then slider.Size=UDim2.fromOffset(math.max(48,w-48),44) value.Position=UDim2.fromOffset(16,y+44) value.Size=UDim2.fromOffset(w-76,40) reset.Position=UDim2.fromOffset(w-48,y+44) end
   else
-   value.Position=UDim2.fromOffset(x,y) value.Size=UDim2.fromOffset(available,44) value.TextSize=narrow and 11 or 14
+   value.Position=UDim2.fromOffset(x,y) value.Size=UDim2.fromOffset(available,44) value.TextSize=narrow and 14 or 16
    local vp=value:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding") vp.PaddingLeft=UDim.new(0,32) vp.PaddingRight=UDim.new(0,32) vp.Parent=value
    left.Position=UDim2.fromOffset(x,y) left.Size=UDim2.fromOffset(34,44) left.ZIndex=2
    right.Position=UDim2.fromOffset(w-94,y) right.Size=UDim2.fromOffset(34,44) right.ZIndex=2

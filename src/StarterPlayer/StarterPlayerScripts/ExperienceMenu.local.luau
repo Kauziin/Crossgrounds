@@ -319,7 +319,7 @@ resize=function(animate)
  if neoSurface then
   modifier.Scale=scale
   local margin=math.clamp(v.X*.03,16,48)
-  w=(v.X-margin*2)/scale h=neoLoadout and ctfLoadout and math.max(240,(v.Y-48)/scale) or math.min(760,(v.Y-20)/scale)panel.Size=UDim2.fromOffset(w,h)
+  w=(v.X-margin*2)/scale h=neoLoadout and ctfLoadout and math.max(240,(v.Y-48)/scale) or math.min(neo and 960 or 760,(v.Y-20)/scale)panel.Size=UDim2.fromOffset(w,h)
  end
  shade.BackgroundTransparency=1
  backdropActive=neoSurface syncBackdrop()
@@ -340,6 +340,12 @@ resize=function(animate)
   end
   if neoLoadout then subtitle.Visible=false panes.Detail.Back.Text='‹  ARMAMENTOS' lists.Detail.Position=UDim2.fromOffset(8,h<450 and 52 or 64) lists.Detail.Size=UDim2.new(1,-24,1,h<450 and -60 or -72)end
  elseif configActive then
+  for _,id in {"Options","Categories"} do
+   local flow=lists[id]:FindFirstChildOfClass("UIListLayout")
+   flow.Wraps=false
+   flow.FillDirection=Enum.FillDirection.Vertical
+   flow.Padding=UDim.new(0,6)
+  end
   local adaptive=Adaptive.Settings(w,h,page=="Bindings")
   local compact=adaptive.Compact
   subtitle.Visible=adaptive.DescriptionVisible

@@ -56,22 +56,25 @@ function View.Attach(browser,options)
   local width=host.AbsoluteSize.X
   local columns=width>=720 and 3 or width>=420 and 2 or 1
   layout.CellSize=UDim2.new(1/columns,-8,0,62)
-  local wide=width>=720
-  local rowsCount=math.ceil((host:GetAttribute("ChoiceCount") or 0)/(wide and 2 or columns))
-  local height=rowsCount*70
-  preview.Frame.Size=UDim2.new(wide and .38 or 1,0,0,126)
+  local wide=width>=840
+  local fs=game.Players.LocalPlayer:GetAttribute("SettingFontScale") or 1
+  local cell=math.ceil(math.max(68,58*fs))
+  columns=wide and (width>=1350 and fs<=1.2 and 3 or 2) or math.max(1,math.min(2,math.floor(width/(240*fs))))
+  local rowsCount=math.ceil((host:GetAttribute("ChoiceCount") or 0)/columns)
+  local height=rowsCount*(cell+8)
+  preview.Frame.Size=UDim2.new(wide and .38 or 1,-8,0,126)
   tabs.Size=UDim2.new(wide and .38 or 1,0,0,96)
   choices.Position=wide and UDim2.new(.42,0,0,0) or UDim2.fromOffset(0,248)
   choices.Size=UDim2.new(wide and .58 or 1,0,0,height)
-  layout.CellSize=UDim2.new(1/(wide and 2 or columns),-8,0,62)
+  layout.CellSize=UDim2.new(1/columns,-8,0,cell)
   local contentEnd=wide and 244 or 248+height
-  detail.Size=UDim2.new(wide and .38 or 1,-4,0,44)
-  status.Size=UDim2.new(wide and .38 or 1,-4,0,42)
+  detail.Size=UDim2.new(wide and .38 or 1,-8,0,62)
+  status.Size=UDim2.new(wide and .38 or 1,-8,0,58)
   apply.Size=UDim2.new(wide and .38 or 1,-8,0,48)
   detail.Position=UDim2.fromOffset(0,contentEnd+8)
-  apply.Position=UDim2.fromOffset(0,contentEnd+56)
-  status.Position=UDim2.fromOffset(0,contentEnd+112)
-  host.Size=UDim2.new(1,-4,0,math.max(height,contentEnd+162)+24)
+  apply.Position=UDim2.fromOffset(0,contentEnd+76)
+  status.Position=UDim2.fromOffset(0,contentEnd+132)
+  host.Size=UDim2.new(1,-4,0,math.max(height,contentEnd+190)+24)
   for index,button in sectionButtons do
    local col=(index-1)%3
    local row=math.floor((index-1)/3)

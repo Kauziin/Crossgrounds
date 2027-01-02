@@ -70,7 +70,7 @@ function Cascade.new(gui,name,title)
 end
 function Cascade:AddPane(id,title)
  local f=Instance.new("Frame") f.Name=id f.Visible=false f.Active=true f.ClipsDescendants=true f:SetAttribute("CascadePane",true) Theme.Surface(f) f.Parent=self.Panel
- local back=Instance.new("TextButton") back.Name="Back" back.Text="‹  "..title back.TextSize=15 back.TextXAlignment=Enum.TextXAlignment.Left back.Size=UDim2.new(1,-16,0,36) back.Position=UDim2.fromOffset(8,8) back.Parent=f Theme.Button(back)
+ local back=Instance.new("TextButton") back.Name="Back" back.Text="‹  "..title back.TextSize=17 back.TextXAlignment=Enum.TextXAlignment.Left back.Size=UDim2.new(1,-16,0,36) back.Position=UDim2.fromOffset(8,8) back.Parent=f Theme.Button(back)
  local list=Instance.new("ScrollingFrame") list.Name="List" list.BackgroundTransparency=1 list.BorderSizePixel=0 list.Position=UDim2.fromOffset(10,52) list.Size=UDim2.new(1,-20,1,-62) list.ScrollBarThickness=3 list.ScrollBarImageColor3=Theme.Colors.Muted list.CanvasSize=UDim2.new() list.AutomaticCanvasSize=Enum.AutomaticSize.Y list.Parent=f
  local layout=Instance.new("UIListLayout") layout.Padding=UDim.new(0,7) layout.SortOrder=Enum.SortOrder.LayoutOrder layout.Parent=list
  self.Panes[id]={Frame=f,List=list,Back=back}
@@ -79,7 +79,7 @@ function Cascade:AddPane(id,title)
 end
 function Cascade:Button(id,name,text,callback,height)
  local list=self.Panes[id].List
- local b=Instance.new("TextButton") b.Name=name b.Text="  "..text b.TextXAlignment=Enum.TextXAlignment.Left b.TextWrapped=true b.TextSize=15 b.Size=UDim2.new(1,-4,0,height or 46) b.Parent=list Theme.Button(b)
+ local b=Instance.new("TextButton") b.Name=name b.Text="  "..text b.TextXAlignment=Enum.TextXAlignment.Left b.TextWrapped=true b.TextSize=17 b.Size=UDim2.new(1,-4,0,height or 54) b.Parent=list Theme.Button(b)
  b:SetAttribute('NeoCascadeButton',self.NeoEnabled and Theme.Style.IsNova())
  Theme.RefreshAccessibility(b)
  local pad=Instance.new("UIPadding") pad.PaddingLeft=UDim.new(0,10) pad.PaddingRight=UDim.new(0,10) pad.Parent=b
@@ -185,20 +185,20 @@ function Cascade:Resize(animate)
   h=(v.Y-24)/modifier.Scale
   self.Panel.Size=UDim2.fromOffset(w,h)
   self.Panel:SetAttribute('CascadeDepth',2)
-  self.Heading.Position=UDim2.fromOffset(0,0)
-  self.Heading.Size=UDim2.new(1,0,0,34)
-  self.Heading.TextSize=fullPage and 21 or 17
+  self.Heading.Position=UDim2.fromOffset(8,0)
+  self.Heading.Size=UDim2.new(1,-16,0,38)
+  self.Heading.TextSize=fullPage and 24 or 22
   local active=self.Stack[#self.Stack]
   for id,pane in self.Panes do
    pane.Frame.Visible=id==active
    if id==active then
     Theme.CascadeDepth(pane.Frame,0,false)
-    pane.Frame.Position=UDim2.fromOffset(0,38)
-    pane.Frame.Size=UDim2.new(1,0,1,neo and -76 or -42)
+    pane.Frame.Position=UDim2.fromOffset(0,44)
+    pane.Frame.Size=UDim2.new(1,0,1,neo and -82 or -48)
     pane.Back.Visible=id~='RootPane' or self.OnClose~=nil
     if id=='RootPane' then pane.Back.Text='‹  Voltar' end
-    pane.Back.Size=UDim2.new(1,-16,0,44)
-    local top=pane.Back.Visible and 58 or 8
+    pane.Back.Position=UDim2.fromOffset(8,0) pane.Back.Size=UDim2.new(1,-16,0,44)
+    local top=pane.Back.Visible and 48 or 8
     pane.List.Position=UDim2.fromOffset(8,top)
     pane.List.Size=UDim2.new(1,-16,1,-top-8)
     for _,button in pane.List:GetChildren() do

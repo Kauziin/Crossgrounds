@@ -87,14 +87,14 @@ function View.new(options)
   local v=Theme.MenuBounds(panel.AbsoluteSize)if v.X<100 then return end
   local desired=math.clamp(player:GetAttribute('SettingMenuScale')or 1,.8,1.3)
   scale.Scale=math.min(desired,math.max(.8,(v.X-32)/600))
-  width=math.min(1400,(v.X-80)/scale.Scale) height=math.min(850,(v.Y-16)/scale.Scale)
+  width=math.min(1560,(v.X-64)/scale.Scale) height=math.min(1000,(v.Y-44)/scale.Scale)
   content.AnchorPoint=Vector2.new(.5,.5)content.Position=UDim2.fromScale(.5,.5)content.Size=UDim2.fromOffset(width,height)
   local compact=height<480 local fs=player:GetAttribute('SettingFontScale')or 1
-  brand.Position=UDim2.fromOffset(0,0)brand.Size=UDim2.new(1,-130,0,30)brand.TextSize=14*fs
+  brand.Position=UDim2.fromOffset(0,0)brand.Size=UDim2.new(1,-130,0,30)brand.TextSize=17*fs backButton.TextSize=17*fs primary.TextSize=20*fs practice.TextSize=18*fs
   backButton.Position=UDim2.new(1,-120,0,0)backButton.Size=UDim2.fromOffset(120,44)
-  local top=compact and 46 or 90
+  local top=compact and 46 or 62
   title.Position=UDim2.fromOffset(0,top)title.Size=UDim2.new(1,0,0,compact and 48 or 80)title.TextSize=math.min(compact and 32 or page=='home'and 64 or 42,math.max(24,width/(page=='home'and 11 or 15)))*fs
-  description.Position=UDim2.fromOffset(0,top+(compact and 50 or 82))description.Size=UDim2.new(1,0,0,compact and 36 or 44)description.TextSize=14*fs
+  description.Position=UDim2.fromOffset(0,top+(compact and 50 or 82))description.Size=UDim2.new(1,0,0,compact and 36 or 44)description.TextSize=17*fs
   description.Visible=not(compact and page=='modes')
   local y=compact and (page=='modes'and 96 or 128)or top+140
   local homeY=y if page=='home'then y+=compact and 64 or 88 end
@@ -104,8 +104,8 @@ function View.new(options)
   if page=='home'then list.Size=UDim2.fromOffset(homeWidth,math.max(60,height-y-bottom))end
   local columns=page=='modes'and (width>=1050 and 3 or width>=640 and 2 or 1)or width>=700 and 2 or 1
   grid.CellSize=UDim2.new(1/columns,-12,0,(page=='modes'and(compact and 64 or 96)or compact and 50 or 70)*math.max(1,fs))grid.FillDirectionMaxCells=columns
-  for _,b in rows do b.TextSize=16*fs end
-  detail.Position=UDim2.new(0,4,1,compact and -116 or -156)detail.Size=UDim2.new(1,-8,0,compact and 34 or 48)detail.TextSize=13*fs
+  for _,b in rows do b.TextSize=(page=='home' and 19 or 17)*fs end
+  detail.Position=UDim2.new(0,4,1,compact and -116 or -156)detail.Size=UDim2.new(1,-8,0,compact and 34 or 48)detail.TextSize=16*fs
   primary.Position=page=='home'and UDim2.fromOffset(4,homeY)or UDim2.new(0,4,1,compact and -76 or -100)primary.Size=page=='home'and UDim2.fromOffset(math.min(width-8,550),compact and 52 or 64)or UDim2.new(.45,-10,0,52)
   practice.Position=UDim2.new(.45,4,1,compact and -76 or -100)practice.Size=UDim2.new(.32,-10,0,52)
   if page=='modes'then
@@ -118,11 +118,11 @@ function View.new(options)
    entryStatus.Size=UDim2.new(1,-8,0,52)
    status.Position=UDim2.fromOffset(12,0)
    status.Size=UDim2.new(1,cancel.Visible and -cancelWidth-24 or -24,1,0)
-   status.TextSize=13*fs
+   status.TextSize=16*fs
    cancel.AnchorPoint=Vector2.new(1,0)
    cancel.Position=UDim2.new(1,-4,0,4)
    cancel.Size=UDim2.fromOffset(cancelWidth,44)
-   cancel.TextSize=13*fs
+   cancel.TextSize=16*fs
    if entryStatus.Visible then y+=60 end
    list.Position=UDim2.fromOffset(4,y)
    list.Size=UDim2.new(1,-8,0,math.max(120,height-y-(compact and 36 or 48)))
@@ -134,12 +134,12 @@ function View.new(options)
   if home then
    local inset=v.X*.06/scale.Scale local insetY=compact and 10 or v.Y*.04/scale.Scale
    content.AnchorPoint=Vector2.zero content.Position=UDim2.fromOffset(inset,insetY)
-   local topY=compact and 4 or 38 local titleH=compact and 44 or 80
+   local topY=compact and 4 or 16 local titleH=compact and 44 or math.ceil(72*math.max(1,fs))
    title.Position=UDim2.fromOffset(0,topY)title.Size=UDim2.fromOffset(math.min(width,760),titleH)
    Accent.Role(title,'TextColor3','Accent')description.Visible=false
    rule.Position=UDim2.fromOffset(4,topY+titleH+8)
-   local start=topY+titleH+(compact and 24 or 46)local rowH=math.max(44,(compact and 46 or 54)*fs)
-   local menuWidth=math.min(width-12,compact and 350 or 420)
+   local start=topY+titleH+(compact and 24 or 32)local rowH=math.max(44,(compact and 46 or 50)*fs)
+   local menuWidth=math.min(width-12,compact and 360 or math.clamp(width*.36,440,580))
    primary.Position=UDim2.fromOffset(4,start)primary.Size=UDim2.fromOffset(menuWidth,rowH)primary.Text='Jogar'
    list.Position=UDim2.fromOffset(4,start+rowH+4)list.Size=UDim2.fromOffset(menuWidth+4,math.max(44,height-insetY-start-rowH-12))
    grid.FillDirectionMaxCells=1 grid.CellPadding=UDim2.fromOffset(0,4)grid.CellSize=UDim2.new(1,-4,0,rowH)

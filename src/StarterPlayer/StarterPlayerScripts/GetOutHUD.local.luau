@@ -11,9 +11,9 @@ local current
 local gui=Instance.new("ScreenGui") gui.Name="GetOutHUD" gui.ResetOnSpawn=false
 gui.IgnoreGuiInset=true gui.DisplayOrder=16 gui.Enabled=false gui.Parent=player:WaitForChild("PlayerGui")
 local panel=Instance.new("Frame") panel.Name="Status" panel.AnchorPoint=Vector2.new(.5,0)
-panel.Position=UDim2.new(.5,0,0,24) panel.Size=UDim2.new(1,-24,0,126)
+panel.Position=UDim2.new(.5,0,0,24) panel.Size=UDim2.new(1,-24,0,158)
 panel.BackgroundColor3=Color3.fromRGB(18,27,37) panel.BackgroundTransparency=.15 panel.Parent=gui
-local constraint=Instance.new("UISizeConstraint") constraint.MaxSize=Vector2.new(430,126) constraint.Parent=panel
+local constraint=Instance.new("UISizeConstraint") constraint.MaxSize=Vector2.new(556,158) constraint.Parent=panel
 local corner=Instance.new("UICorner") corner.CornerRadius=UDim.new(0,10) corner.Parent=panel
 local stroke=Instance.new("UIStroke") stroke.Color=Color3.fromRGB(112,137,153) stroke.Thickness=1 stroke.Parent=panel
 local function label(name,y,height,size,color)
@@ -22,15 +22,15 @@ local function label(name,y,height,size,color)
  value.TextColor3=color or Color3.fromRGB(233,241,247) value.Font=Enum.Font.GothamMedium
  value.TextSize=size value.TextWrapped=true value.Parent=panel return value
 end
-local title=label("Title",8,30,20)
-local objective=label("Objective",42,36,14)
-local note=label("Note",82,34,13,Color3.fromRGB(190,205,217))
+local title=label("Title",8,34,22)
+local objective=label("Objective",44,50,17)
+local note=label("Note",98,52,15,Color3.fromRGB(190,205,217))
 local roundResult=require(script.Parent:WaitForChild("NeoRoundResult")).new(gui,"GET OUT",panel)
 roundResult.Root.Position=panel.Position
 local abilityButton=Instance.new("TextButton") abilityButton.Name="BeastAbility" abilityButton.AnchorPoint=Vector2.new(1,1)
-abilityButton.Position=UDim2.new(1,-28,1,-88) abilityButton.Size=UDim2.fromOffset(190,56)
+abilityButton.Position=UDim2.new(1,-28,1,-88) abilityButton.Size=UDim2.fromOffset(236,60)
 abilityButton.BackgroundColor3=Color3.fromRGB(45,89,107) abilityButton.TextColor3=Color3.fromRGB(245,250,253)
-abilityButton.Font=Enum.Font.GothamBold abilityButton.TextSize=15 abilityButton.TextWrapped=true abilityButton.Visible=false
+abilityButton.Font=Enum.Font.GothamBold abilityButton.TextSize=17 abilityButton.TextWrapped=true abilityButton.Visible=false
 abilityButton.Parent=gui
 local buttonCorner=Instance.new("UICorner") buttonCorner.CornerRadius=UDim.new(0,9) buttonCorner.Parent=abilityButton
 

@@ -6,9 +6,10 @@ local fonts=setmetatable({},{__mode="k"}) local applying=setmetatable({},{__mode
 local hud={GetOutHUD=true,CombatHUD=true,ArenaHUD=true,MatchStandings=true,AccessibleInteractionHUD=true}
 -- Raise the reading floor on shared menu surfaces before applying the user's scale.
 -- Compact HUD labels, key glyphs and icons keep their own sizing.
+local extraMenus={CareerMenu=true,SocialMenu=true,ClanMenu=true,PartyInvitationNotice=true}
 local function measuredSize(v,base)
  local gui=v:FindFirstAncestorWhichIsA("ScreenGui")
- local menu=gui and gui:GetAttribute("InterfaceStyleScope")
+ local menu=gui and (gui:GetAttribute("InterfaceStyleScope") or extraMenus[gui.Name])
  if menu and base>=10 and base<17 and v.Name~="Icon" and not v:GetAttribute("FixedTextSize") then
   base=math.min(17,base+2)
  end
@@ -52,6 +53,9 @@ local function scaleHUD(gui)
    safePosition(v)
    local scale=v:FindFirstChild("HUDPreferenceScale") or Instance.new("UIScale") scale.Name="HUDPreferenceScale" scale.Parent=v
    local nominal=player:GetAttribute("SettingHUDScale") or 1
+   if not Theme.Mobile() and (v.Name=="Score" or v.Name=="Objective" or v.Name=="MenuButton" or v.Name=="TopStandings") then
+    nominal=math.max(.88,nominal)
+   end
    scale.Scale=math.min(nominal,(width-24)/math.max(1,v.Size.X.Offset+v.Size.X.Scale*width))
   end
  end
@@ -59,10 +63,10 @@ end
 local names={MenuDialog=true,ClassOptionsOverlay=true,FloatingMapVote=true,GetOutHUD=true,GetOutActions=true,CrossgroundsLoading=true,WeaponHUD=true,ExperienceMenu=true,JoinMenu=true,CrossgroundsHub=true,ArenaHUD=true,CombatHUD=true,MobileCombatHUD=true,ProgressionPanel=true,HeldStandings=true,MatchStandings=true,AccessibleInteractionHUD=true,AccessibleMenuCursor=true,LobbyMusicMenu=true}
 local bound=setmetatable({},{__mode="k"}) local panels=setmetatable({},{__mode="k"})
 local function attach(gui)
- if not gui:IsA("ScreenGui") or not names[gui.Name] or bound[gui] then return end
+ if not gui:IsA("ScreenGui") or not (names[gui.Name] or extraMenus[gui.Name]) or bound[gui] then return end
  bound[gui]=true
  if table.find({'ExperienceMenu','JoinMenu','CrossgroundsHub','ProgressionPanel','LobbyMusicMenu','ClassOptionsOverlay','MenuDialog'},gui.Name)then gui:SetAttribute('InterfaceStyleScope',true)end
- Theme.Apply(gui)
+ if not extraMenus[gui.Name] then Theme.Apply(gui) end
  local function track(v) typography(v) if v:IsA("Frame") and v.Name=="Panel" then panels[v]=gui end end
  for _,v in gui:GetDescendants() do track(v) end gui.DescendantAdded:Connect(track) scaleHUD(gui)
 end

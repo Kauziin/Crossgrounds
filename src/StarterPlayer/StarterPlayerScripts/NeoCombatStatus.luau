@@ -23,35 +23,35 @@ function View.new(gui,legacy)
   t.TextTruncate=Enum.TextTruncate.AtEnd t.Parent=parent
   return t
  end
- local vitals=frame("Vitals",root,UDim2.fromOffset(244,82))
+ local vitals=frame("Vitals",root,UDim2.fromOffset(260,90))
  vitals.AnchorPoint=Vector2.new(0,1)
- local value=text("Value",vitals,UDim2.fromOffset(212,36))
+ local value=text("Value",vitals,UDim2.fromOffset(228,36))
  value.Position=UDim2.fromOffset(16,4)
- value.TextSize=23
- local health=frame("Health",vitals,UDim2.fromOffset(212,12))
- health.Position=UDim2.fromOffset(16,44)
+ value.TextSize=25
+ local health=frame("Health",vitals,UDim2.fromOffset(228,12))
+ health.Position=UDim2.fromOffset(16,48)
  local fill=frame("Fill",health,UDim2.fromScale(1,1))
  fill.BackgroundTransparency=0
- local stamina=frame("Stamina",vitals,UDim2.fromOffset(212,6))
- stamina.Position=UDim2.fromOffset(16,62)
+ local stamina=frame("Stamina",vitals,UDim2.fromOffset(228,6))
+ stamina.Position=UDim2.fromOffset(16,68)
  for _,bar in {health,stamina} do
   bar.BackgroundColor3=Color3.fromRGB(58,72,84)
   bar.BackgroundTransparency=0
  end
  local energy=frame("Fill",stamina,UDim2.fromScale(1,1))
  energy.BackgroundColor3=Color3.fromRGB(125,202,233) energy.BackgroundTransparency=0
- local equipment=frame("Equipment",root,UDim2.fromOffset(336,136))
+ local equipment=frame("Equipment",root,UDim2.fromOffset(382,150))
  equipment.AnchorPoint=Vector2.new(1,1)
- local name=text("WeaponName",equipment,UDim2.fromOffset(304,28))
- name.Position=UDim2.fromOffset(16,6)
- local ammo=text("Ammo",equipment,UDim2.fromOffset(126,56))
- ammo.TextSize=38 ammo.Position=UDim2.fromOffset(16,34)
+ local name=text("WeaponName",equipment,UDim2.fromOffset(350,32))
+ name.TextSize=18 name.Position=UDim2.fromOffset(16,6)
+ local ammo=text("Ammo",equipment,UDim2.fromOffset(154,58))
+ ammo.TextSize=40 ammo.Position=UDim2.fromOffset(16,40)
  local weaponPreview=require(script.Parent:WaitForChild("WeaponSilhouette")).new
- local mainPreview=weaponPreview(equipment,"CurrentWeapon",UDim2.fromOffset(146,18),UDim2.fromOffset(174,70))
- local secondaryPreview=weaponPreview(equipment,"SecondaryWeapon",UDim2.fromOffset(154,89),UDim2.fromOffset(98,38))
- local meleePreview=weaponPreview(equipment,"MeleeWeapon",UDim2.fromOffset(262,89),UDim2.fromOffset(58,38))
- local reserve=text("Reserve",equipment,UDim2.fromOffset(140,29))
- reserve.Position=UDim2.fromOffset(16,90) reserve.TextSize=15
+ local mainPreview=weaponPreview(equipment,"CurrentWeapon",UDim2.fromOffset(186,35),UDim2.fromOffset(174,70))
+ local secondaryPreview=weaponPreview(equipment,"SecondaryWeapon",UDim2.fromOffset(198,107),UDim2.fromOffset(98,38))
+ local meleePreview=weaponPreview(equipment,"MeleeWeapon",UDim2.fromOffset(306,107),UDim2.fromOffset(58,38))
+ local reserve=text("Reserve",equipment,UDim2.fromOffset(180,32))
+ reserve.Position=UDim2.fromOffset(16,104) reserve.TextSize=17
  reserve.TextColor3=Color3.fromRGB(194,216,232)
  local player=game.Players.LocalPlayer
  local view={}
@@ -62,7 +62,7 @@ function View.new(gui,legacy)
   if not root.Visible then return end
   local v=workspace.CurrentCamera.ViewportSize
   local touch=Theme.Mobile()
-  local scale=math.min(math.clamp(v.Y/720,.7,1.25)*math.max(.92,player:GetAttribute("SettingHUDScale") or 1),(v.X-48)/600)
+  local scale=math.min(math.clamp(v.Y/720,.7,1.25)*math.max(.92,player:GetAttribute("SettingHUDScale") or 1),(v.X-48)/680)
   for _,f in {vitals,equipment} do
    local s=f:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",f)
    s.Scale=scale

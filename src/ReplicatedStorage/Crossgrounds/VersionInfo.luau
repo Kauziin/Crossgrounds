@@ -6,7 +6,7 @@
 local VersionInfo = {}
 VersionInfo.Major = 0
 VersionInfo.Minor = 4
-VersionInfo.Build = 335
+VersionInfo.Build = 350
 
 function VersionInfo.String()
 	return VersionInfo.Major .. "." .. VersionInfo.Minor .. "." .. VersionInfo.Build

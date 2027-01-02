@@ -26,15 +26,27 @@ function Layout.Apply(c)
  c.BindingTabs.Position=UDim2.fromOffset(8,heading+2)
  list.Position=UDim2.fromOffset(8,contentY)
  list.Size=UDim2.new(1,-24,1,-contentY-8)
- if not leaf then list.Size=UDim2.new(0,math.min(520,c.Width-24),1,-contentY-8)end
+ local fs=game.Players.LocalPlayer:GetAttribute('SettingFontScale') or 1
+ local columns=1
+ if not leaf then
+  columns=math.clamp(math.floor((c.Width-24)/(360*math.max(1,fs))),1,3)
+  local flow=list:FindFirstChildOfClass("UIListLayout")
+  flow.FillDirection=Enum.FillDirection.Horizontal
+  flow.Wraps=true
+  flow.Padding=UDim.new(0,14)
+ end
  for _,b in list:GetChildren()do if b:IsA('TextButton')then
   if b:GetAttribute('CompactRail')then b.Text=b:GetAttribute('ExpandedText')or b.Name end
   b:SetAttribute('CompactRail',false)b:SetAttribute('MenuSelected',false)
-  b.TextWrapped=true b.TextTruncate=Enum.TextTruncate.None b.TextSize=16
+  b.TextWrapped=true b.TextTruncate=Enum.TextTruncate.None b.TextSize=leaf and 16 or 21
   b.Size=UDim2.new(1,-4,0,math.max(46,(compact and 46 or 54)*(game.Players.LocalPlayer:GetAttribute('SettingFontScale')or 1)))
+  if not leaf then
+   local height=math.clamp((c.Height-top-contentY-96)/4,72,112)
+   b.Size=UDim2.new(1/columns,-16,0,columns==1 and math.max(58,52*fs) or math.max(height,64*fs))
+  end
   local icon=b:FindFirstChild('CategoryIcon')or Visual.Icon(b,b.Name,22)
-  icon.Visible=not leaf icon.Size=UDim2.fromOffset(22,22)icon.Position=UDim2.new(0,-32,.5,-11)
-  local pad=b:FindFirstChildOfClass('UIPadding')if pad then pad.PaddingLeft=UDim.new(0,leaf and 12 or 46)pad.PaddingRight=UDim.new(0,10)end
+  icon.Visible=not leaf icon.Size=UDim2.fromOffset(30,30)icon.Position=UDim2.new(0,-44,.5,-15)
+  local pad=b:FindFirstChildOfClass('UIPadding')if pad then pad.PaddingLeft=UDim.new(0,leaf and 12 or 64)pad.PaddingRight=UDim.new(0,10)end
  end end
  return id
 end

@@ -32,7 +32,7 @@ local health=label(panel,"Health","VIDA 20",12,5,260,24,16)
 local bar=frame(panel,"HealthBack",12,31,252,9) Style.Outline(bar)
 local fill=frame(bar,"Fill",0,0,252,9) fill.BackgroundColor3=Color3.fromRGB(77,194,159)
 local ammo=label(panel,"Ammo","",12,46,252,22,15)
-local stamina=label(panel,"Stamina","ESTAMINA",12,72,252,18,11)
+local stamina=label(panel,"Stamina","ESTAMINA",12,72,252,20,14)
 local staminaBack=frame(panel,"StaminaBar",12,95,252,6) Style.Outline(staminaBack,Color3.fromRGB(129,202,255))
 local staminaFill=frame(staminaBack,"Fill",0,0,252,6) staminaFill.BackgroundColor3=Color3.fromRGB(99,182,236)
 local notifications=Instance.new("Frame") notifications.Name="Eliminations" notifications.BackgroundTransparency=1 notifications.AnchorPoint=Vector2.new(.5,0) notifications.Position=UDim2.fromScale(.5,.64) notifications.Size=UDim2.fromOffset(420,210) notifications.Parent=gui
@@ -52,7 +52,7 @@ local function elimination(data)
  title.TextColor3=data.headshot and Color3.fromRGB(255,210,115) or white title.TextTruncate=Enum.TextTruncate.AtEnd
  local detail=tostring(data.weapon or "Arma").." · +"..tostring(data.xp or 0).." XP"..(data.training and " · TREINO" or "")
  if not data.training and (data.bonusXP or 0)>0 then detail..=" · inclui +"..data.bonusXP.." HS" end
- label(row,"Details",detail,12,29,385,23,12).TextTruncate=Enum.TextTruncate.AtEnd
+ label(row,"Details",detail,12,29,385,23,15).TextTruncate=Enum.TextTruncate.AtEnd
  local pop=Instance.new("UIScale") pop.Scale=.92 pop.Parent=row
  table.insert(killRows,row)
  while #killRows>3 do local first=table.remove(killRows,1) if first.Parent then first:Destroy() end end
@@ -98,8 +98,8 @@ local function rebuildMaps(options)
  voteGrid:SetOptions(options)
 end
 Nav:SetBack(votePanel,function() if #voteBrowser.Stack>1 then voteBrowser:Push({"RootPane"}) else showVote(false) end end,back)
-local open=button(gui,"OpenVoting","VOTAÇÃO",0,100,166,38,function() Nav:OpenMenu("MapVote") end) open.AnchorPoint=Vector2.new(1,0) open.Position=UDim2.new(1,-24,0,100)
-local returnButton=button(gui,"ReturnCrossgrounds","CROSSGROUNDS",0,144,166,38,function() Bridge:Send("returnHub") end) returnButton.AnchorPoint=Vector2.new(1,0) returnButton.Position=UDim2.new(1,-24,0,144)
+local open=button(gui,"OpenVoting","VOTAÇÃO",0,100,196,38,function() Nav:OpenMenu("MapVote") end) open.AnchorPoint=Vector2.new(1,0) open.Position=UDim2.new(1,-24,0,100)
+local returnButton=button(gui,"ReturnCrossgrounds","CROSSGROUNDS",0,144,196,38,function() Bridge:Send("returnHub") end) returnButton.AnchorPoint=Vector2.new(1,0) returnButton.Position=UDim2.new(1,-24,0,144)
 local function snapshot(data)
  if typeof(data)~="table" or data.id~="arena" or not data.options then return end state=data
  if state.state=="results" then
@@ -141,8 +141,8 @@ Run.RenderStepped:Connect(function(dt)
  statusScale.Scale=touch and math.clamp(v.Y/600,.75,1) or 1
  panel.AnchorPoint=touch and Vector2.zero or Vector2.new(0,1)
  panel.Position=touch and UDim2.fromOffset(12,106) or UDim2.new(0,24,1,-24)
- status.TextSize=touch and 14 or 19 status.Size=touch and UDim2.new(1,-110,0,30) or UDim2.fromOffset(500,34)
- info.TextSize=touch and 11 or 12 info.Size=touch and UDim2.new(1,-32,0,22) or UDim2.fromOffset(500,22)
+ status.TextSize=touch and 14 or 22 status.Size=touch and UDim2.new(1,-110,0,30) or UDim2.fromOffset(500,34)
+ info.TextSize=touch and 11 or 16 info.Size=touch and UDim2.new(1,-32,0,22) or UDim2.fromOffset(500,28)
  info.TextTruncate=Enum.TextTruncate.AtEnd
  if touch then
   local portrait=v.Y>v.X

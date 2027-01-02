@@ -287,7 +287,9 @@ function Grid:Resize()
  local compact=width<830
  local tiny=width<580
  local gap=10
- local font=math.max(1,Players.LocalPlayer:GetAttribute("SettingFontScale") or 1)
+ local fs=Players.LocalPlayer:GetAttribute("SettingFontScale") or 1
+ local font=math.max(1,fs)
+ local neo=self.Parent:FindFirstAncestor("NovaHub")~=nil
  local count=self.Expanded and #Presentation.Order or table.find(Presentation.Order,"radar")
  local h=math.max(math.ceil((compact and 184 or 106)*font),math.min(154,math.floor((height-gap*4-6)/5)))
  self.Layout.CellPadding=UDim2.fromOffset(0,gap)
@@ -303,13 +305,20 @@ function Grid:Resize()
   local planned=Presentation.Cards[id].Stage~=nil
   local thumb=(tiny or planned) and 0 or math.min(math.floor(width*(width<966 and .16 or .21)),math.floor(h*1.9))
   local x=thumb+18
+  if neo then
+   c.Name.TextSize=24*fs
+   c.TypeTag.TextSize=16*fs
+   c.Button.Description.TextSize=18*fs
+   c.Population.TextSize=16*fs
+   c.GlobalPopulation.TextSize=16*fs
+  end
   c.Background.Visible=thumb>0
   rect(c.Background,0,0,thumb,h)
-  local actionWidth=math.min(width<966 and 108 or 126,math.floor((width-42)/3))
+  local actionWidth=math.min(width<966 and 108 or width<1260 and 126 or 158,math.floor((width-42)/3))
   local actions={c.Play}
   if c.Practice and c.Practice.Visible then table.insert(actions,c.Practice)end
   if c.Details.Visible then table.insert(actions,c.Details)end
-  local side=compact and 0 or #actions*(actionWidth+8)+16
+  local side=compact and 0 or 3*(actionWidth+8)+16
   local room=width-x-side-14
   local top=math.floor((h-(compact and 56 or 0)-98*font)/2)
   rect(c.Name,x,top,room*.51,32*font)
@@ -318,13 +327,13 @@ function Grid:Resize()
   rect(c.TypeTag,x+room-tagW+14,top,tagW-14,32*font)
   rect(c.Button.Description,x,top+31*font,room,41*font)
   rect(c.Population,x,top+73*font,room,22*font)
-  c.GlobalPopulation.Visible=room>390
+  c.GlobalPopulation.Visible=room>390*font
   rect(c.GlobalPopulation,x,top+73*font,room,22*font)
   for j,b in actions do
    b.AnchorPoint=Vector2.zero
    local w=compact and math.floor((width-32-8*(#actions-1))/#actions) or actionWidth
    rect(b,width-16-j*w-(j-1)*8,compact and h-55 or (h-46)/2,w,46)
-   b.ShortcutLabel.TextSize=w<105 and 13 or 15
+   b.ShortcutLabel.TextSize=neo and math.min(17*fs,w/7.6) or (w<105 and 13 or 15)
   end
   local b=c.Button
   b.NextSelectionUp=i>1 and self.Cards[Presentation.Order[i-1]].Button or nil

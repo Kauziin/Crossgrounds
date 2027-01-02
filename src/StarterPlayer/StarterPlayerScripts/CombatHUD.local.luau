@@ -171,42 +171,61 @@ local function resize()
  local safeY=gamepad and math.max(24,v.Y*.05) or 24
  panel.AnchorPoint=touch and Vector2.new(0,0) or Vector2.new(0,1)
  panel.Position=touch and UDim2.fromOffset(18,135) or UDim2.new(0,safeX,1,-safeY)
- panel.Size=UDim2.fromOffset(278,touch and 168 or 152)
- for _,b in slots do b.Size=UDim2.fromOffset(80,touch and 44 or 30) end
+ local room=not touch and v.X>=900
+ local inner=room and 318 or 252
+ panel.Size=UDim2.fromOffset(inner+26,touch and 168 or 164)
+ hp.Size=UDim2.fromOffset(inner,24) hp.TextSize=room and 17 or 15
+ healthBack.Size=UDim2.fromOffset(inner,9)
+ weapon.Size=UDim2.fromOffset(inner-128,26) weapon.TextSize=room and 17 or 15
+ weapon.TextTruncate=Enum.TextTruncate.AtEnd
+ ammo.Position=UDim2.fromOffset(inner-112,44) ammo.Size=UDim2.fromOffset(124,28)
+ staminaTitle.TextSize=room and 14 or 12 staminaTitle.Position=UDim2.fromOffset(12,75)
+ staminaBack.Position=UDim2.fromOffset(12,98) staminaBack.Size=UDim2.fromOffset(inner,6)
+ for i,b in slots do
+  local step=(inner+6)/3
+  b.Position=UDim2.fromOffset(12+(i-1)*step,113)
+  b.Size=UDim2.fromOffset(step-6,touch and 44 or 38)
+  b.TextSize=room and 14 or 12 b.TextTruncate=Enum.TextTruncate.AtEnd
+ end
  local scale=panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",panel)
  local factor=gamepad and math.clamp(v.Y/720,1,1.5) or touch and 1 or math.clamp(v.X/1100,.72,1)
  scale.Scale=factor
  local ds=dialog:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",dialog) ds.Scale=math.min(gamepad and 1.35 or 1,(v.X-30)/360)
  menu.Position=UDim2.fromOffset(safeX,gamepad and safeY or 56)
- menu.Size=UDim2.fromOffset(gamepad and 210 or 155,(gamepad or touch) and 44 or 30)
- menu.TextSize=gamepad and 17 or 14
- lobby.Position=UDim2.fromOffset(safeX,(gamepad and safeY or 56)+50)
- lobby.TextSize=gamepad and 18 or 14
- score.Position=UDim2.new(.5,0,0,gamepad and safeY or 50)
+ local font=math.clamp(player:GetAttribute("SettingFontScale") or 1,1,1.6)
+ local menuWidth=room and math.ceil(52+150*font) or 160
+ menu.Size=UDim2.fromOffset(menuWidth,(gamepad or touch) and 44 or 38)
+ menu.TextSize=room and 16 or 13
+ lobby.Position=UDim2.fromOffset(safeX,(gamepad and safeY or 56)+46)
+ lobby.TextSize=room and 17 or 14
  local neo=require(script.Parent.InterfaceStyle).IsNova()
- score.Size=UDim2.fromOffset(300,neo and 54 or 38)
-  score.BackgroundTransparency=player:GetAttribute("SettingHighContrast") and 0 or .12
- blueName.Visible=neo redName.Visible=neo
- blue.Position=UDim2.fromOffset(12,neo and 18 or 0)
- blue.Size=UDim2.fromOffset(95,neo and 32 or 38)
- blue.TextSize=neo and 24 or 15
- red.Position=UDim2.fromOffset(195,neo and 18 or 0)
- red.Size=UDim2.fromOffset(93,neo and 32 or 38)
- red.TextSize=neo and 24 or 14
- timer.Position=UDim2.fromOffset(105,neo and 12 or 0)
- timer.Size=UDim2.fromOffset(90,neo and 32 or 38)
-  timer.TextSize=neo and 24 or 20
-  blueName.TextSize=13 redName.TextSize=13
-
+ local team=room and math.ceil((neo and 104 or 140)*font) or 100
+ local middle=room and math.ceil(106*font) or 100
+ local h=neo and (room and 68 or 56) or 46
+ score.Position=UDim2.new(.5,0,0,gamepad and safeY or 50)
+ score.Size=UDim2.fromOffset(team*2+middle,h)
+ score.BackgroundTransparency=player:GetAttribute("SettingHighContrast") and 0 or .12
+ for i,pair in {{blueName,blue},{redName,red}} do
+  local heading,value=pair[1],pair[2]
+  local x=i==1 and 12 or team+middle
+  heading.Visible=neo heading.Position=UDim2.fromOffset(x,3)
+  heading.Size=UDim2.fromOffset(team-12,room and 23 or 18) heading.TextSize=room and 15 or 12
+  local y=neo and (room and 25 or 19) or 0
+  value.Position=UDim2.fromOffset(x,y) value.Size=UDim2.fromOffset(team-12,h-y)
+  value.TextSize=neo and 24 or (room and 16 or 13)
+ end
+ timer.Position=UDim2.fromOffset(team,0) timer.Size=UDim2.fromOffset(middle,h)
+ timer.TextSize=neo and (room and 25 or 20) or 19
  local ss=score:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",score) ss.Scale=gamepad and factor or 1
   objective.AnchorPoint=Vector2.new(.5,0)
   objective.TextSize=gamepad and 19 or 18
- toast.TextSize=gamepad and 22 or 16
+ toast.TextSize=gamepad and 22 or 18
  feed.Position=UDim2.new(1,-safeX,0,gamepad and safeY+100 or 126)
  feed.Size=UDim2.fromOffset(math.min(require(script.Parent.InterfaceStyle).IsNova() and 285 or 345,v.X*.42),155)
  local fs=feed:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",feed) fs.Scale=gamepad and factor or 1
  -- Feed rows size themselves; no legacy text-entry list.
 end
+player:GetAttributeChangedSignal("SettingFontScale"):Connect(resize)
 require(script.Parent.InterfaceStyle).Observe(gui,resize)
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize) InputMode.Changed:Connect(resize) resize()
 local function alignObjective()

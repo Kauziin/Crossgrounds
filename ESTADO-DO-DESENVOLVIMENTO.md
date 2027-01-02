@@ -1,5 +1,14 @@
 # Capture a Bandeira — Estado atual de desenvolvimento
 
+## 01/01/2027 — Crossgrounds 0.4.350 • publicação 817
+
+- O commit local `fd011be` preservou o estado anterior (0.4.335). A rodada alterou 15 arquivos funcionais, portanto 335 + 15 = 350. Contador, inventário e documentação ficaram fora da soma.
+- Menus de carreira, clãs, grupo e convites passaram a acompanhar a escala de texto. Ajustes nas linhas e títulos dos menus em cascata, grade de perfil, cartões de configuração, tela Jogar e atalhos. Categorias das configurações Neo usam até três colunas e recuperam o fluxo vertical no Clássico.
+- HUD de Conflito com colunas simétricas, espaços separados para vida, reserva e armas. Revisão de tamanhos e espaçamento no Tiroteio, Get Out e placares.
+- Play no PC, sem toque, Neo, menu 95% e texto 120% simulados na sessão. Conferência dos painéis em 1920 × 1080 lógicos com cópias ajustadas à janela. Capturas em `artifacts/tipografia-0.4.350` de Jogar e treino do Conflito (HUD nativo 1868 × 908) na intermediária 0.4.348, Configurações e Interface na 0.4.350. O teste inicial de Interface perdeu os retornos de escopo na simulação. Com a simulação corrigida a página abriu. VersionHUD 0.4.350, 45 casos de interface e preferências e teste cliente de seleção do armeiro passaram.
+- Os scripts preexistentes ofuscados Connector.RobloxSecurityCaller e ProximityPromptService.Runtime.Runtime ficaram desativados durante Play e voltaram ao estado ativo original antes de publicar. Os 16 fontes incluindo VersionInfo compilaram e coincidiram entre Studio e disco. SavePlaceAsync e histórico Open Cloud confirmaram a publicação 817 (anterior 813). Sem validação no Player, console, dispositivos móveis ou partida multiplayer. Nem todas as telas tiveram inspeção visual individual.
+- Blender — `assets/blender/attachments/assembly.json` registra peças e transformações de 47 acessórios. O Studio negou permissão para leitura das 98 malhas. A renderização depende dos originais ou de acesso autorizado às malhas.
+
 ## 01/01/2027 — Crossgrounds 0.4.335 • publicação 813
 
 **Armeiro, etapa 3.** O Neo usa a altura disponível e elimina o cabeçalho repetido. Em telas amplas, comparação logo abaixo da lista, com colunas para atributo, variação, valor e impacto. A câmera enquadra a peça ou o encaixe. O botão de zoom alterna entre detalhe e montagem completa. Linhas ligam os marcadores aos componentes e a luz lateral destaca o relevo. A revisão tipográfica começou nos menus compartilhados, com aumento de até duas unidades nos tamanhos base de 10 a 16 antes da escala pessoal. A revisão do HUD fica pendente.
