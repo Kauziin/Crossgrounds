@@ -1,0 +1,14 @@
+newmtl Cg00144x001xhandguard1Mtl
+Material Color
+Ka 0.0399472 0.0511221 0.042987
+Kd 0.0399472 0.0511221 0.042987
+Ks 0.0158222 0.0202483 0.0170262 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00144x001xhandguard1_diff.png
+map_Kd Cg00144x001xhandguard1_diff.png
+map_d Cg00144x001xhandguard1_diff.png
+

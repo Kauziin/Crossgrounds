@@ -1,0 +1,174 @@
+newmtl Cg00080x012xrail1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x012xrail1_diff.png
+map_Kd Cg00080x012xrail1_diff.png
+map_d Cg00080x012xrail1_diff.png
+
+newmtl Cg00080x011xtrigger1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x011xtrigger1_diff.png
+map_Kd Cg00080x011xtrigger1_diff.png
+map_d Cg00080x011xtrigger1_diff.png
+
+newmtl Cg00080x011xtrigger1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x011xtrigger1_diff.png
+map_Kd Cg00080x011xtrigger1_diff.png
+map_d Cg00080x011xtrigger1_diff.png
+
+newmtl Cg00080x012xrail1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x012xrail1_diff.png
+map_Kd Cg00080x012xrail1_diff.png
+map_d Cg00080x012xrail1_diff.png
+
+newmtl Cg00080x008xrearsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x008xrearsight1_diff.png
+map_Kd Cg00080x008xrearsight1_diff.png
+map_d Cg00080x008xrearsight1_diff.png
+
+newmtl Cg00080x011xtrigger1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x011xtrigger1_diff.png
+map_Kd Cg00080x011xtrigger1_diff.png
+map_d Cg00080x011xtrigger1_diff.png
+
+newmtl Cg00080x011xtrigger1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x011xtrigger1_diff.png
+map_Kd Cg00080x011xtrigger1_diff.png
+map_d Cg00080x011xtrigger1_diff.png
+
+newmtl Cg00080x011xtrigger1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x011xtrigger1_diff.png
+map_Kd Cg00080x011xtrigger1_diff.png
+map_d Cg00080x011xtrigger1_diff.png
+
+newmtl Cg00080x008xrearsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x008xrearsight1_diff.png
+map_Kd Cg00080x008xrearsight1_diff.png
+map_d Cg00080x008xrearsight1_diff.png
+
+newmtl Cg00080x003xtransparent1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 0.501961
+
+Ns 0
+
+map_Ka Cg00080x003xtransparent1_diff.png
+map_Kd Cg00080x003xtransparent1_diff.png
+map_d Cg00080x003xtransparent1_diff.png
+
+rbx_doublesided 1
+
+newmtl Cg00080x002xinternals1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00080x002xinternals1_diff.png
+map_Kd Cg00080x002xinternals1_diff.png
+map_d Cg00080x002xinternals1_diff.png
+
+rbx_doublesided 1
+
+newmtl Cg00080x001xbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 0.501961
+
+Ns 0
+
+map_Ka Cg00080x002xinternals1_diff.png
+map_Kd Cg00080x002xinternals1_diff.png
+map_d Cg00080x002xinternals1_diff.png
+
+rbx_doublesided 1
+

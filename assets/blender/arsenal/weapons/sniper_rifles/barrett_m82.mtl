@@ -1,0 +1,176 @@
+newmtl Cg00008x009xmag1Mtl
+Material Color
+Ka 0.0445526 0.0445526 0.0445526
+Kd 0.0445526 0.0445526 0.0445526
+Ks 0.00803694 0.00803694 0.00803694 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x008xbolt1Mtl
+Material Color
+Ka 0.133209 0.133209 0.133209
+Kd 0.133209 0.133209 0.133209
+Ks 0.0240298 0.0240298 0.0240298 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x007xhandle1Mtl
+Material Color
+Ka 0.0103978 0.0103978 0.0103978
+Kd 0.0103978 0.0103978 0.0103978
+Ks 0.00411835 0.00411835 0.00411835 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x009xmag1Mtl
+Material Color
+Ka 0.0445526 0.0445526 0.0445526
+Kd 0.0445526 0.0445526 0.0445526
+Ks 0.00803694 0.00803694 0.00803694 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x009xmag1Mtl
+Material Color
+Ka 0.0445526 0.0445526 0.0445526
+Kd 0.0445526 0.0445526 0.0445526
+Ks 0.00803694 0.00803694 0.00803694 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x007xhandle1Mtl
+Material Color
+Ka 0.0103978 0.0103978 0.0103978
+Kd 0.0103978 0.0103978 0.0103978
+Ks 0.00411835 0.00411835 0.00411835 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x003xmeshesgunkkitmomentc14scope002c14scope0011Mtl
+Material Color
+Ka 0.0315514 0.0315514 0.0328759
+Kd 0.0315514 0.0315514 0.0328759
+Ks 0.00569162 0.00569162 0.00593056 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x002xmeshpart1Mtl
+Material Color
+Ka 0.0179364 0.0179364 0.018913
+Kd 0.0179364 0.0179364 0.018913
+Ks 0.00323559 0.00323559 0.00341175 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+
+newmtl Cg00008x009xmag1Mtl
+Material Color
+Ka 0.0445526 0.0445526 0.0445526
+Kd 0.0445526 0.0445526 0.0445526
+Ks 0.00803694 0.00803694 0.00803694 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+rbx_doublesided 1
+

@@ -1,0 +1,126 @@
+newmtl Cg00075x009xdefaultstock1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x009xdefaultstock1_diff.png
+map_Kd Cg00075x009xdefaultstock1_diff.png
+map_d Cg00075x009xdefaultstock1_diff.png
+
+newmtl Cg00075x008xdefaultbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x008xdefaultbarrel1_diff.png
+map_Kd Cg00075x008xdefaultbarrel1_diff.png
+map_d Cg00075x008xdefaultbarrel1_diff.png
+
+newmtl Cg00075x007xpump1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x007xpump1_diff.png
+map_Kd Cg00075x007xpump1_diff.png
+map_d Cg00075x007xpump1_diff.png
+
+newmtl Cg00075x008xdefaultbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x008xdefaultbarrel1_diff.png
+map_Kd Cg00075x008xdefaultbarrel1_diff.png
+map_d Cg00075x008xdefaultbarrel1_diff.png
+
+newmtl Cg00075x005xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x005xbolt1_diff.png
+map_Kd Cg00075x005xbolt1_diff.png
+map_d Cg00075x005xbolt1_diff.png
+
+newmtl Cg00075x004xfrontsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x004xfrontsight1_diff.png
+map_Kd Cg00075x004xfrontsight1_diff.png
+map_d Cg00075x004xfrontsight1_diff.png
+
+newmtl Cg00075x005xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x005xbolt1_diff.png
+map_Kd Cg00075x005xbolt1_diff.png
+map_d Cg00075x005xbolt1_diff.png
+
+newmtl Cg00075x005xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x005xbolt1_diff.png
+map_Kd Cg00075x005xbolt1_diff.png
+map_d Cg00075x005xbolt1_diff.png
+
+newmtl Cg00075x001xrail1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00075x001xrail1_diff.png
+map_Kd Cg00075x001xrail1_diff.png
+map_d Cg00075x001xrail1_diff.png
+

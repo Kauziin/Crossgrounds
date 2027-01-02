@@ -1,0 +1,200 @@
+newmtl Cg00004x014xfrontsight1Mtl
+Material Color
+Ka 0.018913 0.022013 0.0242229
+Kd 0.018913 0.022013 0.0242229
+Ks 0.00341175 0.00397097 0.00436963 
+
+d 1
+
+Ns 202
+
+map_Ka Cg00034x088xturretknurl81_diff.png
+map_Kd Cg00034x088xturretknurl81_diff.png
+map_d Cg00034x088xturretknurl81_diff.png
+
+map_Bump Cg00034x088xturretknurl81_nmap.png
+
+map_Ns Cg00034x088xturretknurl81_spec.png
+
+newmtl Cg00004x013xstock1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x013xstock1_diff.png
+map_Kd Cg00004x013xstock1_diff.png
+map_d Cg00004x013xstock1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x011xbarrelparts1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x011xbarrelparts1_diff.png
+map_Kd Cg00004x011xbarrelparts1_diff.png
+map_d Cg00004x011xbarrelparts1_diff.png
+
+newmtl Cg00004x011xbarrelparts1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x011xbarrelparts1_diff.png
+map_Kd Cg00004x011xbarrelparts1_diff.png
+map_d Cg00004x011xbarrelparts1_diff.png
+
+newmtl Cg00004x011xbarrelparts1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x011xbarrelparts1_diff.png
+map_Kd Cg00004x011xbarrelparts1_diff.png
+map_d Cg00004x011xbarrelparts1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00004x012xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00004x012xgrip1_diff.png
+map_Kd Cg00004x012xgrip1_diff.png
+map_d Cg00004x012xgrip1_diff.png
+
+newmtl Cg00132x002xbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00132x002xbase1_diff.png
+map_Kd Cg00132x002xbase1_diff.png
+map_d Cg00132x002xbase1_diff.png
+
+newmtl Cg00132x001xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00132x001xbullets1_diff.png
+map_Kd Cg00132x001xbullets1_diff.png
+map_d Cg00132x001xbullets1_diff.png
+

@@ -1,0 +1,115 @@
+newmtl Cg00027x005xtrimc1Mtl
+Material Color
+Ka 0.673049 0.173439 0.042987
+Kd 0.673049 0.173439 0.042987
+Ke 1 1 1
+Ks 0.058067 0.0149634 0.00370868 
+
+d 1
+
+Ns 255
+
+map_Ka Cg00027x005xtrimc1_diff.png
+map_Kd Cg00027x005xtrimc1_diff.png
+map_d Cg00027x005xtrimc1_diff.png
+
+map_Bump Cg00027x005xtrimc1_nmap.png
+
+map_Ns Cg00027x005xtrimc1_spec.png
+
+map_Ke Cg00027x005xtrimc1_emap.png
+
+rbx_alphamode overlay
+
+newmtl Cg00027x004xmagazine1Mtl
+Material Color
+Ka 0.673049 0.173439 0.042987
+Kd 0.673049 0.173439 0.042987
+Ke 1 1 1
+Ks 0.058067 0.0149634 0.00370868 
+
+d 1
+
+Ns 255
+
+map_Ka Cg00027x005xtrimc1_diff.png
+map_Kd Cg00027x005xtrimc1_diff.png
+map_d Cg00027x005xtrimc1_diff.png
+
+map_Bump Cg00027x005xtrimc1_nmap.png
+
+map_Ns Cg00027x005xtrimc1_spec.png
+
+map_Ke Cg00027x004xmagazine1_emap.png
+
+rbx_alphamode overlay
+
+newmtl Cg00027x003xtrimb1Mtl
+Material Color
+Ka 0.201096 0.0242229 0.201096
+Kd 0.201096 0.0242229 0.201096
+Ke 1 1 1
+Ks 0.0173494 0.00208982 0.0173494 
+
+d 1
+
+Ns 255
+
+map_Ka Cg00027x005xtrimc1_diff.png
+map_Kd Cg00027x005xtrimc1_diff.png
+map_d Cg00027x005xtrimc1_diff.png
+
+map_Bump Cg00027x005xtrimc1_nmap.png
+
+map_Ns Cg00027x005xtrimc1_spec.png
+
+map_Ke Cg00027x003xtrimb1_emap.png
+
+rbx_alphamode overlay
+
+newmtl Cg00027x002xtrima1Mtl
+Material Color
+Ka 0.103634 0.329729 0.0697271
+Kd 0.103634 0.329729 0.0697271
+Ke 1 1 1
+Ks 0.00894098 0.0284472 0.00601567 
+
+d 1
+
+Ns 255
+
+map_Ka Cg00027x005xtrimc1_diff.png
+map_Kd Cg00027x005xtrimc1_diff.png
+map_d Cg00027x005xtrimc1_diff.png
+
+map_Bump Cg00027x005xtrimc1_nmap.png
+
+map_Ns Cg00027x005xtrimc1_spec.png
+
+map_Ke Cg00027x002xtrima1_emap.png
+
+rbx_alphamode overlay
+
+newmtl Cg00027x001xbody1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ke 1 1 1
+Ks 0.0322335 0.0318 0.03311 
+
+d 1
+
+Ns 255
+
+map_Ka Cg00027x005xtrimc1_diff.png
+map_Kd Cg00027x005xtrimc1_diff.png
+map_d Cg00027x005xtrimc1_diff.png
+
+map_Bump Cg00027x005xtrimc1_nmap.png
+
+map_Ns Cg00027x005xtrimc1_spec.png
+
+map_Ke Cg00027x001xbody1_emap.png
+
+rbx_alphamode overlay
+

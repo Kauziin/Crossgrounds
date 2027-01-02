@@ -1,0 +1,28 @@
+newmtl Cg00136x002xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00136x002xbullets1_diff.png
+map_Kd Cg00136x002xbullets1_diff.png
+map_d Cg00136x002xbullets1_diff.png
+
+newmtl Cg00136x002xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00136x002xbullets1_diff.png
+map_Kd Cg00136x002xbullets1_diff.png
+map_d Cg00136x002xbullets1_diff.png
+

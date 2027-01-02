@@ -1,0 +1,28 @@
+newmtl Cg00130x002xstockdetails1Mtl
+Material Color
+Ka 0.0328759 0.042987 0.0545923
+Kd 0.0328759 0.042987 0.0545923
+Ks 0.0130214 0.0170262 0.0216228 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00130x002xstockdetails1_diff.png
+map_Kd Cg00130x002xstockdetails1_diff.png
+map_d Cg00130x002xstockdetails1_diff.png
+
+newmtl Cg00130x002xstockdetails1Mtl
+Material Color
+Ka 0.0328759 0.042987 0.0545923
+Kd 0.0328759 0.042987 0.0545923
+Ks 0.0130214 0.0170262 0.0216228 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00130x002xstockdetails1_diff.png
+map_Kd Cg00130x002xstockdetails1_diff.png
+map_d Cg00130x002xstockdetails1_diff.png
+

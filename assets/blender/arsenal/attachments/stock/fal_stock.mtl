@@ -1,0 +1,14 @@
+newmtl Cg00129x001xstock1Mtl
+Material Color
+Ka 0.0511221 0.0545923 0.0445526
+Kd 0.0511221 0.0545923 0.0445526
+Ks 0.0202483 0.0216228 0.0176463 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00129x001xstock1_diff.png
+map_Kd Cg00129x001xstock1_diff.png
+map_d Cg00129x001xstock1_diff.png
+

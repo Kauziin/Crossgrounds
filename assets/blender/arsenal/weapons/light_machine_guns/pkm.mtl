@@ -1,0 +1,364 @@
+newmtl Cg00082x026xrearsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x026xrearsight1_diff.png
+map_Kd Cg00082x026xrearsight1_diff.png
+map_d Cg00082x026xrearsight1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x024xemptybelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x024xemptybelt1_diff.png
+map_Kd Cg00082x024xemptybelt1_diff.png
+map_d Cg00082x024xemptybelt1_diff.png
+
+newmtl Cg00082x023xcarryhandle1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x023xcarryhandle1_diff.png
+map_Kd Cg00082x023xcarryhandle1_diff.png
+map_d Cg00082x023xcarryhandle1_diff.png
+
+newmtl Cg00082x023xcarryhandle1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x023xcarryhandle1_diff.png
+map_Kd Cg00082x023xcarryhandle1_diff.png
+map_d Cg00082x023xcarryhandle1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x026xrearsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x026xrearsight1_diff.png
+map_Kd Cg00082x026xrearsight1_diff.png
+map_d Cg00082x026xrearsight1_diff.png
+
+newmtl Cg00082x023xcarryhandle1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x023xcarryhandle1_diff.png
+map_Kd Cg00082x023xcarryhandle1_diff.png
+map_d Cg00082x023xcarryhandle1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x025xbeltfeeder1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x012xbelt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x012xbelt1_diff.png
+map_Kd Cg00082x012xbelt1_diff.png
+map_d Cg00082x012xbelt1_diff.png
+
+newmtl Cg00082x003xlid1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x003xlid1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+
+newmtl Cg00082x003xlid1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00082x025xbeltfeeder1_diff.png
+map_Kd Cg00082x025xbeltfeeder1_diff.png
+map_d Cg00082x025xbeltfeeder1_diff.png
+

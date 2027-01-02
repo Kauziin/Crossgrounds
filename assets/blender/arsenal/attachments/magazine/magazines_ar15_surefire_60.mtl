@@ -1,0 +1,16 @@
+newmtl Cg00141x001xaccessorymagazinesar15surefire6060rdsurefirestanag1Mtl
+Material Color
+Ka 0.0962661 0.0962661 0.0962661
+Kd 0.0962661 0.0962661 0.0962661
+Ks 0.0381289 0.0381289 0.0381289 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+

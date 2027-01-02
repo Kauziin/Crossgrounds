@@ -1,0 +1,212 @@
+newmtl Cg00019x015xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x015xbolt1_diff.png
+map_Kd Cg00019x015xbolt1_diff.png
+map_d Cg00019x015xbolt1_diff.png
+
+newmtl Cg00019x015xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x015xbolt1_diff.png
+map_Kd Cg00019x015xbolt1_diff.png
+map_d Cg00019x015xbolt1_diff.png
+
+newmtl Cg00019x013xmagwell1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x013xmagwell1_diff.png
+map_Kd Cg00019x013xmagwell1_diff.png
+map_d Cg00019x013xmagwell1_diff.png
+
+newmtl Cg00019x012xbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x012xbarrel1_diff.png
+map_Kd Cg00019x012xbarrel1_diff.png
+map_d Cg00019x012xbarrel1_diff.png
+
+newmtl Cg00019x011xgrip1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x011xgrip1_diff.png
+map_Kd Cg00019x011xgrip1_diff.png
+map_d Cg00019x011xgrip1_diff.png
+
+newmtl Cg00019x015xbolt1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x015xbolt1_diff.png
+map_Kd Cg00019x015xbolt1_diff.png
+map_d Cg00019x015xbolt1_diff.png
+
+newmtl Cg00019x009xhandguardcover1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x009xhandguardcover1_diff.png
+map_Kd Cg00019x009xhandguardcover1_diff.png
+map_d Cg00019x009xhandguardcover1_diff.png
+
+newmtl Cg00157x001xaccessoryopticsxrkoperatorreflexsightglass1Mtl
+Material Color
+Ka 0.464741 0.65237 0.781751
+Kd 0.464741 0.65237 0.781751
+Ks 0.184074 0.25839 0.309635 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+
+newmtl Cg00019x007xrear1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x007xrear1_diff.png
+map_Kd Cg00019x007xrear1_diff.png
+map_d Cg00019x007xrear1_diff.png
+
+newmtl Cg00019x007xrear1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x007xrear1_diff.png
+map_Kd Cg00019x007xrear1_diff.png
+map_d Cg00019x007xrear1_diff.png
+
+newmtl Cg00019x007xrear1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x007xrear1_diff.png
+map_Kd Cg00019x007xrear1_diff.png
+map_d Cg00019x007xrear1_diff.png
+
+newmtl Cg00019x004xdetails1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x004xdetails1_diff.png
+map_Kd Cg00019x004xdetails1_diff.png
+map_d Cg00019x004xdetails1_diff.png
+
+newmtl Cg00019x004xdetails1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x004xdetails1_diff.png
+map_Kd Cg00019x004xdetails1_diff.png
+map_d Cg00019x004xdetails1_diff.png
+
+newmtl Cg00019x002xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x002xbullets1_diff.png
+map_Kd Cg00019x002xbullets1_diff.png
+map_d Cg00019x002xbullets1_diff.png
+
+newmtl Cg00019x002xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00019x002xbullets1_diff.png
+map_Kd Cg00019x002xbullets1_diff.png
+map_d Cg00019x002xbullets1_diff.png
+

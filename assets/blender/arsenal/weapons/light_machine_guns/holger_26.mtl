@@ -1,0 +1,224 @@
+newmtl Cg00020x016xhandguardpart1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x016xhandguardpart1_diff.png
+map_Kd Cg00020x016xhandguardpart1_diff.png
+map_d Cg00020x016xhandguardpart1_diff.png
+
+newmtl Cg00020x015xupper1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x015xupper1_diff.png
+map_Kd Cg00020x015xupper1_diff.png
+map_d Cg00020x015xupper1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x012xstock1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x012xstock1_diff.png
+map_Kd Cg00020x012xstock1_diff.png
+map_d Cg00020x012xstock1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x010xbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x010xbarrel1_diff.png
+map_Kd Cg00020x010xbarrel1_diff.png
+map_d Cg00020x010xbarrel1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x014xswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x014xswitch1_diff.png
+map_Kd Cg00020x014xswitch1_diff.png
+map_d Cg00020x014xswitch1_diff.png
+
+newmtl Cg00020x016xhandguardpart1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x016xhandguardpart1_diff.png
+map_Kd Cg00020x016xhandguardpart1_diff.png
+map_d Cg00020x016xhandguardpart1_diff.png
+
+newmtl Cg00020x004xsights1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x004xsights1_diff.png
+map_Kd Cg00020x004xsights1_diff.png
+map_d Cg00020x004xsights1_diff.png
+
+newmtl Cg00020x003xmuzzle1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x003xmuzzle1_diff.png
+map_Kd Cg00020x003xmuzzle1_diff.png
+map_d Cg00020x003xmuzzle1_diff.png
+
+newmtl Cg00020x002xbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x002xbase1_diff.png
+map_Kd Cg00020x002xbase1_diff.png
+map_d Cg00020x002xbase1_diff.png
+
+newmtl Cg00020x002xbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00020x002xbase1_diff.png
+map_Kd Cg00020x002xbase1_diff.png
+map_d Cg00020x002xbase1_diff.png
+

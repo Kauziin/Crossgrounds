@@ -1,0 +1,210 @@
+newmtl Cg00011x015xstock1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x015xstock1_diff.png
+map_Kd Cg00011x015xstock1_diff.png
+map_d Cg00011x015xstock1_diff.png
+
+newmtl Cg00011x014xstockadapter1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x014xstockadapter1_diff.png
+map_Kd Cg00011x014xstockadapter1_diff.png
+map_d Cg00011x014xstockadapter1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x012xrearsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x012xrearsight1_diff.png
+map_Kd Cg00011x012xrearsight1_diff.png
+map_d Cg00011x012xrearsight1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x013xfiremodeswitch1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x013xfiremodeswitch1_diff.png
+map_Kd Cg00011x013xfiremodeswitch1_diff.png
+map_d Cg00011x013xfiremodeswitch1_diff.png
+
+newmtl Cg00011x005xrailcovers1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x005xrailcovers1_diff.png
+map_Kd Cg00011x005xrailcovers1_diff.png
+map_d Cg00011x005xrailcovers1_diff.png
+
+newmtl Cg00011x004xbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x004xbarrel1_diff.png
+map_Kd Cg00011x004xbarrel1_diff.png
+map_d Cg00011x004xbarrel1_diff.png
+
+newmtl Cg00011x003xmuzzle1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x003xmuzzle1_diff.png
+map_Kd Cg00011x003xmuzzle1_diff.png
+map_d Cg00011x003xmuzzle1_diff.png
+
+newmtl Cg00011x002xbullets1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x002xbullets1_diff.png
+map_Kd Cg00011x002xbullets1_diff.png
+map_d Cg00011x002xbullets1_diff.png
+
+newmtl Cg00011x001xbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00011x001xbase1_diff.png
+map_Kd Cg00011x001xbase1_diff.png
+map_d Cg00011x001xbase1_diff.png
+

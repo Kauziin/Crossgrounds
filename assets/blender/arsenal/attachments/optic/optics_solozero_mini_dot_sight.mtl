@@ -1,0 +1,62 @@
+newmtl Cg00156x004xaccessoryopticssolozerominidotsightrailmount1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+map_Kd Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+map_d Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+
+newmtl Cg00156x003xaccessoryopticssolozerominidotsightlens1Mtl
+Material Color
+Ka 0.21952 0.505432 0.715465
+Kd 0.21952 0.505432 0.715465
+Ks 0.21952 0.505432 0.715465 
+
+d 0.2
+
+Ns 0
+
+map_Ka Cg00156x003xaccessoryopticssolozerominidotsightlens1_diff.png
+map_Kd Cg00156x003xaccessoryopticssolozerominidotsightlens1_diff.png
+map_d Cg00156x003xaccessoryopticssolozerominidotsightlens1_diff.png
+
+map_Bump Cg00156x003xaccessoryopticssolozerominidotsightlens1_nmap.png
+
+map_Ns Cg00156x003xaccessoryopticssolozerominidotsightlens1_spec.png
+
+newmtl Cg00156x002xaccessoryopticssolozerominidotsightbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00156x002xaccessoryopticssolozerominidotsightbase1_diff.png
+map_Kd Cg00156x002xaccessoryopticssolozerominidotsightbase1_diff.png
+map_d Cg00156x002xaccessoryopticssolozerominidotsightbase1_diff.png
+
+newmtl Cg00156x001xopticadapter1Mtl
+Material Color
+Ka 0.018913 0.022013 0.0253713
+Kd 0.018913 0.022013 0.0253713
+Ks 0.0011867 0.00138121 0.00159192 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+

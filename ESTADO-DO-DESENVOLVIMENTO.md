@@ -1,5 +1,12 @@
 # Capture a Bandeira — Estado atual de desenvolvimento
 
+## 02/01/2027 — Exportação OBJ do Arsenal
+
+- Exportação nativa do Studio em assets/blender/arsenal. O Studio ficou sem responder por cerca de 13 minutos e voltou sozinho. A montagem temporária AAA_OBJ_CG foi removida e a ausência foi confirmada. O lote bruto em artifacts/obj-export fica fora do Git.
+- 96 armas do catálogo, incluindo 38 de prévia, e 61 acessórios com geometria. As conversões da AUG e Sykov não possuem peças independentes. Os modelos da ODEN preservam a deformação original para edição.
+- Conferidos 1.465 grupos, 4.836.878 vértices, 2.347.323 triângulos, índices locais, referências MTL e caminhos das texturas. Importação e renderização no Blender ainda não testadas.
+- Sem alteração funcional ou publicação. Versão mantida em 0.4.350, última publicação registrada 817.
+
 ## 01/01/2027 — Crossgrounds 0.4.350 • publicação 817
 
 - O commit local `fd011be` preservou o estado anterior (0.4.335). A rodada alterou 15 arquivos funcionais, portanto 335 + 15 = 350. Contador, inventário e documentação ficaram fora da soma.

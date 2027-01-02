@@ -1,0 +1,58 @@
+newmtl Cg00145x004xaccessoryopticsgiminireflexdecals1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 0.988235
+
+Ns 0
+
+map_Ka Cg00145x004xaccessoryopticsgiminireflexdecals1_diff.png
+map_Kd Cg00145x004xaccessoryopticsgiminireflexdecals1_diff.png
+map_d Cg00145x004xaccessoryopticsgiminireflexdecals1_diff.png
+
+newmtl Cg00145x003xaccessoryopticsgiminireflexlens1Mtl
+Material Color
+Ka 0.464741 0.65237 0.781751
+Kd 0.464741 0.65237 0.781751
+Ks 0.184074 0.25839 0.309635 
+
+d 0.301961
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+
+newmtl Cg00145x002xaccessoryopticsgiminireflexbase1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00145x002xaccessoryopticsgiminireflexbase1_diff.png
+map_Kd Cg00145x002xaccessoryopticsgiminireflexbase1_diff.png
+map_d Cg00145x002xaccessoryopticsgiminireflexbase1_diff.png
+
+newmtl Cg00156x004xaccessoryopticssolozerominidotsightrailmount1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.0234425 0.0231273 0.02408 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+map_Kd Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+map_d Cg00156x004xaccessoryopticssolozerominidotsightrailmount1_diff.png
+

@@ -1,0 +1,254 @@
+newmtl Cg00074x018xlever1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x018xlever1_diff.png
+map_Kd Cg00074x018xlever1_diff.png
+map_d Cg00074x018xlever1_diff.png
+
+newmtl Cg00074x017xhammer1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x017xhammer1_diff.png
+map_Kd Cg00074x017xhammer1_diff.png
+map_d Cg00074x017xhammer1_diff.png
+
+newmtl Cg00074x016xfrontsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x016xfrontsight1_diff.png
+map_Kd Cg00074x016xfrontsight1_diff.png
+map_d Cg00074x016xfrontsight1_diff.png
+
+newmtl Cg00074x017xhammer1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x017xhammer1_diff.png
+map_Kd Cg00074x017xhammer1_diff.png
+map_d Cg00074x017xhammer1_diff.png
+
+newmtl Cg00074x014xbulletrack1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x014xbulletrack1_diff.png
+map_Kd Cg00074x014xbulletrack1_diff.png
+map_d Cg00074x014xbulletrack1_diff.png
+
+newmtl Cg00074x016xfrontsight1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x016xfrontsight1_diff.png
+map_Kd Cg00074x016xfrontsight1_diff.png
+map_d Cg00074x016xfrontsight1_diff.png
+
+newmtl Cg00074x017xhammer1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x017xhammer1_diff.png
+map_Kd Cg00074x017xhammer1_diff.png
+map_d Cg00074x017xhammer1_diff.png
+
+newmtl Cg00074x011xbullet1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x011xbullet1_diff.png
+map_Kd Cg00074x011xbullet1_diff.png
+map_d Cg00074x011xbullet1_diff.png
+
+newmtl Cg00074x017xhammer1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x017xhammer1_diff.png
+map_Kd Cg00074x017xhammer1_diff.png
+map_d Cg00074x017xhammer1_diff.png
+
+newmtl Cg00074x017xhammer1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x017xhammer1_diff.png
+map_Kd Cg00074x017xhammer1_diff.png
+map_d Cg00074x017xhammer1_diff.png
+
+newmtl Cg00074x008xbarrel1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x008xbarrel1_diff.png
+map_Kd Cg00074x008xbarrel1_diff.png
+map_d Cg00074x008xbarrel1_diff.png
+
+newmtl Cg00074x011xbullet1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x011xbullet1_diff.png
+map_Kd Cg00074x011xbullet1_diff.png
+map_d Cg00074x011xbullet1_diff.png
+
+newmtl Cg00074x006xhandguard1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x006xhandguard1_diff.png
+map_Kd Cg00074x006xhandguard1_diff.png
+map_d Cg00074x006xhandguard1_diff.png
+
+newmtl Cg00074x018xlever1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x018xlever1_diff.png
+map_Kd Cg00074x018xlever1_diff.png
+map_d Cg00074x018xlever1_diff.png
+
+newmtl Cg00074x006xhandguard1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x006xhandguard1_diff.png
+map_Kd Cg00074x006xhandguard1_diff.png
+map_d Cg00074x006xhandguard1_diff.png
+
+newmtl Cg00074x003xstand1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x003xstand1_diff.png
+map_Kd Cg00074x003xstand1_diff.png
+map_d Cg00074x003xstand1_diff.png
+
+newmtl Cg00074x003xstand1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.147981 0.145991 0.152005 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00074x003xstand1_diff.png
+map_Kd Cg00074x003xstand1_diff.png
+map_d Cg00074x003xstand1_diff.png
+
+newmtl Cg00074x001xlens1Mtl
+Material Color
+Ka 0.21952 0.505432 0.715465
+Kd 0.21952 0.505432 0.715465
+Ks 0.086947 0.200191 0.28338 
+
+d 1
+
+Ns 0
+
+map_Ka Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_Kd Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+map_d Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_diff.png
+
+map_Bump Cg00157x002xaccessoryopticsxrkoperatorreflexsightlens1_nmap.png
+
